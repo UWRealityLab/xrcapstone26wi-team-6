@@ -14,13 +14,13 @@ struct ImmersiveView: View {
         modelSpecs: [
             DispersedModelSpec(modelName: "Coral1",
                                percentage: 50,
-                               scaleRange: 0.8...1.2),
+                               heightRangeMeters: 0.8...1.2),
             DispersedModelSpec(modelName: "Coral2",
                                percentage: 30,
-                               scaleRange: 0.7...1.1),
+                               heightRangeMeters: 0.7...1.1),
             DispersedModelSpec(modelName: "Coral3",
                                percentage: 20,
-                               scaleRange: 0.9...1.3)
+                               heightRangeMeters: 0.9...1.3)
         ],
         surfaceConfigs: [
             SurfaceConfig(classification: .floor, density: .medium),

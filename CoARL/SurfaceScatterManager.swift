@@ -15,7 +15,7 @@ import ARKit
 struct DispersedModelSpec {
     let modelName: String
     let percentage: Float           // must sum to 100
-    let scaleRange: ClosedRange<Float>
+    let heightRangeMeters: ClosedRange<Float>
 }
 
 // MARK: - Density Enum
