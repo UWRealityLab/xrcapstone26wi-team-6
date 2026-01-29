@@ -2,23 +2,55 @@
 //  ImmersiveView.swift
 //  CoARL
 //
-//  Created by anayap on 1/27/26.
-//
 
 import SwiftUI
 import RealityKit
 import RealityKitContent
+import ARKit
 
 struct ImmersiveView: View {
 
+    @State private var scatterManager = SurfaceScatterManager(
+        modelSpecs: [
+            DispersedModelSpec(modelName: "Coral1",
+                               percentage: 50,
+                               scaleRange: 0.8...1.2),
+            DispersedModelSpec(modelName: "Coral2",
+                               percentage: 30,
+                               scaleRange: 0.7...1.1),
+            DispersedModelSpec(modelName: "Coral3",
+                               percentage: 20,
+                               scaleRange: 0.9...1.3)
+        ],
+        surfaceConfigs: [
+            SurfaceConfig(classification: .floor, density: .medium),
+            SurfaceConfig(classification: .table, density: .low)
+        ]
+    )
+
     var body: some View {
         RealityView { content in
-            // Add the initial RealityKit content
-            if let immersiveContentEntity = try? await Entity(named: "Immersive", in: realityKitContentBundle) {
-                content.add(immersiveContentEntity)
 
-                // Put skybox here.  See example in World project available at
-                // https://developer.apple.com/
+            // Add your immersive environment if desired
+            if let immersiveContentEntity = try? await Entity(
+                named: "Immersive",
+                in: realityKitContentBundle
+            ) {
+                content.add(immersiveContentEntity)
+            }
+
+            // Enable horizontal plane detection
+            scatterManager.setupPlaneDetection(content: content)
+
+        } update: { content in
+
+            for anchor in content.scene.anchors {
+                if let planeAnchor = anchor.anchor as? PlaneAnchor {
+                    Task {
+                        await scatterManager.processPlaneAnchor(planeAnchor,
+                                                                content: content)
+                    }
+                }
             }
         }
     }
@@ -26,5 +58,4 @@ struct ImmersiveView: View {
 
 #Preview(immersionStyle: .mixed) {
     ImmersiveView()
-        .environment(AppModel())
 }
