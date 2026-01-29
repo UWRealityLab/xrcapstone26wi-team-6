@@ -2,7 +2,7 @@
 //  ContentView.swift
 //  CoARL
 //
-//  Created by anayap on 1/27/26.
+//  Created by team 6 on 1/27/26.
 //
 
 import SwiftUI
@@ -13,10 +13,17 @@ struct ContentView: View {
 
     var body: some View {
         VStack {
-            Model3D(named: "Scene", bundle: realityKitContentBundle)
-                .padding(.bottom, 50)
-
-            Text("Hello, world!")
+            Model3D(named: "Fish_Animated", bundle: realityKitContentBundle) { model in
+                        model.resizable()
+                            .scaledToFit()
+//                            .offset(z: -120) // for "Shiny_Fish"
+                            .offset(z: -750) // for "Fish_Animated"
+                    } placeholder: {
+                        ProgressView()
+                            .offset(z: -30)
+                    }
+    
+            Text("Welcome to CoARL!")
 
             ToggleImmersiveSpaceButton()
         }
