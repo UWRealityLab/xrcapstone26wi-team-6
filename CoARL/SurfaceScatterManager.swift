@@ -3,6 +3,7 @@
 //  CoARL
 //
 
+import SwiftUI
 import Foundation
 import RealityKit
 import RealityKitContent
