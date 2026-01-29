@@ -2,20 +2,18 @@
 //  SurfaceScatterManager.swift
 //  CoARL
 //
-//  Created on 1/29/26.
-//
 
+import Foundation
 import RealityKit
 import RealityKitContent
-import Foundation
 import ARKit
 
-// MARK: - Model Spec
+// MARK: - Model Spec (meter-based sizing)
 
 struct DispersedModelSpec {
     let modelName: String
-    let percentage: Float           // must sum to 100
-    let heightRangeMeters: ClosedRange<Float>
+    let percentage: Float                // must sum to 100
+    let heightRangeMeters: ClosedRange<Float> // real-world height in meters
 }
 
 // MARK: - Density Enum
@@ -73,15 +71,17 @@ final class SurfaceScatterManager {
         content.add(anchor)
     }
 
-    // MARK: - Handle detected plane
+    // MARK: - Process detected plane anchor
 
-    func processPlaneAnchor(_ planeAnchor: PlaneAnchor,
-                            content: RealityViewContent) async {
+    func processAnchorEntity(_ anchorEntity: AnchorEntity,
+                             content: RealityViewContent) async {
 
         guard !hasPlacedModels else { return }
 
-        guard let config = surfaceConfigs.first(where: {
-            $0.classification == planeAnchor.classification
+        guard let planeAnchor = anchorEntity.anchor as? PlaneAnchor else { return }
+
+        guard let config = surfaceConfigs.first(where: { config in
+            config.classification == planeAnchor.classification
         }) else { return }
 
         let extent = planeAnchor.extent
@@ -90,30 +90,34 @@ final class SurfaceScatterManager {
 
         guard count > 0 else { return }
 
-        let anchorEntity = AnchorEntity(anchor: planeAnchor)
-        content.add(anchorEntity)
-
-        let positions = generatePositions(count: count,
-                                          extent: extent)
+        let positions = generatePositions(count: count, extent: extent)
 
         for position in positions {
             let spec = chooseWeightedModelSpec()
-            let scale = Float.random(in: spec.scaleRange)
 
-            guard let entity = try? await Entity(named: spec.modelName,
-                                                 in: realityKitContentBundle)
-            else { continue }
+            guard let entity = try? await Entity(
+                named: spec.modelName,
+                in: realityKitContentBundle
+            ) else { continue }
 
-            // Apply scale
-            entity.scale = SIMD3<Float>(repeating: scale)
+            // Measure original height
+            entity.generateCollisionShapes(recursive: true)
+            let originalBounds = entity.visualBounds(relativeTo: nil)
+            let originalHeight = originalBounds.extents.y
 
-            // Initial position on plane
+            // Pick desired real-world height
+            let desiredHeight = Float.random(in: spec.heightRangeMeters)
+
+            // Compute uniform scale factor
+            let scaleFactor = desiredHeight / originalHeight
+            entity.scale = SIMD3<Float>(repeating: scaleFactor)
+
+            // Initial placement on plane
             entity.position = position
 
-            // Ensure object rests on surface by bottom
-            entity.generateCollisionShapes(recursive: true)
-            let bounds = entity.visualBounds(relativeTo: nil)
-            let yOffset = bounds.extents.y / 2
+            // Bottom anchoring (sit on surface)
+            let scaledBounds = entity.visualBounds(relativeTo: nil)
+            let yOffset = scaledBounds.extents.y / 2
             entity.position.y += yOffset
 
             anchorEntity.addChild(entity)
@@ -122,7 +126,7 @@ final class SurfaceScatterManager {
         hasPlacedModels = true
     }
 
-    // MARK: - Generate evenly spaced positions with jitter + no overlap
+    // MARK: - Position generation
 
     private func generatePositions(count: Int,
                                    extent: SIMD3<Float>) -> [SIMD3<Float>] {
@@ -180,3 +184,4 @@ final class SurfaceScatterManager {
         return modelSpecs.last!
     }
 }
+
