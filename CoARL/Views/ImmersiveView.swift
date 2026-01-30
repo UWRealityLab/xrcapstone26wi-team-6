@@ -37,6 +37,9 @@ struct ImmersiveView: View {
                 
                 // 4. Feed the updates to your PlacementManager
                 for await update in planeData.anchorUpdates {
+                    if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
+                        continue
+                    }
                     await placementManager?.handlePlaneUpdate(update)
                 }
             } catch {
@@ -45,20 +48,3 @@ struct ImmersiveView: View {
         }
     }
 }
-
-//struct ImmersiveView: View {
-//    var appState: AppState
-//    let immersiveSpaceID = "Coral Reef"
-//    
-//    var body: some View {
-//            RealityView { content in
-//                // Add the initial RealityKit content
-//                if let immersiveContentEntity = try? await Entity(named: "Immersive", in: realityKitContentBundle) {
-//                    content.add(immersiveContentEntity)
-//
-//                    // Put skybox here.  See example in World project available at
-//                    // https://developer.apple.com/
-//                }
-//            }
-//        }
-//}
