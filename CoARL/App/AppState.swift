@@ -1,0 +1,118 @@
+/*
+See the LICENSE.txt file for this sample’s licensing information.
+
+Abstract:
+The app’s overall state.
+*/
+
+import Foundation
+import ARKit
+import RealityKit
+
+@Observable
+@MainActor
+class AppState {
+    var models: [String: StaticPlacedObject] = [:]
+    var immersiveSpaceOpened: Bool { placementManager != nil }
+    private(set) weak var placementManager: PlacementManager? = nil
+
+    func immersiveSpaceOpened(with manager: PlacementManager) {
+        placementManager = manager
+    }
+
+    func didLeaveImmersiveSpace() {
+        // Remember which placed object is attached to which persistent world anchor when leaving the immersive space.
+        if let placementManager {
+            // Stop the providers. The providers that just ran in the
+            // immersive space are paused now, but the session doesn’t need them anymore.
+            // When the user reenters the immersive space, the app runs a new set of providers.
+            arkitSession.stop()
+        }
+        placementManager = nil
+    }
+
+    // MARK: - ARKit state
+
+    var arkitSession = ARKitSession()
+    var providersStoppedWithError = false
+    var worldSensingAuthorizationStatus = ARKitSession.AuthorizationStatus.notDetermined
+    
+    var allRequiredAuthorizationsAreGranted: Bool {
+        worldSensingAuthorizationStatus == .allowed
+    }
+
+    var allRequiredProvidersAreSupported: Bool {
+        WorldTrackingProvider.isSupported && PlaneDetectionProvider.isSupported // stricter for real-world
+        // WorldTrackingProvider.isSupported // debugging
+    }
+
+    var canEnterImmersiveSpace: Bool {
+//        allRequiredAuthorizationsAreGranted && allRequiredProvidersAreSupported
+        #if targetEnvironment(simulator)
+        return worldSensingAuthorizationStatus == .allowed
+        #else
+        return allRequiredAuthorizationsAreGranted && allRequiredProvidersAreSupported
+        #endif
+    }
+
+    func requestWorldSensingAuthorization() async {
+        // let authorizationResult = await arkitSession.requestAuthorization(for: [.worldSensing])
+        // worldSensingAuthorizationStatus = authorizationResult[.worldSensing]!
+        #if targetEnvironment(simulator)
+            print("Running in Simulator - Bypassing real auth request")
+            worldSensingAuthorizationStatus = .allowed
+        #else
+            let authorizationResult = await arkitSession.requestAuthorization(for: [.worldSensing])
+            worldSensingAuthorizationStatus = authorizationResult[.worldSensing] ?? .denied
+        #endif
+    }
+    
+    func queryWorldSensingAuthorization() async {
+        let authorizationResult = await arkitSession.queryAuthorization(for: [.worldSensing])
+        worldSensingAuthorizationStatus = authorizationResult[.worldSensing]!
+    }
+
+    func monitorSessionEvents() async {
+        for await event in arkitSession.events {
+            switch event {
+            case .dataProviderStateChanged(_, let newState, let error):
+                switch newState {
+                case .initialized:
+                    break
+                case .running:
+                    break
+                case .paused:
+                    break
+                case .stopped:
+                    if let error {
+                        print("An error occurred: \(error)")
+                        providersStoppedWithError = true
+                    }
+                @unknown default:
+                    break
+                }
+            case .authorizationChanged(let type, let status):
+                print("Authorization type \(type) changed to \(status)")
+                if type == .worldSensing {
+                    worldSensingAuthorizationStatus = status
+                }
+            default:
+                print("An unknown event occured \(event)")
+            }
+        }
+    }
+
+    // MARK: - Xcode Previews
+
+    fileprivate var previewPlacementManager: PlacementManager? = nil
+    
+    @MainActor
+    static func previewAppState() -> AppState {
+        let state = AppState()
+        
+        // If you need modelDescriptors for previews, you can stub one
+        
+        return state
+    }
+
+}
