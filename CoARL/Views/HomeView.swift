@@ -272,7 +272,6 @@ struct HomeView: View {
     let sampleDescriptor = ModelDescriptor(
         fileName: "Fish_Animated",
         displayName: "Animated Fish",
-        percentage: 0.5,
         minScale: 0.25,
         maxScale: 0.5,
         density: 1

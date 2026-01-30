@@ -58,7 +58,8 @@ class StaticPlacedObject: Entity {
         addChild(uiOrigin)
         
         // Position UI origin above the object (center-top)
-        uiOrigin.position.y = bounds.extents.y / 2
+        let verticalOffset = -bounds.min.y
+        renderContent.position.y = verticalOffset
     }
     
     required init() { fatalError("`init` is unimplemented.") }

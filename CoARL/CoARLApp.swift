@@ -13,20 +13,25 @@ private enum UIIdentifier {
 
 let modelDescriptors = [
     ModelDescriptor(
-        fileName: "Fish_Animated",
-        displayName: "Animated Fish",
-        percentage: 0.5,
-        minScale: 0.25,
+        fileName: "Low_Poly_Coral",
+        displayName: "Red Coral",
+        minScale: 0.1,
         maxScale: 0.5,
-        density: 5
+        density: 2
     ),
     ModelDescriptor(
-        fileName: "Shiny_Fish",
-        displayName: "Shiny Fish",
-        percentage: 0.5,
-        minScale: 0.25,
+        fileName: "Low_Poly_Coral_2",
+        displayName: "Tubular Coral",
+        minScale: 0.05,
+        maxScale: 0.2,
+        density: 0.5
+    ),
+    ModelDescriptor(
+        fileName: "Low_Poly_Coral_3",
+        displayName: "Squished Coral",
+        minScale: 0.2,
         maxScale: 0.5,
-        density: 5
+        density: 1
     ),
 ]
 

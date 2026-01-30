@@ -6,7 +6,6 @@ import SwiftUI
 struct ModelDescriptor {
     let fileName: String
     let displayName: String
-    let percentage: Float    // 0-1
     let minScale: Float
     let maxScale: Float
     let density: Float       // objects per m²
@@ -57,10 +56,10 @@ final class PlacementManager {
         let extent = SIMD2(anchor.geometry.extent.width, anchor.geometry.extent.height)
         
         // Temporary debug code inside handlePlaneUpdate (after .added)
-        let debugPlane = ModelEntity(mesh: .generatePlane(width: extent.x, depth: extent.y),
-                                     materials: [UnlitMaterial(color: .blue.withAlphaComponent(0.3))])
-        debugPlane.position = anchor.originFromAnchorTransform.translation
-        rootEntity.addChild(debugPlane)
+        // let debugPlane = ModelEntity(mesh: .generatePlane(width: extent.x, depth: extent.y),
+        //                              materials: [UnlitMaterial(color: .blue.withAlphaComponent(0.3))])
+        // debugPlane.position = anchor.originFromAnchorTransform.translation
+        // rootEntity.addChild(debugPlane)
         // end Debug
         
         if anchorUpdate.event == .added {
@@ -71,14 +70,14 @@ final class PlacementManager {
             trackedPlanes[anchor.id] = tracked
                 
             // DEBUG VISUALIZER
-            let mesh = MeshResource.generatePlane(width: extent.x, depth: extent.y)
-            let material = UnlitMaterial(color: .blue.withAlphaComponent(0.3))
-            let debugEntity = ModelEntity(mesh: mesh, materials: [material])
-            debugEntity.name = "debug_\(anchor.id)" // Give it a name to find it later
+            // let mesh = MeshResource.generatePlane(width: extent.x, depth: extent.y)
+            // let material = UnlitMaterial(color: .blue.withAlphaComponent(0.3))
+            // let debugEntity = ModelEntity(mesh: mesh, materials: [material])
+            // debugEntity.name = "debug_\(anchor.id)" // Give it a name to find it later
             
             // Match the anchor's transform
-            debugEntity.transform = Transform(matrix: anchor.originFromAnchorTransform)
-            rootEntity.addChild(debugEntity)
+            // debugEntity.transform = Transform(matrix: anchor.originFromAnchorTransform)
+            // rootEntity.addChild(debugEntity)
             return
         }
 
@@ -131,7 +130,7 @@ final class PlacementManager {
 
         for object in objects {
             let descriptor = object.descriptor
-            let objectCount = Int(descriptor.density * planeArea * descriptor.percentage)
+            let objectCount = Int(descriptor.density * planeArea)
             
             for _ in 0..<objectCount {
                 var attempts = 0
