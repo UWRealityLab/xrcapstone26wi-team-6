@@ -27,7 +27,7 @@ struct TrackedPlane {
 @Observable
 @MainActor
 final class PlacementManager {
-
+    
     private var trackedPlanes: [UUID: TrackedPlane] = [:]
     public var rootEntity: Entity
     private var appState: AppState?
@@ -47,7 +47,7 @@ final class PlacementManager {
         
         let now = CACurrentMediaTime()
         let anchor = anchorUpdate.anchor
-
+        
         if anchorUpdate.event == .removed {
             trackedPlanes.removeValue(forKey: anchor.id)
             return
@@ -55,32 +55,34 @@ final class PlacementManager {
         
         let extent = SIMD2(anchor.geometry.extent.width, anchor.geometry.extent.height)
         
-        // Temporary debug code inside handlePlaneUpdate (after .added)
-        // let debugPlane = ModelEntity(mesh: .generatePlane(width: extent.x, depth: extent.y),
-        //                              materials: [UnlitMaterial(color: .blue.withAlphaComponent(0.3))])
-        // debugPlane.position = anchor.originFromAnchorTransform.translation
-        // rootEntity.addChild(debugPlane)
-        // end Debug
         
         if anchorUpdate.event == .added {
             let tracked = TrackedPlane(anchor: anchor,
-                                               lastUpdateTime: now,
-                                               lastExtent: extent)
-                    trackedPlanes[anchor.id] = tracked
-            trackedPlanes[anchor.id] = tracked
-                
-            // DEBUG VISUALIZER
-            // let mesh = MeshResource.generatePlane(width: extent.x, depth: extent.y)
-            // let material = UnlitMaterial(color: .blue.withAlphaComponent(0.3))
-            // let debugEntity = ModelEntity(mesh: mesh, materials: [material])
-            // debugEntity.name = "debug_\(anchor.id)" // Give it a name to find it later
-            
-            // Match the anchor's transform
-            // debugEntity.transform = Transform(matrix: anchor.originFromAnchorTransform)
-            // rootEntity.addChild(debugEntity)
-            return
-        }
+                                           lastUpdateTime: now,
+                                           lastExtent: extent)
+                trackedPlanes[anchor.id] = tracked
 
+                // 1. Create a container that sits exactly at the Anchor's origin
+                let planeContainer = Entity()
+                planeContainer.name = "debug_\(anchor.id)"
+                
+                // Using the matrix ensures the container is rotated exactly like the floor
+                planeContainer.setTransformMatrix(anchor.originFromAnchorTransform, relativeTo: nil)
+                rootEntity.addChild(planeContainer)
+
+                // 2. Generate the mesh using the anchor's extent
+//                let mesh = MeshResource.generatePlane(width: extent.x, depth: extent.y)
+//                let material = UnlitMaterial(color: .blue.withAlphaComponent(0.3))
+//                let debugModel = ModelEntity(mesh: mesh, materials: [material])
+                
+                // IMPORTANT: Add the model as a child of the container.
+                // Do NOT give the model a position or rotation; it should stay at [0,0,0]
+                // relative to the container so it aligns with the anchor origin.
+//                planeContainer.addChild(debugModel)
+                
+                return
+        }
+        
         let planeArea = anchor.geometry.extent.width * anchor.geometry.extent.height
         var trackedPlane = trackedPlanes[anchor.id]!;
         
@@ -94,7 +96,7 @@ final class PlacementManager {
             trackedPlane.isStable = false
             trackedPlane.lastUpdateTime = now
         }
-
+        
         // ONLY spawn if it's stable and we haven't spawned here yet
         if trackedPlane.isStable && !trackedPlane.hasSpawned {
             trackedPlane.hasSpawned = true
@@ -102,89 +104,75 @@ final class PlacementManager {
             
             await placeObjects(on: trackedPlane)
         }
-//        if areaChange < stabilityThreshold {
-//            if now - trackedPlane.lastUpdateTime >= stabilityTime {
-//                trackedPlane.isStable = true
-//            }
-//        } else {
-//            trackedPlane.isStable = false
-//            trackedPlane.lastUpdateTime = now
-//        }
-//        trackedPlane.lastExtent = extent
-//
-//        if trackedPlane.isStable {
-//            await placeObjects(on: trackedPlane)
-//        }
     }
 
-    
     private func placeObjects(on trackedPlane: TrackedPlane) async {
         guard let objects = appState?.models.values else { return }
+        let anchor = trackedPlane.anchor
         
-        // Pull the trackedPlane from the dictionary to ensure we update the actual stored version
-        guard var tracked = trackedPlanes[trackedPlane.anchor.id] else { return }
-
-        let planeExtent = tracked.anchor.geometry.extent
-        let planeArea = planeExtent.width * planeExtent.height // or your area() method
-        let placementOffset: Float = 0.01 // small gap above plane
-
+        // 1. Create a parent entity and align it to the anchor's world transform.
+        // We use the full matrix to ensure it's positioned and rotated correctly in the room.
+        let anchorParent = Entity()
+        anchorParent.setTransformMatrix(anchor.originFromAnchorTransform, relativeTo: nil)
+        rootEntity.addChild(anchorParent)
+        
+        // 2. Calculate the center manually since .center isn't available.
+        // The geometry.extent is a SIMD3 where x and z are the plane surface.
+        // The center of the plane in local space is (0,0,0) IF the anchor is centered,
+        // but usually, we need to look at the geometry's bounding box.
+        // For most visionOS PlaneAnchors, the extent is centered on the anchor's local origin.
+        let extent = anchor.geometry.extent
+        
+        let planeArea = extent.width * extent.height
+        
         for object in objects {
             let descriptor = object.descriptor
-            let objectCount = Int(descriptor.density * planeArea)
+            let finalCount = Int(descriptor.density * planeArea)
             
-            for _ in 0..<objectCount {
+            for _ in 0..<finalCount {
                 var attempts = 0
-                var worldPosition: SIMD3<Float>
+                var localPos: SIMD3<Float> = .zero
                 
                 repeat {
-                    let x = Float.random(in: -planeExtent.width/2...planeExtent.width/2)
-                    let z = Float.random(in: -planeExtent.height/2...planeExtent.height/2)
-                    worldPosition = tracked.anchor.originFromAnchorTransform.translation + SIMD3(x, placementOffset, z)
+                    // Randomize within the 2D bounds of the plane
+                    let x = Float.random(in: -extent.width/2...extent.width/2)
+                    let z = Float.random(in: -extent.height/2...extent.height/2)
+                    
+                    // On Vision Pro planes, Y is the "up" axis relative to the anchor
+                    localPos = SIMD3(x, 0, z)
                     attempts += 1
-                } while tracked.placedPositions.contains(where: { distance($0, worldPosition) < 0.05 }) && attempts < 10
-
-                // Skip if we failed to find a free spot after 10 tries
+                } while trackedPlane.placedPositions.contains(where: { distance($0, localPos) < 0.1 }) && attempts < 10
+                
                 if attempts >= 10 { continue }
-
-                // Materialize the model entity
-                guard let staticOject = appState?.models[descriptor.fileName] else {continue}
                 
-                let spawnedObject = StaticPlacedObject(descriptor: descriptor, renderContentToClone: staticOject.renderContent)
-                spawnedObject.position = worldPosition
-                spawnedObject.orientation = trackedPlane.anchor.originFromAnchorTransform.rotation
-                rootEntity.addChild(spawnedObject)
-
+                guard let staticObject = appState?.models[descriptor.fileName] else { continue }
+                let spawnedObject = StaticPlacedObject(descriptor: descriptor,
+                                                       renderContentToClone: staticObject.renderContent)
                 
-                // Apply random scale
-//                let scale = Float.random(in: descriptor.minScale...descriptor.maxScale)
-//                object.scale = [scale, scale, scale]
-                // Get the size of the model in meters along its largest axis
+                // Scaling logic
+                // Get the size of the model in meters
                 let modelExtents = spawnedObject.renderContent.visualBounds(relativeTo: nil).extents
                 let largestDimension = max(modelExtents.x, modelExtents.y, modelExtents.z)
 
-                // Pick a random desired size in meters
-                let targetSize = Float.random(in: descriptor.minScale...descriptor.maxScale)
+                // Use the descriptor's min/max scale (e.g., 0.1 to 0.3 meters)
+                let targetSizeInMeters = Float.random(in: descriptor.minScale...descriptor.maxScale)
 
-                // Compute the uniform scale factor to reach that target size
-                let scaleFactor = targetSize / largestDimension
-
-                // Apply uniform scale
+                // If the model is 10m tall and we want it 0.2m, scaleFactor is 0.02
+                let scaleFactor = targetSizeInMeters / largestDimension
                 spawnedObject.scale = [scaleFactor, scaleFactor, scaleFactor]
-
                 
-                spawnedObject.position = worldPosition
-                spawnedObject.orientation = tracked.anchor.originFromAnchorTransform.rotation
-                rootEntity.addChild(spawnedObject)
+                // Position with the Apple-recommended 1cm gap to prevent Z-fighting
+                spawnedObject.position = localPos + [0, 0.01, 0]
                 
-                // Track placement
-                tracked.placedPositions.append(worldPosition)
+                // Random Y-axis rotation
+                let randomRotation = Float.random(in: 0...(2 * .pi))
+                spawnedObject.orientation = simd_quatf(angle: randomRotation, axis: [0, 1, 0])
+                
+                // Add directly to the anchorParent
+                anchorParent.addChild(spawnedObject)
+                
+                await Task.yield()
             }
         }
-
-        // Save updated trackedPlane back to dictionary
-        trackedPlanes[tracked.anchor.id] = tracked
     }
-
 }
-
-
