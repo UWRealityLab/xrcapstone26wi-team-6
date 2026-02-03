@@ -12,7 +12,7 @@ struct ModelDescriptor {
 }
 
 struct TrackedPlane {
-    let anchor: PlaneAnchor
+    var anchor: PlaneAnchor
     var lastUpdateTime: TimeInterval
     var lastExtent: SIMD2<Float>
     var isStable: Bool = false
@@ -27,14 +27,14 @@ struct TrackedPlane {
 @Observable
 @MainActor
 final class PlacementManager {
-    
     private var trackedPlanes: [UUID: TrackedPlane] = [:]
     public var rootEntity: Entity
     private var appState: AppState?
+    public let debug = false
     
     // Adjust these
-    private let stabilityThreshold: Float = 0.02       // 2cm change in area
-    private let stabilityTime: TimeInterval = 1.0      // seconds
+    private let stabilityThreshold: Float = 0.05       // 5% change in size
+    private let stabilityTime: TimeInterval = 0.5      // seconds
     private let placementOffset: Float = 0.01          // y-offset above plane
     private let planeTypeDensities: [SurfaceClassification : Float] = [
         .floor : 0.05,
@@ -46,68 +46,106 @@ final class PlacementManager {
         self.rootEntity = root
         self.appState = appState
     }
-    
+
     func handlePlaneUpdate(_ anchorUpdate: AnchorUpdate<PlaneAnchor>) async {
-        
         let now = CACurrentMediaTime()
         let anchor = anchorUpdate.anchor
-        
-        if anchorUpdate.event == .removed {
+
+        switch anchorUpdate.event {
+        case .removed:
             trackedPlanes.removeValue(forKey: anchor.id)
             return
-        } else {
-            
-        }
-        
-        let extent = SIMD2(anchor.geometry.extent.width, anchor.geometry.extent.height)
-        
-        
-        if anchorUpdate.event == .added {
-            let tracked = TrackedPlane(anchor: anchor,
-                                           lastUpdateTime: now,
-                                           lastExtent: extent)
-                trackedPlanes[anchor.id] = tracked
 
-                // 1. Create a container that sits exactly at the Anchor's origin
+        case .added:
+            let extent2D = SIMD2(anchor.geometry.extent.width, anchor.geometry.extent.height)
+            let tracked = TrackedPlane(anchor: anchor,
+                                       lastUpdateTime: now,
+                                       lastExtent: extent2D)
+            trackedPlanes[anchor.id] = tracked
+
+            if (debug) {
                 let planeContainer = Entity()
                 planeContainer.name = "debug_\(anchor.id)"
-                
-                // Using the matrix ensures the container is rotated exactly like the floor
                 planeContainer.setTransformMatrix(anchor.originFromAnchorTransform, relativeTo: nil)
                 rootEntity.addChild(planeContainer)
 
-                // 2. Generate the mesh using the anchor's extent
-//                let mesh = MeshResource.generatePlane(width: extent.x, depth: extent.y)
-//                let material = UnlitMaterial(color: .blue.withAlphaComponent(0.3))
-//                let debugModel = ModelEntity(mesh: mesh, materials: [material])
+                // Create a unit plane and scale it to the current extent
+                let mesh = MeshResource.generatePlane(width: 1, depth: 1)
+                let material = UnlitMaterial(color: .blue.withAlphaComponent(0.1))
+                let debugModel = ModelEntity(mesh: mesh, materials: [material])
                 
-                // IMPORTANT: Add the model as a child of the container.
-                // Do NOT give the model a position or rotation; it should stay at [0,0,0]
-                // relative to the container so it aligns with the anchor origin.
-//                planeContainer.addChild(debugModel)
+                debugModel.name = "debugModel"
+                debugModel.scale = [extent2D.x, 1, extent2D.y]
+                debugModel.orientation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
                 
-                return
-        }
-        
-        let planeArea = anchor.geometry.extent.width * anchor.geometry.extent.height
-        var trackedPlane = trackedPlanes[anchor.id]!;
-        
-        let areaChange = abs(planeArea - trackedPlane.area())
-        if areaChange < stabilityThreshold {
-            if now - trackedPlane.lastUpdateTime >= stabilityTime {
-                trackedPlane.isStable = true
+                planeContainer.addChild(debugModel)
             }
-        } else {
-            trackedPlane.isStable = false
-            trackedPlane.lastUpdateTime = now
-        }
-        
-        // only spawn if it's stable and we haven't spawned here yet
-        if trackedPlane.isStable && !trackedPlane.hasSpawned {
-            trackedPlane.hasSpawned = true
-            trackedPlanes[anchor.id] = trackedPlane // Save state immediately
+            fallthrough
+
+        case .updated:
+            // 1) Get the current tracked plane
+            guard var plane = trackedPlanes[anchor.id] else {
+                // If we missed the add, initialize defensively
+                let extent2D = SIMD2(anchor.geometry.extent.width, anchor.geometry.extent.height)
+                trackedPlanes[anchor.id] = TrackedPlane(anchor: anchor,
+                                                        lastUpdateTime: now,
+                                                        lastExtent: extent2D)
+                return
+            }
+
+            // 2) Update anchor transform AND extent
+            plane.anchor = anchor
+            let newExtent2D = SIMD2(anchor.geometry.extent.width, anchor.geometry.extent.height)
+
+            // 3) Stability logic: compare old vs new area
+            let oldArea = plane.lastExtent.x * plane.lastExtent.y
+            let newArea = newExtent2D.x * newExtent2D.y
+            let epsilon: Float = 0.0001 // avoid division by zero
+            let relativeChange = abs(newArea - oldArea) / max(oldArea, epsilon)
+
+            if relativeChange < stabilityThreshold {
+                if now - plane.lastUpdateTime >= stabilityTime {
+                    plane.isStable = true
+                }
+            } else {
+                plane.isStable = false
+                plane.lastUpdateTime = now
+            }
             
-            await placeObjects(on: trackedPlane)
+            let extent = anchor.geometry.extent
+            // Current width and height from the new Extent struct
+            let currentWidth = extent.width
+            let currentHeight = extent.height
+            if (debug) {
+                if let container = rootEntity.findEntity(named: "debug_\(anchor.id)") {
+                    // 1. Calculate the 'True Center' transform
+                    // We multiply the anchor's world transform by the extent's relative transform
+                    let worldTransform = anchor.originFromAnchorTransform * extent.anchorFromExtentTransform
+                    container.setTransformMatrix(worldTransform, relativeTo: nil)
+
+                    if let modelEntity = container.findEntity(named: "debugModel") as? ModelEntity {
+                        // 2. Scale the unit mesh (1x1) to the current width/height
+                        // In visionOS planes, width is X and height is Z (depth)
+                        modelEntity.scale = SIMD3<Float>(currentWidth, 1.0, currentHeight)
+                        modelEntity.orientation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
+                    }
+                }
+            }
+
+            // 4) Persist the new extent
+            plane.lastExtent = newExtent2D
+
+            // 5) Write back the mutated struct
+            trackedPlanes[anchor.id] = plane
+
+            // 6) Spawn once when stable
+            if plane.isStable && !plane.hasSpawned {
+                plane.hasSpawned = true
+                trackedPlanes[anchor.id] = plane
+                await placeObjects(on: plane)
+            }
+        default:
+            return
         }
     }
 
@@ -136,7 +174,7 @@ final class PlacementManager {
                 trackedPlane.anchor.surfaceClassification,
                 default: 0.5
             ]
-            let finalCount = Int(descriptor.density * planeArea * planeDensity)
+            let finalCount = Int(planeArea * descriptor.density * planeDensity)
             
             for _ in 0..<finalCount {
                 var attempts = 0
@@ -144,8 +182,8 @@ final class PlacementManager {
                 
                 repeat {
                     // Randomize within the 2D bounds of the plane
-                    let x = Float.random(in: -extent.width/2...extent.width/2)
-                    let z = Float.random(in: -extent.height/2...extent.height/2)
+                    let x = Float.random(in: -extent.width / 2...extent.width / 2)
+                    let z = Float.random(in: -extent.height / 2...extent.height / 2)
                     
                     // On Vision Pro planes, Y is the "up" axis relative to the anchor
                     localPos = SIMD3(x, 0, z)
@@ -182,6 +220,31 @@ final class PlacementManager {
                 
                 await Task.yield()
             }
+        }
+    }
+}
+
+extension PlacementManager {
+    /// Run a given function at an approximate frequency.
+    ///
+    /// > Note: This method doesn’t take into account the time it takes to run the given function itself.
+    @MainActor
+    func run(function: () async -> Void, withFrequency hz: UInt64) async {
+        while true {
+            if Task.isCancelled {
+                return
+            }
+            
+            // Sleep for 1 s / hz before calling the function.
+            let nanoSecondsToSleep: UInt64 = NSEC_PER_SEC / hz
+            do {
+                try await Task.sleep(nanoseconds: nanoSecondsToSleep)
+            } catch {
+                // Sleep fails when the Task is cancelled. Exit the loop.
+                return
+            }
+            
+            await function()
         }
     }
 }
