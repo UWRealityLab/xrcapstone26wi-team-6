@@ -55,6 +55,8 @@ final class PlacementManager {
         if anchorUpdate.event == .removed {
             trackedPlanes.removeValue(forKey: anchor.id)
             return
+        } else {
+            
         }
         
         let extent = SIMD2(anchor.geometry.extent.width, anchor.geometry.extent.height)
@@ -91,7 +93,6 @@ final class PlacementManager {
         var trackedPlane = trackedPlanes[anchor.id]!;
         
         let areaChange = abs(planeArea - trackedPlane.area())
-        // ... inside the update logic
         if areaChange < stabilityThreshold {
             if now - trackedPlane.lastUpdateTime >= stabilityTime {
                 trackedPlane.isStable = true
@@ -101,7 +102,7 @@ final class PlacementManager {
             trackedPlane.lastUpdateTime = now
         }
         
-        // ONLY spawn if it's stable and we haven't spawned here yet
+        // only spawn if it's stable and we haven't spawned here yet
         if trackedPlane.isStable && !trackedPlane.hasSpawned {
             trackedPlane.hasSpawned = true
             trackedPlanes[anchor.id] = trackedPlane // Save state immediately

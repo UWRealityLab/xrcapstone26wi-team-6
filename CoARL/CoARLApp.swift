@@ -12,13 +12,13 @@ private enum UIIdentifier {
 }
 
 let modelDescriptors = [
-    ModelDescriptor(
-        fileName: "Low_Poly_Coral",
-        displayName: "Red Coral",
-        minScale: 0.1,
-        maxScale: 0.7,
-        density: 5
-    ),
+//    ModelDescriptor(
+//        fileName: "Low_Poly_Coral",
+//        displayName: "Red Coral",
+//        minScale: 0.1,
+//        maxScale: 0.7,
+//        density: 5
+//    ),
     ModelDescriptor(
         fileName: "Low_Poly_Coral_2",
         displayName: "Tubular Coral",
@@ -32,6 +32,13 @@ let modelDescriptors = [
         minScale: 0.2,
         maxScale: 0.5,
         density: 3
+    ),
+    ModelDescriptor(
+        fileName: "Blue_Coral",
+        displayName: "Blue Coral",
+        minScale: 0.2,
+        maxScale: 0.5,
+        density: 0.5
     ),
 ]
 
