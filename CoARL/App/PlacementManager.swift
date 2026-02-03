@@ -36,6 +36,10 @@ final class PlacementManager {
     private let stabilityThreshold: Float = 0.02       // 2cm change in area
     private let stabilityTime: TimeInterval = 1.0      // seconds
     private let placementOffset: Float = 0.01          // y-offset above plane
+    private let planeTypeDensities: [SurfaceClassification : Float] = [
+        .floor : 0.05,
+        .table : 1.0
+    ]
     
     init(appState: AppState?) {
         let root = Entity()
@@ -127,7 +131,11 @@ final class PlacementManager {
         
         for object in objects {
             let descriptor = object.descriptor
-            let finalCount = Int(descriptor.density * planeArea)
+            let planeDensity = planeTypeDensities[
+                trackedPlane.anchor.surfaceClassification,
+                default: 0.5
+            ]
+            let finalCount = Int(descriptor.density * planeArea * planeDensity)
             
             for _ in 0..<finalCount {
                 var attempts = 0
