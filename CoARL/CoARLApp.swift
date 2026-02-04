@@ -38,7 +38,7 @@ let modelDescriptors = [
         displayName: "Blue Coral",
         minScale: 0.2,
         maxScale: 1,
-        density: 0.5
+        density: 1
     ),
 ]
 

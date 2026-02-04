@@ -28,6 +28,7 @@ struct TrackedPlane {
 @MainActor
 final class PlacementManager {
     private var trackedPlanes: [UUID: TrackedPlane] = [:]
+    private var spawnedCorals: [Entity] = []
     public var rootEntity: Entity
     private var appState: AppState?
     public let debug = false
@@ -142,31 +143,27 @@ final class PlacementManager {
             if plane.isStable && !plane.hasSpawned {
                 plane.hasSpawned = true
                 trackedPlanes[anchor.id] = plane
-                await placeObjects(on: plane)
+                
+                Task {
+                    await placeObjectsSequentially(on: plane)
+                }
             }
+
         default:
             return
         }
     }
-
-    private func placeObjects(on trackedPlane: TrackedPlane) async {
+    
+    private func placeObjectsSequentially(on trackedPlane: TrackedPlane) async {
         guard let objects = appState?.models.values else { return }
         let anchor = trackedPlane.anchor
-        
-        // 1. Create a parent entity and align it to the anchor's world transform.
-        // We use the full matrix to ensure it's positioned and rotated correctly in the room.
-        let anchorParent = Entity()
-        anchorParent.setTransformMatrix(anchor.originFromAnchorTransform, relativeTo: nil)
-        rootEntity.addChild(anchorParent)
-        
-        // 2. Calculate the center manually since .center isn't available.
-        // The geometry.extent is a SIMD3 where x and z are the plane surface.
-        // The center of the plane in local space is (0,0,0) IF the anchor is centered,
-        // but usually, we need to look at the geometry's bounding box.
-        // For most visionOS PlaneAnchors, the extent is centered on the anchor's local origin.
         let extent = anchor.geometry.extent
         
-        let planeArea = extent.width * extent.height
+        let anchorParent = Entity()
+        // Align parent to the center of the actual mesh
+        let trueCenter = anchor.originFromAnchorTransform * extent.anchorFromExtentTransform
+        anchorParent.setTransformMatrix(trueCenter, relativeTo: nil)
+        rootEntity.addChild(anchorParent)
         
         for object in objects {
             let descriptor = object.descriptor
@@ -174,53 +171,96 @@ final class PlacementManager {
                 trackedPlane.anchor.surfaceClassification,
                 default: 0.5
             ]
+            let planeArea = trackedPlane.area()
             let finalCount = Int(planeArea * descriptor.density * planeDensity)
             
             for _ in 0..<finalCount {
-                var attempts = 0
-                var localPos: SIMD3<Float> = .zero
+                let x = Float.random(in: -extent.width / 2...extent.width / 2)
+                let y = Float.random(in: -extent.height / 2...extent.height / 2)
                 
-                repeat {
-                    // Randomize within the 2D bounds of the plane
-                    let x = Float.random(in: -extent.width / 2...extent.width / 2)
-                    let z = Float.random(in: -extent.height / 2...extent.height / 2)
-                    
-                    // On Vision Pro planes, Y is the "up" axis relative to the anchor
-                    localPos = SIMD3(x, 0, z)
-                    attempts += 1
-                } while trackedPlane.placedPositions.contains(where: { distance($0, localPos) < 0.1 }) && attempts < 10
-                
-                if attempts >= 10 { continue }
+                // In visionOS: X and Y are the surface, Z is 'Up'
+                let localPos = SIMD3<Float>(x, y, 0.01)
                 
                 guard let staticObject = appState?.models[descriptor.fileName] else { continue }
-                let spawnedObject = StaticPlacedObject(descriptor: descriptor,
-                                                       renderContentToClone: staticObject.renderContent)
+                let coral = StaticPlacedObject(descriptor: descriptor, renderContentToClone: staticObject.renderContent)
                 
-                // Scaling logic
-                // Get the size of the model in meters
-                let modelExtents = spawnedObject.renderContent.visualBounds(relativeTo: nil).extents
-                let largestDimension = max(modelExtents.x, modelExtents.y, modelExtents.z)
-
-                // Use the descriptor's min/max scale (e.g., 0.1 to 0.3 meters)
+                // SAFETY TAG: Pruner will ignore this name
+                coral.name = UUID().uuidString
+                
+                coral.position = localPos
+                anchorParent.addChild(coral)
+                self.spawnedCorals.append(coral)
+                
+                
                 let targetSizeInMeters = Float.random(in: descriptor.minScale...descriptor.maxScale)
-
-                // If the model is 10m tall and we want it 0.2m, scaleFactor is 0.02
+                let modelExtents = coral.renderContent.visualBounds(relativeTo: nil).extents
+                let largestDimension = max(modelExtents.x, modelExtents.y, modelExtents.z)
                 let scaleFactor = targetSizeInMeters / largestDimension
-                spawnedObject.scale = [scaleFactor, scaleFactor, scaleFactor]
                 
-                // Position with the Apple-recommended 1cm gap to prevent Z-fighting
-                spawnedObject.position = localPos + [0, 0.01, 0]
+                let finalRot = Float.random(in: 0...(2 * .pi))
+                animateCoralGrowthWithRotation(coral, targetScale: scaleFactor, finalRotation: finalRot)
                 
-                // Random Y-axis rotation
-                let randomRotation = Float.random(in: 0...(2 * .pi))
-                spawnedObject.orientation = simd_quatf(angle: randomRotation, axis: [0, 1, 0])
+                // Wait 0.1 seconds before spawning the next one
+                try? await Task.sleep(nanoseconds: 100_000_000)
                 
-                // Add directly to the anchorParent
-                anchorParent.addChild(spawnedObject)
-                
-                await Task.yield()
             }
         }
+    }
+    
+    /*
+    func pruneOrphanedCorals() {
+        let allPlanes = Array(trackedPlanes.values.map { $0.anchor })
+        
+        // We iterate backwards to safely remove from the array
+        for i in (0..<spawnedCorals.count).reversed() {
+            let coral = spawnedCorals[i]
+            
+            // 1. Get the coral's current world position
+            let worldTransform = coral.transformMatrix(relativeTo: nil)
+            
+            // 2. Use your PlaneProjector to see if it still sits on a plane
+            // MaxDistance 0.05 (5cm) allows for slight tracking jitter
+            let projectedTransform = PlaneProjector.project(
+                point: worldTransform,
+                ontoHorizontalPlaneIn: allPlanes,
+                withMaxDistance: 0.05
+            )
+            
+            // 3. If project returns nil, the coral is no longer on a valid mesh triangle
+            if projectedTransform == nil {
+                coral.removeFromParent()
+                spawnedCorals.remove(at: i)
+                print("Deleting coral: no longer supported by plane geometry.")
+            }
+        }
+    }
+     */
+    
+    private func animateCoralGrowthWithRotation(_ coral: Entity, targetScale: Float, finalRotation: Float) {
+        // 1. The "Stand Up" rotation: Convert Y-up model to Z-up anchor
+        let standUpRotation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
+        
+        // 2. The "Random Spin": Rotate around the Z-axis (the table's normal)
+        let spinRotation = simd_quatf(angle: finalRotation, axis: [0, 0, 1])
+        
+        // Combine them: First stand up, then spin
+        let combinedFinalRotation = spinRotation * standUpRotation
+        
+        // 3. Set the Initial State (Scale 0, and maybe a bit of "pre-spin")
+        let preSpin = simd_quatf(angle: finalRotation - .pi/2, axis: [0, 0, 1]) * standUpRotation
+        coral.transform.scale = .zero
+        coral.transform.rotation = preSpin
+        
+        // 4. Define the Final State
+        var finalTransform = coral.transform
+        finalTransform.scale = [targetScale, targetScale, targetScale]
+        finalTransform.rotation = combinedFinalRotation
+        
+        // 5. Animate
+        coral.move(to: finalTransform,
+                   relativeTo: coral.parent,
+                   duration: Double.random(in: 1.0...2.0),
+                   timingFunction: .easeInOut)
     }
 }
 
