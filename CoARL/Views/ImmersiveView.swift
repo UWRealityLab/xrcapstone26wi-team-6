@@ -14,6 +14,9 @@ struct ImmersiveView: View {
     @State private var placementManager: PlacementManager?
     var appState: AppState
 
+    // Add the environment dismiss handler so we can close the immersive space
+    @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
+
     var body: some View {
         RealityView { content in
             // 1. Initialize the manager
@@ -27,6 +30,28 @@ struct ImmersiveView: View {
             // Tell AppState we are live
             appState.immersiveSpaceOpened(with: manager)
             
+        }
+        .overlay(alignment: .topTrailing) {
+            // Provide an in-content exit button so the user can always exit the space
+            Button {
+                Task {
+                    // Ask the system to dismiss the immersive space and update app state
+                    await dismissImmersiveSpace()
+                    appState.didLeaveImmersiveSpace()
+                }
+            } label: {
+                // Keep the label simple and visible in immersive contexts
+                Image(systemName: "xmark.circle.fill")
+                    .font(.title)
+                    .foregroundStyle(.white)
+                    .shadow(radius: 2)
+                    .padding(20)
+            }
+            .accessibilityLabel("Exit Immersive Space")
+        }
+        .onDisappear {
+            // Ensure app state is cleaned up if the immersive space is dismissed by other means
+            appState.didLeaveImmersiveSpace()
         }
         .task {
             // 3. Start the ARKit Session for Plane Detection
