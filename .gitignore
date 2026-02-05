@@ -152,7 +152,6 @@ playground.xcworkspace
 # Ignore everything in xcodeproj by default
 *.xcodeproj/*
 # Un-ignore essential project files
-!*.xcodeproj/project.pbxproj
 !*.xcodeproj/xcshareddata/
 !*.xcodeproj/project.xcworkspace/
 
