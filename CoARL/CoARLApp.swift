@@ -1,33 +1,78 @@
-//
-//  CoARLApp.swift
-//  CoARL
-//
-//  Created by anayap on 1/27/26.
-//
+/*
+See the LICENSE.txt file for this sample’s licensing information.
+
+Abstract:
+The app’s entry point.
+*/
 
 import SwiftUI
 
+private enum UIIdentifier {
+    static let immersiveSpace = "Coral Reef"
+}
+
+let modelDescriptors = [
+    ModelDescriptor(
+        fileName: "Low_Poly_Coral",
+        displayName: "Red Coral",
+        minScale: 0.1,
+        maxScale: 0.7,
+        density: 4
+    ),
+    ModelDescriptor(
+        fileName: "Low_Poly_Coral_2",
+        displayName: "Tubular Coral",
+        minScale: 0.05,
+        maxScale: 0.2,
+        density: 3
+    ),
+    ModelDescriptor(
+        fileName: "Low_Poly_Coral_3",
+        displayName: "Squished Coral",
+        minScale: 0.2,
+        maxScale: 0.5,
+        density: 3
+    ),
+    ModelDescriptor(
+        fileName: "Blue_Coral",
+        displayName: "Blue Coral",
+        minScale: 0.2,
+        maxScale: 1,
+        density: 1
+    ),
+]
+
 @main
+@MainActor
 struct CoARLApp: App {
+    @State private var appState = AppState()
+    @State private var modelLoader = ModelLoader(descriptors: modelDescriptors)
+    
+    @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
+    @Environment(\.scenePhase) private var scenePhase
 
-    @State private var appModel = AppModel()
-
-    var body: some Scene {
+    var body: some SwiftUI.Scene {
         WindowGroup {
-            ContentView()
-                .environment(appModel)
+            HomeView(
+                appState: appState,
+                modelLoader: modelLoader,
+                immersiveSpaceIdentifier: UIIdentifier.immersiveSpace
+            )
+            // Keep the loading task here - it's specific to the main window
+            .task {
+                if !modelLoader.didStartLoading {
+                    await modelLoader.loadObjects()
+                    appState.models = modelLoader.models
+                }
+            }
         }
+        .windowResizability(.contentSize)
+        .windowStyle(.plain)
 
-        ImmersiveSpace(id: appModel.immersiveSpaceID) {
-            ImmersiveView()
-                .environment(appModel)
-                .onAppear {
-                    appModel.immersiveSpaceState = .open
-                }
-                .onDisappear {
-                    appModel.immersiveSpaceState = .closed
-                }
+        // Keep the ImmersiveSpace simple.
+        // Logic for dismissing it is already inside HomeView's onChange.
+        ImmersiveSpace(id: UIIdentifier.immersiveSpace) {
+            ImmersiveView(appState: appState)
         }
-        .immersionStyle(selection: .constant(.mixed), in: .mixed)
-     }
+    }
 }
