@@ -56,16 +56,46 @@ struct ImmersiveView: View {
         .task {
             // 3. Start the ARKit Session for Plane Detection
             let planeData = PlaneDetectionProvider(alignments: [.horizontal])
+            let worldTracking = WorldTrackingProvider()
+            let roomTracking = RoomTrackingProvider()
+            let sceneReconstruction = SceneReconstructionProvider()
             
             do {
-                try await appState.arkitSession.run([planeData])
+                try await appState.arkitSession.run([
+                    planeData,
+                    worldTracking,
+                    roomTracking,
+                    sceneReconstruction
+                ])
                 
-                // 4. Feed the updates to your PlacementManager
-                for await update in planeData.anchorUpdates {
-                    if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
-                        continue
+                Task {
+                    for await update in planeData.anchorUpdates {
+                        if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
+                            continue
+                        }
+                        await placementManager?.handlePlaneUpdate(update)
                     }
-                    await placementManager?.handlePlaneUpdate(update)
+                }
+                
+                Task {
+                    for await update in worldTracking.anchorUpdates {
+                        // This is where you'd update your collision meshes
+                        await placementManager?.handleWorldUpdate(update)
+                    }
+                }
+                
+                Task {
+                    for await update in roomTracking.anchorUpdates {
+                        // Update your "confines" logic
+                        try await placementManager?.handleRoomUpdate(update)
+                    }
+                }
+
+                Task {
+                    for await update in sceneReconstruction.anchorUpdates {
+                        // This is where you'd update your collision meshes
+                        await placementManager?.handleSceneMeshUpdate(update)
+                    }
                 }
             } catch {
                 print("ARKit Session failed: \(error)")
