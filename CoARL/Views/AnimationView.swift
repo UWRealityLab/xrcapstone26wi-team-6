@@ -10,12 +10,14 @@ import RealityKit
 import RealityKitContent
 
 let yAxis: SIMD3<Float> = [0, 1, 0]
+let startingPosition: SIMD3<Float> = [2 , 0, 0]
 
 let orbit = OrbitAnimation(
     name: "orbit",
     duration: 5,
     axis: yAxis,
-    spinClockwise: false,
+    startTransform: Transform(translation: startingPosition),
+    spinClockwise: true,
     orientToPath: true,
     rotationCount: 1,
     bindTarget: .transform,
@@ -27,13 +29,14 @@ struct AnimationView: View {
         RealityView { content in
             do {
                 let orbitAnim = try AnimationResource.generate(with: orbit)
-                if let entity = try? await Entity(named: "Fish_Animated", in: realityKitContentBundle) {
+                if let entity = try? await Entity(named: "Clownfish_Animated", in: realityKitContentBundle) {
+                    print()
                     content.add(entity)
-                    entity.scale = SIMD3<Float>(0.01, 0.01, 0.01)
-                    entity.position = SIMD3<Float>(0, 0, -15)
+                    entity.position = SIMD3<Float>(0, 0, -10)
                     entity.playAnimation(orbitAnim.repeat())
                     if (!entity.availableAnimations.isEmpty) {
-                        entity.playAnimation(entity.availableAnimations[0].repeat())
+                        let swim_anim = entity.playAnimation(entity.availableAnimations[0].repeat())
+                        swim_anim.speed = 2.0 // play around with this!
                     }
                 }
             } catch {
