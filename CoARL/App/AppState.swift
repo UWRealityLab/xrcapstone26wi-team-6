@@ -13,22 +13,25 @@ import RealityKit
 @MainActor
 class AppState {
     var models: [String: StaticPlacedObject] = [:]
-    var immersiveSpaceOpened: Bool { placementManager != nil }
+    var immersiveSpaceOpened: Bool { placementManager != nil && pathManager != nil }
     private(set) weak var placementManager: PlacementManager? = nil
+    private(set) weak var pathManager: PathManager? = nil
 
-    func immersiveSpaceOpened(with manager: PlacementManager) {
-        placementManager = manager
+    func immersiveSpaceOpened(with placementManager: PlacementManager, and pathManager: PathManager) {
+        self.placementManager = placementManager
+        self.pathManager = pathManager
     }
 
     func didLeaveImmersiveSpace() {
         // Remember which placed object is attached to which persistent world anchor when leaving the immersive space.
-        if let placementManager {
+        if placementManager != nil && pathManager != nil {
             // Stop the providers. The providers that just ran in the
             // immersive space are paused now, but the session doesn’t need them anymore.
             // When the user reenters the immersive space, the app runs a new set of providers.
             arkitSession.stop()
         }
         placementManager = nil
+        pathManager = nil
     }
 
     // MARK: - ARKit state

@@ -23,7 +23,7 @@ final class PathManager {
     /// A dictionary that contains `RoomAnchor` structures.
     private var roomEntity: Optional<Entity> = nil
     // from tutorial:
-    //    private var roomAnchors = [UUID: RoomAnchor]()
+    private var roomAnchors = [UUID: RoomAnchor]()
     //    /// A dictionary that contains `WorldAnchor` structures.
     //    private var worldAnchors = [UUID: WorldAnchor]()
     //    /// A dictionary that contains `ModelEntity` structures for room anchors.
@@ -55,27 +55,32 @@ final class PathManager {
             self.currentRoomID = anchor.id
         }
         
+        // TODO: add logic for switching rooms?
+        
         guard anchor.id == currentRoomID else { return }
 
         switch anchorUpdate.event {
         case .added:
-    //                throw fatalError("FOUND ROOM")
-            // 2. Spawn the object for the first time
+            // 2. Add anchor to roomAnchors
+            roomAnchors[anchor.id] = anchor
+            // 2.5 Spawn the object for the first time
             let entity = ModelEntity(mesh: .generateSphere(radius: 0.1), materials: [SimpleMaterial(color: .blue, isMetallic: true)])
+            entity.transform = Transform(translation: SIMD3<Float>(Float.random(in: 0.5...5.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...5.0)))
             self.rootEntity.addChild(entity)
-    //                    let orbitAnim = try AnimationResource.generate(with: orbit)
-    //                    if let entity = try? await Entity(named: "Fish_Animated", in: realityKitContentBundle) {
-    //                        self.rootEntity.addChild(entity)
-    //                        self.roomEntity = entity
-    //                        entity.scale = SIMD3<Float>(0.00001, 0.00001, 0.00001)
-    //                        entity.position = SIMD3<Float>(0, 1.0, 0)
-    //                        // Set the initial transform based on the anchor
-    //                        self.updateEntityTransform(entity, to: anchor)
-    //                        entity.playAnimation(orbitAnim.repeat())
-    //                        if (!entity.availableAnimations.isEmpty) {
-    //                            entity.playAnimation(entity.availableAnimations[0].repeat())
-    //                        }
-    //                    }
+            
+//            let orbitAnim = try AnimationResource.generate(with: orbit)
+//            if let entity = try? await Entity(named: "Fish_Animated", in: realityKitContentBundle) {
+//                self.rootEntity.addChild(entity)
+//                self.roomEntity = entity
+//                entity.scale = SIMD3<Float>(0.00001, 0.00001, 0.00001)
+//                entity.position = SIMD3<Float>(0, 1.0, 0)
+//                // Set the initial transform based on the anchor
+//                self.updateEntityTransform(entity, to: anchor)
+//                entity.playAnimation(orbitAnim.repeat())
+//                if (!entity.availableAnimations.isEmpty) {
+//                    entity.playAnimation(entity.availableAnimations[0].repeat())
+//                }
+//            }
             
             Task {
                 await pathfinding(entity)
@@ -94,12 +99,25 @@ final class PathManager {
     }
     
     func pathfinding(_ entity: Entity) async {
-        while (true) {
+        while (!Task.isCancelled) {
             var finalTransform = entity.transform
             
-            finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: 0.5...2.0), Float.random(in: 0.0...0.2), Float.random(in: 0.5...2.0)))
+            finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: 0.5...5.0), Float.random(in: 0.0...0.5), Float.random(in: 0.5...5.0)))
             
-            let duration = Double.random(in: 1.0...10.0)
+            // recalculate next point until it's within the room
+            while(!roomAnchors[currentRoomID!]!.contains(finalTransform.translation)) {
+                finalTransform = entity.transform
+                
+                finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: -5.0...5.0), Float.random(in: -0.2...0.2), Float.random(in: -5.0...5.0)))
+            }
+            // notes for alignment:
+            // store the normalized vector pointing from initial point to target point
+            // when target point reached, calculate new target point
+            // calculate new normalized vector pointing from current point to new target point
+            // the cross product of those two vectors should be the axis of rotation
+            // store the new normalized vector
+            
+            let duration = Double.random(in: 1.0...8.0)
             
             entity.move(to: finalTransform,
                        relativeTo: entity.parent,
@@ -107,6 +125,7 @@ final class PathManager {
                        timingFunction: .linear)
             try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
         }
+        
     }
 
 
