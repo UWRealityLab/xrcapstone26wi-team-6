@@ -64,34 +64,42 @@ final class PathManager {
         case .added:
             // 2. Add anchor to roomAnchors
             roomAnchors[anchor.id] = anchor
+            
             // 2.5 Spawn the object for the first time
-            let entity = ModelEntity(mesh: .generateBox(size: 0.1), materials: [SimpleMaterial(color: .blue, isMetallic: true)])
-            entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
-            
-            // recalculate position until it's in the room
-            while(!roomAnchors[currentRoomID!]!.contains(entity.position)) {
-                entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
-            }
-            
-            self.rootEntity.addChild(entity)
-            
-//            let orbitAnim = try AnimationResource.generate(with: orbit)
-//            if let entity = try? await Entity(named: "Fish_Animated", in: realityKitContentBundle) {
-//                self.rootEntity.addChild(entity)
-//                self.roomEntity = entity
-//                entity.scale = SIMD3<Float>(0.00001, 0.00001, 0.00001)
-//                entity.position = SIMD3<Float>(0, 1.0, 0)
-//                // Set the initial transform based on the anchor
-//                self.updateEntityTransform(entity, to: anchor)
-//                entity.playAnimation(orbitAnim.repeat())
-//                if (!entity.availableAnimations.isEmpty) {
-//                    entity.playAnimation(entity.availableAnimations[0].repeat())
-//                }
+//            let entity = ModelEntity(mesh: .generateBox(size: 0.1), materials: [SimpleMaterial(color: .blue, isMetallic: true)])
+//            entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
+//            
+//            // recalculate position until it's in the room
+//            while(!roomAnchors[currentRoomID!]!.contains(entity.position)) {
+//                entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
 //            }
             
-            Task {
-                await pathfinding(entity)
+            if let entity = try? await Entity(named: "Clownfish_Animated", in: realityKitContentBundle) {
+                entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
+                entity.transform.scale = SIMD3<Float>(0.05, 0.05, 0.05)
+                
+                // recalculate position until it's in the room
+                while(!roomAnchors[currentRoomID!]!.contains(entity.position)) {
+                    entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
+                }
+                
+                if (!entity.availableAnimations.isEmpty) {
+                    let swim_anim = entity.playAnimation(entity.availableAnimations[0].repeat())
+                    swim_anim.speed = 2.0 // play around with this!
+                }
+                
+                self.rootEntity.addChild(entity)
+                
+                Task {
+                    await pathfinding(entity)
+                }
             }
+            
+//            self.rootEntity.addChild(entity)
+//            
+//            Task {
+//                await pathfinding(entity)
+//            }
 
         case .updated:
             // 3. Keep the object synced with the room's refined position
@@ -111,35 +119,39 @@ final class PathManager {
             // var initialRotation = entity.transform.rotation
             
             // calculate a random target position
-            finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: 0.5...5.0), Float.random(in: 0.0...0.5), Float.random(in: 0.5...5.0)))
+            finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: 0.5...5.0), finalTransform.translation.y, Float.random(in: 0.5...5.0)))
             
             // recalculate next point until it's within the room and the angle of rotation isn't too jarring
             while(!roomAnchors[currentRoomID!]!.contains(finalTransform.translation)) {
                 finalTransform = entity.transform
                 
-                finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: -5.0...5.0), Float.random(in: -0.2...0.2), Float.random(in: -5.0...5.0)))
+                finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: -5.0...5.0), finalTransform.translation.y, Float.random(in: -5.0...5.0)))
             }
             
             // unit vector pointing from current position to target position
             let direction = normalize(finalTransform.translation - entity.transform.translation)
             
-            entity.transform.rotation = simd_quatf(from: SIMD3<Float>(0,0,-1), to: direction)
-            finalTransform.rotation = entity.transform.rotation
+            var rotatedTransform = entity.transform
+            rotatedTransform.rotation = simd_quatf(from: SIMD3<Float>(0,0,1), to: direction)
             
-            // notes for alignment:
-            // store the normalized vector pointing from initial point to target point
-            // when target point reached, calculate new target point
-            // calculate new normalized vector pointing from current point to new target point
-            // the cross product of those two vectors should be the axis of rotation
-            // store the new normalized vector
+            let rotateDuration = Double.random(in: 0.5...2.0)
             
-            let duration = Double.random(in: 1.0...8.0)
+            entity.move(to: rotatedTransform,
+                        relativeTo: entity.parent,
+                        duration: rotateDuration,
+                        timingFunction: .easeIn)
+            
+            try? await Task.sleep(nanoseconds: UInt64(rotateDuration * 1_000_000_000))            
+            
+            finalTransform.rotation = rotatedTransform.rotation
+            
+            let moveDuration = Double.random(in: 1.0...8.0)
             
             entity.move(to: finalTransform,
                        relativeTo: entity.parent,
-                       duration: duration,
-                       timingFunction: .linear)
-            try? await Task.sleep(nanoseconds: UInt64(duration * 1_000_000_000))
+                       duration: moveDuration,
+                       timingFunction: .easeOut)
+            try? await Task.sleep(nanoseconds: UInt64(moveDuration * 1_000_000_000))
         }
         
     }
