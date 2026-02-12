@@ -32,6 +32,7 @@ final class PlacementManager {
     public var rootEntity: Entity
     private var appState: AppState?
     public let debug = false
+    private var bubbleGenerator: BubbleGenerator?
     
     // Adjust these
     private let stabilityThreshold: Float = 0.05       // 5% change in size
@@ -46,6 +47,11 @@ final class PlacementManager {
         let root = Entity()
         self.rootEntity = root
         self.appState = appState
+
+        let generator = BubbleGenerator(origin: [0, -0.5, -1.5])
+        self.bubbleGenerator = generator
+        root.addChild(generator.rootEntity)
+        generator.start()
     }
 
     func handlePlaneUpdate(_ anchorUpdate: AnchorUpdate<PlaneAnchor>) async {

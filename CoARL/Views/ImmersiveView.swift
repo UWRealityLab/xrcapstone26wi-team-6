@@ -22,14 +22,16 @@ struct ImmersiveView: View {
             // 1. Initialize the manager
             let manager = PlacementManager(appState: appState)
             self.placementManager = manager
-            
+
             // 2. Add the root entity where all fish will be placed
-            // Note: You need to make 'rootEntity' internal or public in PlacementManager
              content.add(manager.rootEntity)
-            
+
+            // 3. Add the underwater blue filter
+            content.add(createUnderwaterFilter())
+
             // Tell AppState we are live
             appState.immersiveSpaceOpened(with: manager)
-            
+
         }
         .overlay(alignment: .topTrailing) {
             // Provide an in-content exit button so the user can always exit the space
