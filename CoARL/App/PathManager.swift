@@ -48,6 +48,7 @@ final class PathManager {
     }
 
     func handleRoomUpdate(_ anchorUpdate: AnchorUpdate<RoomAnchor>) async throws {
+        // return
         let anchor = anchorUpdate.anchor
         
         // 1. Logic to lock onto the first valid "current" room
@@ -64,8 +65,14 @@ final class PathManager {
             // 2. Add anchor to roomAnchors
             roomAnchors[anchor.id] = anchor
             // 2.5 Spawn the object for the first time
-            let entity = ModelEntity(mesh: .generateSphere(radius: 0.1), materials: [SimpleMaterial(color: .blue, isMetallic: true)])
-            entity.transform = Transform(translation: SIMD3<Float>(Float.random(in: 0.5...5.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...5.0)))
+            let entity = ModelEntity(mesh: .generateBox(size: 0.1), materials: [SimpleMaterial(color: .blue, isMetallic: true)])
+            entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
+            
+            // recalculate position until it's in the room
+            while(!roomAnchors[currentRoomID!]!.contains(entity.position)) {
+                entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
+            }
+            
             self.rootEntity.addChild(entity)
             
 //            let orbitAnim = try AnimationResource.generate(with: orbit)
@@ -101,15 +108,24 @@ final class PathManager {
     func pathfinding(_ entity: Entity) async {
         while (!Task.isCancelled) {
             var finalTransform = entity.transform
+            // var initialRotation = entity.transform.rotation
             
+            // calculate a random target position
             finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: 0.5...5.0), Float.random(in: 0.0...0.5), Float.random(in: 0.5...5.0)))
             
-            // recalculate next point until it's within the room
+            // recalculate next point until it's within the room and the angle of rotation isn't too jarring
             while(!roomAnchors[currentRoomID!]!.contains(finalTransform.translation)) {
                 finalTransform = entity.transform
                 
                 finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: -5.0...5.0), Float.random(in: -0.2...0.2), Float.random(in: -5.0...5.0)))
             }
+            
+            // unit vector pointing from current position to target position
+            let direction = normalize(finalTransform.translation - entity.transform.translation)
+            
+            entity.transform.rotation = simd_quatf(from: SIMD3<Float>(0,0,-1), to: direction)
+            finalTransform.rotation = entity.transform.rotation
+            
             // notes for alignment:
             // store the normalized vector pointing from initial point to target point
             // when target point reached, calculate new target point
