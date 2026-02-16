@@ -1,28 +1,25 @@
 import SwiftUI
 import RealityKit
 import RealityKitContent
+import simd
 import OSLog
 
 // MARK: - Components
-
-//struct SwimmingComponent: Component {
-//    var p0: SIMD3<Float>      // Start point
-//    var p1: SIMD3<Float>      // Control point
-//    var p2: SIMD3<Float>      // End point
-//    var t: Float = 0.0        // Progress (0.0 to 1.0)
-//    
-//    // Speed range for "per-step" variation
-//    var minSpeed: Float = 0.2
-//    var maxSpeed: Float = 0.5
-//    var currentStepSpeed: Float = 0.3
-//}
-
 struct SwimmingComponent: Component {
     var p0, p1, p2, p3: SIMD3<Float>
     var t: Float = 0.0
-    var minSpeed: Float = 0.2
-    var maxSpeed: Float = 0.4
+    var minSpeed: Float = 0.05
+    var maxSpeed: Float = 0.2
     var currentStepSpeed: Float = 0.3
+}
+
+struct FishConfigComponent: Component {
+    // The direction the nose of the model points in its local space
+    // If it's traveling backward, try [0, 0, 1] (Back) or [0, 0, -1] (Forward)
+    var modelForward: SIMD3<Float> = [0, 0, -1]
+    
+    // The name of the animation from the USDZ file
+    var swimAnimationName: String = "Swim_Cycle" // Check your file's animation names
 }
 
 /// Cubic Bezier formula:
@@ -45,25 +42,6 @@ func bezierPoint(t: Float, p0: SIMD3<Float>, p1: SIMD3<Float>, p2: SIMD3<Float>)
     return (tInv * tInv * p0) + (2 * tInv * t * p1) + (t * t * p2)
 }
 
-//func generateNewPath(from currentEnd: SIMD3<Float>, in cube: Entity) -> SwimmingComponent {
-//    let p0 = currentEnd
-//    let p2 = randomPointInside(cube: cube)
-//    
-//    // Control point: mid-point with a random offset to create an arc
-//    let midPoint = (p0 + p2) / 2
-//    let offset = SIMD3<Float>.random(in: -0.8...0.8)
-//    let p1 = midPoint + offset
-//    
-//    let minS: Float = 0.15
-//    let maxS: Float = 0.45
-//    
-//    return SwimmingComponent(
-//        p0: p0, p1: p1, p2: p2, t: 0,
-//        minSpeed: minS, maxSpeed: maxS,
-//        currentStepSpeed: Float.random(in: minS...maxS)
-//    )
-//}
-
 func generateCubicPath(lastPath: SwimmingComponent?, in cube: Entity) -> SwimmingComponent {
     let p0: SIMD3<Float>
     let p1: SIMD3<Float>
@@ -85,6 +63,15 @@ func generateCubicPath(lastPath: SwimmingComponent?, in cube: Entity) -> Swimmin
     return SwimmingComponent(p0: p0, p1: p1, p2: p2, p3: p3, t: 0)
 }
 
+func createPathMarker(at position: SIMD3<Float>, color: UIColor = .yellow) -> Entity {
+    let marker = ModelEntity(
+        mesh: .generateSphere(radius: 0.015), // Tiny sphere
+        materials: [UnlitMaterial(color: color.withAlphaComponent(0.5))]
+    )
+    marker.position = position
+    return marker
+}
+
 // MARK: - View
 
 struct RoomPathfindingView: View {
@@ -104,6 +91,15 @@ struct RoomPathfindingView: View {
                 cube.name = "room"
                 anchor.addChild(cube)
                 
+                let cone = ModelEntity(
+                    mesh: .generateCone(height: 1, radius: 0.5),
+                    materials: [whiteMaterial]
+                )
+                cone.position = [0, 2, -5]
+                cone.orientation = simd_quatf(angle: .pi, axis: [1, 0, 0])
+                cone.name = "room"
+                anchor.addChild(cone)
+                
                 // 2. Setup Fish
                 let fish = try await Entity(named: "Clownfish_Animated", in: realityKitContentBundle)
                 fish.scale = SIMD3<Float>(0.25, 0.25, 0.25)
@@ -118,6 +114,7 @@ struct RoomPathfindingView: View {
                 content.add(anchor)
                 
                 // 3. Update Loop
+                /*
                 subscription = content.subscribe(to: SceneEvents.Update.self) { event in
                     let deltaTime = Float(event.deltaTime)
                     
@@ -146,6 +143,72 @@ struct RoomPathfindingView: View {
                     fish.position = currentPos
                     
                     // Save state back to component
+                    fish.components[SwimmingComponent.self] = swim
+                }
+                 */
+                subscription = content.subscribe(to: SceneEvents.Update.self) { event in
+                    let deltaTime = Float(event.deltaTime)
+                    
+                    guard var swim = fish.components[SwimmingComponent.self] as? SwimmingComponent else { return }
+                    
+                    // A. Advance t
+                    swim.currentStepSpeed = Float.random(in: swim.minSpeed...swim.maxSpeed)
+                    swim.t += swim.currentStepSpeed * deltaTime
+                    
+                    if swim.t >= 1.0 {
+//                        fish.components[SwimmingComponent.self] = generateCubicPath(lastPath: swim, in: cube)
+//                        return
+                        // Clear old markers from the anchor
+                                anchor.children.filter { $0.name == "pathMarker" }.forEach { $0.removeFromParent() }
+                                
+                                // Generate new path
+                                let nextPath = generateCubicPath(lastPath: swim, in: cube)
+                                fish.components[SwimmingComponent.self] = nextPath
+                                
+                                // --- VISUALIZE NEW PATH ---
+                                // Create 20 dots along the new curve to see the future path
+                                for i in 0...20 {
+                                    let tempT = Float(i) / 20.0
+                                    let pos = cubicBezier(t: tempT, p0: nextPath.p0, p1: nextPath.p1, p2: nextPath.p2, p3: nextPath.p3)
+                                    let marker = createPathMarker(at: pos, color: i == 20 ? .green : .yellow)
+                                    marker.name = "pathMarker"
+                                    anchor.addChild(marker)
+                                }
+                                
+                                // Also mark the Control Points (P1 and P2) in Red
+                                let p1Marker = createPathMarker(at: nextPath.p1, color: .red)
+                                p1Marker.name = "pathMarker"
+                                anchor.addChild(p1Marker)
+                                
+                                let p2Marker = createPathMarker(at: nextPath.p2, color: .red)
+                                p2Marker.name = "pathMarker"
+                                anchor.addChild(p2Marker)
+                                
+                                return
+                    }
+                    
+                    // B. Calculate Path Points
+                    let currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
+                    let nextPos = cubicBezier(t: min(swim.t + 0.05, 1.0), p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
+                    
+                    // C. ZERO ROLL TRANSITION
+                    let diff = nextPos - currentPos
+                    
+                    // 1. Calculate YAW (Left/Right)
+                    let yaw = atan2(diff.x, diff.z)
+                    let yawRotation = simd_quatf(angle: yaw, axis: [0, 1, 0])
+                    
+                    // 2. Calculate PITCH (Up/Down)
+                    // We find the horizontal distance to calculate the angle of climb/dive
+                    let horizontalDist = sqrt(diff.x * diff.x + diff.z * diff.z)
+                    let pitch = -atan2(diff.y, horizontalDist)
+                    let pitchRotation = simd_quatf(angle: pitch, axis: [1, 0, 0])
+                    
+                    // 3. Combine them (Yaw first, then Pitch)
+                    // This ensures the fish stays upright relative to the world
+                    fish.orientation = yawRotation * pitchRotation
+                    fish.position = currentPos
+                    
                     fish.components[SwimmingComponent.self] = swim
                 }
             } catch {
