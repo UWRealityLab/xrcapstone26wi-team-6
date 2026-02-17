@@ -3,17 +3,24 @@ import RealityKit
 import RealityKitContent
 import simd
 
+struct CoralComponent: Component { }
+
 // MARK: - 3. The Modular System
 class SwimmingSystem: System {
-    static let query = EntityQuery(where: .has(SwimmingComponent.self))
+    static let swimQuery = EntityQuery(where: .has(SwimmingComponent.self))
+    static let coralQuery = EntityQuery(where: .has(CoralComponent.self))
     
     required init(scene: RealityKit.Scene) { }
     
     func update(context: SceneUpdateContext) {
-        let fishEntities = context.entities(matching: Self.query, updatingSystemWhen: .rendering)
+        let fishEntities = context.entities(matching: Self.swimQuery, updatingSystemWhen: .rendering)
+        let coralEntities = context.entities(matching: Self.coralQuery, updatingSystemWhen: .rendering)
         guard let room = context.scene.findEntity(named: "room") else { return }
         
+        
         let entityArray = Array(fishEntities)
+        
+        let coralArray = Array(coralEntities)
         
         for entity in fishEntities {
             guard var swim = entity.components[SwimmingComponent.self] as? SwimmingComponent else { continue }
@@ -34,7 +41,7 @@ class SwimmingSystem: System {
             // D. BASIC AVOIDANCE (Modular addition)
             // Each fish checks other fish to avoid collisions
             var avoidanceVector: SIMD3<Float> = .zero
-            for other in entityArray where other != entity {
+            for other in entityArray + coralArray where other != entity {
                 let dist = distance(other.position, entity.position)
                 if dist < 0.2 { // Avoidance radius
                     avoidanceVector += normalize(entity.position - other.position) * (0.2 - dist)
@@ -71,13 +78,28 @@ struct RoomPathfindingView2: View {
             let anchor = AnchorEntity(world: .zero)
             
             // 1. Setup Room Cube
+            var material = SimpleMaterial(
+                color: .cyan.withAlphaComponent(0.2),
+                isMetallic: false
+            )
+            
+            material.writesDepth = false
+
             let cube = ModelEntity(
                 mesh: .generateBox(size: [2, 1.5, 2]),
-                materials: [SimpleMaterial(color: .cyan.withAlphaComponent(0.1), isMetallic: false)]
+                materials: [material]
             )
             cube.position = [0, 1.5, -5]
             cube.name = "room"
             anchor.addChild(cube)
+            
+            if let coral = try? await Entity(named: "Blue_Coral", in: realityKitContentBundle) {
+                coral.scale = [0.004, 0.004, 0.004]
+                coral.position = [0, 1, -6]
+                coral.name = "coral"
+                coral.components[CoralComponent] = nil
+                anchor.addChild(coral)
+            }
             
             // 2. Setup Multiple Fishh
             if let fishTemplate = try? await Entity(named: "Angelfish_Animated", in: realityKitContentBundle) {
