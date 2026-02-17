@@ -21,6 +21,7 @@ class SwimmingSystem: System {
         let entityArray = Array(fishEntities)
         
         let coralArray = Array(coralEntities)
+//        print(coralArray.count)
         
         for entity in fishEntities {
             guard var swim = entity.components[SwimmingComponent.self] as? SwimmingComponent else { continue }
@@ -41,12 +42,23 @@ class SwimmingSystem: System {
             // D. BASIC AVOIDANCE (Modular addition)
             // Each fish checks other fish to avoid collisions
             var avoidanceVector: SIMD3<Float> = .zero
-            for other in entityArray + coralArray where other != entity {
+            for other in entityArray where other != entity {
                 let dist = distance(other.position, entity.position)
                 if dist < 0.2 { // Avoidance radius
                     avoidanceVector += normalize(entity.position - other.position) * (0.2 - dist)
                 }
             }
+            
+            // Avoid coral
+            let avoidanceRadius: Float = 0.3 // Slightly larger for coral
+            for coral in coralArray {
+                let dist = distance(coral.position, entity.position)
+                if dist < avoidanceRadius {
+                    // Stronger push from static objects like coral
+                    avoidanceVector += normalize(entity.position - coral.position) * (avoidanceRadius - dist) * 2.0
+                }
+            }
+            
             currentPos += avoidanceVector * 0.5 // Apply a small push
             
             // E. Orientation Logic
@@ -97,7 +109,7 @@ struct RoomPathfindingView2: View {
                 coral.scale = [0.004, 0.004, 0.004]
                 coral.position = [0, 1, -6]
                 coral.name = "coral"
-                coral.components[CoralComponent] = nil
+                coral.components[CoralComponent.self] = CoralComponent()
                 anchor.addChild(coral)
             }
             
