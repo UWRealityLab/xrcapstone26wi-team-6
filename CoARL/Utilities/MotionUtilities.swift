@@ -20,14 +20,22 @@ struct SwimmingComponent: Component {
     var animationController: AnimationPlaybackController? = nil
 }
 
-struct FishConfigComponent: Component {
-    // The direction the nose of the model points in its local space
-    // If it's traveling backward, try [0, 0, 1] (Back) or [0, 0, -1] (Forward)
-    var modelForward: SIMD3<Float> = [0, 0, -1]
-    
-    // The name of the animation from the USDZ file
-    var swimAnimationName: String = "Swim_Cycle" // Check your file's animation names
+struct StationaryComponent: Component {
+    var t: Float = 0.0
+    var minSpeed: Float // for animation
+    var maxSpeed: Float // for animation
+    var currentAnimationSpeed: Float = 0.1
+    var animationController: AnimationPlaybackController? = nil
 }
+
+//struct FishConfigComponent: Component {
+//    // The direction the nose of the model points in its local space
+//    // If it's traveling backward, try [0, 0, 1] (Back) or [0, 0, -1] (Forward)
+//    var modelForward: SIMD3<Float> = [0, 0, -1]
+//    
+//    // The name of the animation from the USDZ file
+//    var swimAnimationName: String = "Swim_Cycle" // Check your file's animation names
+//}
 
 struct CoralComponent: Component { }
 
@@ -119,22 +127,24 @@ func createPathMarker(at position: SIMD3<Float>, color: UIColor = .yellow) -> En
 // MARK: - 3. The Modular System
 class SwimmingSystem: System {
     static let swimQuery = EntityQuery(where: .has(SwimmingComponent.self))
+    static let stationaryQuery = EntityQuery(where: .has(StationaryComponent.self))
     static let coralQuery = EntityQuery(where: .has(CoralComponent.self))
     
     required init(scene: RealityKit.Scene) { }
     
     func update(context: SceneUpdateContext) {
         let fishEntities = context.entities(matching: Self.swimQuery, updatingSystemWhen: .rendering)
+        let stationaryEntities = context.entities(matching: Self.stationaryQuery, updatingSystemWhen: .rendering)
         let coralEntities = context.entities(matching: Self.coralQuery, updatingSystemWhen: .rendering)
         guard let room = context.scene.findEntity(named: "room") else { return }
         
         
         let entityArray = Array(fishEntities)
-        
+        let stationaryEntityArray = Array(stationaryEntities)
         let coralArray = Array(coralEntities)
         
         for entity in fishEntities {
-            guard var swim = entity.components[SwimmingComponent.self] as? SwimmingComponent else { continue }
+            guard var swim = entity.components[SwimmingComponent.self] else { continue }
             
             // A. Progress along path
             swim.t += swim.currentStepSpeed * Float(context.deltaTime)
@@ -192,6 +202,23 @@ class SwimmingSystem: System {
             // F. Save updated component back to entity
             entity.components[SwimmingComponent.self] = swim
         }
+        
+        for entity in stationaryEntities {
+            guard var stationary = entity.components[StationaryComponent.self] else { continue }
+            
+            if stationary.animationController != nil {
+                let controller = stationary.animationController!
+                stationary.t += Float(context.deltaTime)
+                // Path Handoff to next set of points
+                if stationary.t >= 5.0 {
+                    stationary.currentAnimationSpeed = Float.random(in: stationary.minSpeed...stationary.maxSpeed)
+                    controller.speed = stationary.currentAnimationSpeed
+                    stationary.t = 0.0
+                }
+                entity.components[StationaryComponent.self] = stationary
+            }
+//            
+        }
     }
 }
 
@@ -213,5 +240,31 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, bounds: E
    
     fish.components[SwimmingComponent.self] = initialPath
     fish.position = initialPath.p0
+    return fish
+}
+
+func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, bounds: Entity) -> Entity {
+    let fish = template.clone(recursive: true)
+    
+    // Assign individual starting paths
+    var stationaryComponent = StationaryComponent(
+        minSpeed: motionDescriptor.minStepSpeed!,
+        maxSpeed: motionDescriptor.maxStepSpeed!
+    )
+    
+    if let animation = fish.availableAnimations.first {
+        let controller = fish.playAnimation(animation.repeat())
+        // Store it back in the component
+        stationaryComponent.animationController = controller
+        controller.speed = Float.random(in: stationaryComponent.minSpeed...stationaryComponent.maxSpeed)
+    }
+    
+    fish.components[StationaryComponent.self] = stationaryComponent
+    fish.position = randomPointInside(cube: bounds)
+    let roll = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: [1, 0, 0])
+    let pitch = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: [0, 1, 0])
+    let yaw = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: [0, 0, 1])
+    fish.orientation = roll * pitch * yaw
+    fish.scale = [0.001, 0.001, 0.001]
     return fish
 }
