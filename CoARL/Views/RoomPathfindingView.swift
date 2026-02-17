@@ -4,73 +4,7 @@ import RealityKitContent
 import simd
 import OSLog
 
-// MARK: - Components
-struct SwimmingComponent: Component {
-    var p0, p1, p2, p3: SIMD3<Float>
-    var t: Float = 0.0
-    var minSpeed: Float = 0.05
-    var maxSpeed: Float = 0.2
-    var currentStepSpeed: Float = 0.3
-}
 
-struct FishConfigComponent: Component {
-    // The direction the nose of the model points in its local space
-    // If it's traveling backward, try [0, 0, 1] (Back) or [0, 0, -1] (Forward)
-    var modelForward: SIMD3<Float> = [0, 0, -1]
-    
-    // The name of the animation from the USDZ file
-    var swimAnimationName: String = "Swim_Cycle" // Check your file's animation names
-}
-
-/// Cubic Bezier formula:
-/// B(t) = (1-t)³P0 + 3(1-t)²tP1 + 3(1-t)t²P2 + t³P3
-func cubicBezier(t: Float, p0: SIMD3<Float>, p1: SIMD3<Float>, p2: SIMD3<Float>, p3: SIMD3<Float>) -> SIMD3<Float> {
-    let tInv = 1.0 - t
-    let term0 = tInv * tInv * tInv * p0
-    let term1 = 3 * tInv * tInv * t * p1
-    let term2 = 3 * tInv * t * t * p2
-    let term3 = t * t * t * p3
-    return term0 + term1 + term2 + term3
-}
-
-// MARK: - Helpers
-
-/// Calculates a point on a Quadratic Bezier curve at time t.
-/// $$B(t) = (1 - t)^2 P_0 + 2(1 - t)t P_1 + t^2 P_2$$
-func bezierPoint(t: Float, p0: SIMD3<Float>, p1: SIMD3<Float>, p2: SIMD3<Float>) -> SIMD3<Float> {
-    let tInv = 1.0 - t
-    return (tInv * tInv * p0) + (2 * tInv * t * p1) + (t * t * p2)
-}
-
-func generateCubicPath(lastPath: SwimmingComponent?, in cube: Entity) -> SwimmingComponent {
-    let p0: SIMD3<Float>
-    let p1: SIMD3<Float>
-    
-    if let last = lastPath {
-        p0 = last.p3 // Start where we ended
-        // Reflect the last control point (last.p2) over the end point (last.p3)
-        // This ensures the entry tangent matches the exit tangent
-        p1 = p0 + (last.p3 - last.p2)
-    } else {
-        // Initial path generation
-        p0 = randomPointInside(cube: cube)
-        p1 = p0 + SIMD3<Float>.random(in: -0.5...0.5)
-    }
-    
-    let p2 = randomPointInside(cube: cube)
-    let p3 = randomPointInside(cube: cube)
-    
-    return SwimmingComponent(p0: p0, p1: p1, p2: p2, p3: p3, t: 0)
-}
-
-func createPathMarker(at position: SIMD3<Float>, color: UIColor = .yellow) -> Entity {
-    let marker = ModelEntity(
-        mesh: .generateSphere(radius: 0.015), // Tiny sphere
-        materials: [UnlitMaterial(color: color.withAlphaComponent(0.5))]
-    )
-    marker.position = position
-    return marker
-}
 
 // MARK: - View
 
@@ -101,8 +35,8 @@ struct RoomPathfindingView: View {
                 anchor.addChild(cone)
                 
                 // 2. Setup Fish
-                let fish = try await Entity(named: "Clownfish_Animated", in: realityKitContentBundle)
-                fish.scale = SIMD3<Float>(0.25, 0.25, 0.25)
+                let fish = try await Entity(named: "Angelfish_Animated", in: realityKitContentBundle)
+                fish.scale = SIMD3<Float>(0.01, 0.01, 0.01)
                 fish.name = "fish"
                 
                 // Initialize the first cubic path
@@ -167,8 +101,8 @@ struct RoomPathfindingView: View {
                                 
                                 // --- VISUALIZE NEW PATH ---
                                 // Create 20 dots along the new curve to see the future path
-                                for i in 0...20 {
-                                    let tempT = Float(i) / 20.0
+                                for i in 0...10 {
+                                    let tempT = Float(i) / 10.0
                                     let pos = cubicBezier(t: tempT, p0: nextPath.p0, p1: nextPath.p1, p2: nextPath.p2, p3: nextPath.p3)
                                     let marker = createPathMarker(at: pos, color: i == 20 ? .green : .yellow)
                                     marker.name = "pathMarker"
@@ -189,7 +123,7 @@ struct RoomPathfindingView: View {
                     
                     // B. Calculate Path Points
                     let currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
-                    let nextPos = cubicBezier(t: min(swim.t + 0.05, 1.0), p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
+                    let nextPos = cubicBezier(t: min(swim.t + 0.1, 1.0), p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
                     
                     // C. ZERO ROLL TRANSITION
                     let diff = nextPos - currentPos

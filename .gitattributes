@@ -276,3 +276,4 @@ gradlew.bat             text eol=crlf
 Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Low_Poly_Coral.usdz filter=lfs diff=lfs merge=lfs -text
 Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Low_Poly_Coral_2.usdz filter=lfs diff=lfs merge=lfs -text
 Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Low_Poly_Coral_3.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Angelfish_Animated.usdz filter=lfs diff=lfs merge=lfs -text
