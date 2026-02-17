@@ -1,0 +1,109 @@
+import SwiftUI
+import RealityKit
+import RealityKitContent
+import simd
+
+// MARK: - 3. The Modular System
+class SwimmingSystem: System {
+    static let query = EntityQuery(where: .has(SwimmingComponent.self))
+    
+    required init(scene: RealityKit.Scene) { }
+    
+    func update(context: SceneUpdateContext) {
+        let fishEntities = context.entities(matching: Self.query, updatingSystemWhen: .rendering)
+        guard let room = context.scene.findEntity(named: "room") else { return }
+        
+        let entityArray = Array(fishEntities)
+        
+        for entity in fishEntities {
+            guard var swim = entity.components[SwimmingComponent.self] as? SwimmingComponent else { continue }
+            
+            // A. Progress along path
+            swim.t += swim.currentStepSpeed * Float(context.deltaTime)
+            
+            // B. Path Handoff
+            if swim.t >= 1.0 {
+                swim = generateCubicPath(lastPath: swim, in: room)
+                swim.currentStepSpeed = Float.random(in: swim.minSpeed...swim.maxSpeed)
+            }
+            
+            // C. Calculate Position
+            var currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
+            let nextPos = cubicBezier(t: min(swim.t + 0.05, 1.0), p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
+            
+            // D. BASIC AVOIDANCE (Modular addition)
+            // Each fish checks other fish to avoid collisions
+            var avoidanceVector: SIMD3<Float> = .zero
+            for other in entityArray where other != entity {
+                let dist = distance(other.position, entity.position)
+                if dist < 0.2 { // Avoidance radius
+                    avoidanceVector += normalize(entity.position - other.position) * (0.2 - dist)
+                }
+            }
+            currentPos += avoidanceVector * 0.5 // Apply a small push
+            
+            // E. Orientation Logic
+            let diff = nextPos - currentPos
+            let yaw = atan2(diff.x, diff.z)
+            let x_diff = diff.x * diff.x
+            let z_diff = diff.z * diff.z
+            let horizontalDist = sqrt(x_diff + z_diff)
+            let pitch = -atan2(diff.y, horizontalDist)
+            
+            entity.orientation = simd_quatf(angle: yaw, axis: [0, 1, 0]) * simd_quatf(angle: pitch, axis: [1, 0, 0])
+            entity.position = currentPos
+            
+            // F. Save updated component back to entity
+            entity.components[SwimmingComponent.self] = swim
+        }
+    }
+}
+
+// MARK: - 4. View
+struct RoomPathfindingView2: View {
+    init() {
+        // Registers the system so it runs every frame
+        SwimmingSystem.registerSystem()
+    }
+    
+    var body: some View {
+        RealityView { content in
+            let anchor = AnchorEntity(world: .zero)
+            
+            // 1. Setup Room Cube
+            let cube = ModelEntity(
+                mesh: .generateBox(size: [2, 1.5, 2]),
+                materials: [SimpleMaterial(color: .cyan.withAlphaComponent(0.1), isMetallic: false)]
+            )
+            cube.position = [0, 1.5, -5]
+            cube.name = "room"
+            anchor.addChild(cube)
+            
+            // 2. Setup Multiple Fishh
+            if let fishTemplate = try? await Entity(named: "Angelfish_Animated", in: realityKitContentBundle) {
+                for _ in 0..<8 { // Spawn 8 fish
+                    let fish = fishTemplate.clone(recursive: true)
+                    
+                    // Assign individual starting paths
+                    let initialPath = generateCubicPath(lastPath: nil, in: cube)
+                    fish.components[SwimmingComponent.self] = initialPath
+                    fish.position = initialPath.p0
+                    
+                    anchor.addChild(fish)
+                    
+                    // Optional: Start their individual animations
+                    if let animation = fish.availableAnimations.first {
+                        fish.playAnimation(animation.repeat())
+                    }
+                }
+            }
+            
+            content.add(anchor)
+        }
+    }
+}
+
+#Preview(immersionStyle: .mixed) {
+    RoomPathfindingView2()
+}
+
