@@ -11,6 +11,14 @@ import RealityKitContent
 import ARKit
 import SwiftUI
 
+struct PathDescriptor {
+    var targetPoint: SIMD3<Float>
+    let maxSpeed: Float
+    let acceleration: Float
+    let minTurnSpeed: Float
+    let stopDistance: Float = 0.5
+}
+
 @Observable
 @MainActor
 final class PathManager {
@@ -20,17 +28,20 @@ final class PathManager {
     
     // Room, World, and Scene Tracking
     private var currentRoomID: Optional<UUID> = nil
-    /// A dictionary that contains `RoomAnchor` structures.
+    // A dictionary that contains `RoomAnchor` structures.
     private var roomEntity: Optional<Entity> = nil
     // from tutorial:
     private var roomAnchors = [UUID: RoomAnchor]()
-    //    /// A dictionary that contains `WorldAnchor` structures.
+    //    // A dictionary that contains `WorldAnchor` structures.
     //    private var worldAnchors = [UUID: WorldAnchor]()
     //    /// A dictionary that contains `ModelEntity` structures for room anchors.
     //    private var roomEntities = [UUID: ModelEntity]()
     //    // Material the app applies to room entities to show occlusion effects.
     //    private let occlusionMaterial = OcclusionMaterial()
     
+    // All active paths
+    // TODO: Account for different rooms?
+    public var pathObjects = [MovingPathObject]()
     
 //    // Adjust these
 //    private let stabilityThreshold: Float = 0.05       // 5% change in size
@@ -42,10 +53,10 @@ final class PathManager {
 //    ]
     
     init(appState: AppState?) {
-    let root = Entity()
-    self.rootEntity = root
-    self.appState = appState
-    }
+        let root = Entity()
+        self.rootEntity = root
+        self.appState = appState
+    }   
 
     func handleRoomUpdate(_ anchorUpdate: AnchorUpdate<RoomAnchor>) async throws {
         // return
@@ -57,6 +68,8 @@ final class PathManager {
         }
         
         // TODO: add logic for switching rooms?
+        // Would require assigning each fish to a specific room
+        // And spawning new fish upon entering a new room
         
         guard anchor.id == currentRoomID else { return }
 
@@ -65,41 +78,32 @@ final class PathManager {
             // 2. Add anchor to roomAnchors
             roomAnchors[anchor.id] = anchor
             
-            // 2.5 Spawn the object for the first time
-//            let entity = ModelEntity(mesh: .generateBox(size: 0.1), materials: [SimpleMaterial(color: .blue, isMetallic: true)])
-//            entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
-//            
-//            // recalculate position until it's in the room
-//            while(!roomAnchors[currentRoomID!]!.contains(entity.position)) {
-//                entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
-//            }
-            
+            // test with one fish - later refine to do multiple different kinds of fish
             if let entity = try? await Entity(named: "Clownfish_Animated", in: realityKitContentBundle) {
-                entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
+                entity.position = SIMD3<Float>(Float.random(in: -15.0...15.0), Float.random(in: 0.0...5.0), Float.random(in: -15.0...15.0))
                 entity.transform.scale = SIMD3<Float>(0.05, 0.05, 0.05)
                 
                 // recalculate position until it's in the room
                 while(!roomAnchors[currentRoomID!]!.contains(entity.position)) {
-                    entity.position =  SIMD3<Float>(Float.random(in: 0.5...10.0), Float.random(in: 0.0...5.0), Float.random(in: 0.5...10.0))
+                    entity.position =  SIMD3<Float>(Float.random(in: -15.0...15.0), Float.random(in: 0.0...5.0), Float.random(in: -15.0...15.0))
                 }
                 
-                if (!entity.availableAnimations.isEmpty) {
-                    let swim_anim = entity.playAnimation(entity.availableAnimations[0].repeat())
+                let descriptor = PathDescriptor(targetPoint: entity.position, maxSpeed: 1.0, acceleration: 1.2, minTurnSpeed: 0.5)
+                
+                let fish = MovingPathObject(pathDescriptor: descriptor, renderContentToClone: entity)
+                pathObjects.append(fish)
+                
+                fish.renderContent.position = entity.position
+                fish.renderContent.scale = [0.1,0.1,0.1]
+                
+                if (!fish.renderContent.availableAnimations.isEmpty) {
+                    let swim_anim = fish.renderContent.playAnimation(fish.renderContent.availableAnimations[0].repeat())
                     swim_anim.speed = 2.0 // play around with this!
                 }
                 
-                self.rootEntity.addChild(entity)
-                
-                Task {
-                    await pathfinding(entity)
-                }
+                self.rootEntity.addChild(fish.renderContent)
             }
             
-//            self.rootEntity.addChild(entity)
-//            
-//            Task {
-//                await pathfinding(entity)
-//            }
 
         case .updated:
             // 3. Keep the object synced with the room's refined position
@@ -113,45 +117,72 @@ final class PathManager {
         }
     }
     
-    func pathfinding(_ entity: Entity) async {
-        while (!Task.isCancelled) {
-            var finalTransform = entity.transform
-            // var initialRotation = entity.transform.rotation
+    func pathUpdate(deltaTime: Float) {
+        
+        // FIX ROTATION
+        // Point to Point:
+        // - initial phase where it's moving forward AND rotating, then just move
+        // - speed up animation when turning
+        // Arc movement:
+        // - continuosly moving and rotating in increments
+        // SLOW DOWN THE MOVEMENT
+        // Periods of time wher a fish is just drifting
+        // Gravitating toward coral behavior?
+        // scale speed of animation based on movement distance
+        
+        for object in pathObjects {
+            let position = object.renderContent.position
             
-            // calculate a random target position
-            finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: 0.5...5.0), finalTransform.translation.y, Float.random(in: 0.5...5.0)))
+            // calculate distance to target
+            let toTarget = object.pathDescriptor.targetPoint - position
+            let distance = simd_length(toTarget)
             
-            // recalculate next point until it's within the room and the angle of rotation isn't too jarring
-            while(!roomAnchors[currentRoomID!]!.contains(finalTransform.translation)) {
-                finalTransform = entity.transform
+            if distance <= object.pathDescriptor.stopDistance {
+                // generate new random point
+                var finalTransform = object.transform
+
+                // calculate a random target position
+                finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: -10.0...10.0), Float.random(in: -1.0...1.0), Float.random(in: -10.0...10.0)))
                 
-                finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: -5.0...5.0), finalTransform.translation.y, Float.random(in: -5.0...5.0)))
+                // recalculate position until it's in the room
+                while(!roomAnchors[currentRoomID!]!.contains(finalTransform.translation)) {
+                    finalTransform = object.transform
+                    finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: -10.0...10.0), Float.random(in: -1.0...1.0), Float.random(in: -10.0...10.0)))
+                }
+                
+                let entity = ModelEntity(mesh: .generateBox(size: 0.1), materials: [SimpleMaterial(color: .blue, isMetallic: true)])
+                entity.position = finalTransform.translation
+                self.rootEntity.addChild(entity)
+                
+                object.pathDescriptor.targetPoint = finalTransform.translation
+                object.speed = 0
+                object.turnSpeed = object.pathDescriptor.minTurnSpeed
+                return
             }
             
-            // unit vector pointing from current position to target position
-            let direction = normalize(finalTransform.translation - entity.transform.translation)
+            // initial forward vector
+            let forward = normalize(object.renderContent.transform.matrix.columns.2.xyz)
+            // vector to target
+            let direction = normalize(toTarget)
+            // calculate angle difference
+            let dotProduct = simd_dot(forward, direction)
+            let angleError = acos(simd_clamp(dotProduct, -1.0, 1.0))
             
-            var rotatedTransform = entity.transform
-            rotatedTransform.rotation = simd_quatf(from: SIMD3<Float>(0,0,1), to: direction)
+            // increase turn speed
+            if angleError > 0.75 || angleError < -0.75 {
+                object.turnSpeed += angleError * deltaTime
+            }
             
-            let rotateDuration = Double.random(in: 0.5...2.0)
+            let targetRotation = simd_quatf(from: [0,0,1], to: direction)
+            object.renderContent.orientation = simd_slerp(object.renderContent.orientation, targetRotation,
+                                            min(object.turnSpeed * deltaTime, 1.0))
             
-            entity.move(to: rotatedTransform,
-                        relativeTo: entity.parent,
-                        duration: rotateDuration,
-                        timingFunction: .easeIn)
+            // ease in acceleration
+            object.speed += (object.pathDescriptor.maxSpeed - object.speed) * 3.0 * deltaTime
             
-            try? await Task.sleep(nanoseconds: UInt64(rotateDuration * 1_000_000_000))            
-            
-            finalTransform.rotation = rotatedTransform.rotation
-            
-            let moveDuration = Double.random(in: 1.0...8.0)
-            
-            entity.move(to: finalTransform,
-                       relativeTo: entity.parent,
-                       duration: moveDuration,
-                       timingFunction: .easeOut)
-            try? await Task.sleep(nanoseconds: UInt64(moveDuration * 1_000_000_000))
+            // move forward based on new rotation and velocity
+            let newForward = normalize(object.renderContent.transform.matrix.columns.2.xyz)
+            object.renderContent.position += newForward * object.speed * deltaTime
         }
         
     }

@@ -27,6 +27,12 @@ struct ImmersiveView: View {
             let pathManager = PathManager(appState: appState)
             self.pathManager = pathManager
             
+            // subscription for Scene Update Loop
+            let _ = content.subscribe(to: SceneEvents.Update.self) { event in
+                let deltaTime = Float(event.deltaTime)
+                pathManager.pathUpdate(deltaTime: deltaTime)
+            }
+            
             // 2. Add the root entity where all fish will be placed
             // Note: You need to make 'rootEntity' internal or public in PlacementManager
             content.add(placementManager.rootEntity)

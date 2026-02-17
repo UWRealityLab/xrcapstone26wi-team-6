@@ -48,7 +48,8 @@ final class PlacementManager {
         self.appState = appState
     }
 
-    func handlePlaneUpdate(_ anchorUpdate: AnchorUpdate<PlaneAnchor>) async {	
+    func handlePlaneUpdate(_ anchorUpdate: AnchorUpdate<PlaneAnchor>) async {
+        return
         let now = CACurrentMediaTime()
         let anchor = anchorUpdate.anchor
 
