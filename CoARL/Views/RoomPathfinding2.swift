@@ -21,7 +21,6 @@ class SwimmingSystem: System {
         let entityArray = Array(fishEntities)
         
         let coralArray = Array(coralEntities)
-//        print(coralArray.count)
         
         for entity in fishEntities {
             guard var swim = entity.components[SwimmingComponent.self] as? SwimmingComponent else { continue }
@@ -29,17 +28,26 @@ class SwimmingSystem: System {
             // A. Progress along path
             swim.t += swim.currentStepSpeed * Float(context.deltaTime)
             
-            // B. Path Handoff
+            // Modulate animation speed
+            // Map path speed to a natural flapping frequency.
+            // If currentStepSpeed is 0.05, maybe flap at 1.0x speed.
+            if swim.animationController != nil {
+                let baseSpeed: Float = 5.0 // Adjust this multiplier until it looks natural
+                let flapSpeed = swim.currentStepSpeed * baseSpeed
+                swim.animationController?.speed = flapSpeed
+            }
+            
+            // Path Handoff to next set of points
             if swim.t >= 1.0 {
                 swim = generateCubicPath(lastPath: swim, in: room)
                 swim.currentStepSpeed = Float.random(in: swim.minSpeed...swim.maxSpeed)
             }
             
-            // C. Calculate Position
+            // Calculate Position
             var currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
             let nextPos = cubicBezier(t: min(swim.t + 0.05, 1.0), p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
             
-            // D. BASIC AVOIDANCE (Modular addition)
+            // Basic Avoidance
             // Each fish checks other fish to avoid collisions
             var avoidanceVector: SIMD3<Float> = .zero
             for other in entityArray where other != entity {
@@ -61,12 +69,10 @@ class SwimmingSystem: System {
             
             currentPos += avoidanceVector * 0.5 // Apply a small push
             
-            // E. Orientation Logic
+            // Orientation Logic (Preventing roll)
             let diff = nextPos - currentPos
             let yaw = atan2(diff.x, diff.z)
-            let x_diff = diff.x * diff.x
-            let z_diff = diff.z * diff.z
-            let horizontalDist = sqrt(x_diff + z_diff)
+            let horizontalDist = length(SIMD2<Float>(diff.x, diff.z))
             let pitch = -atan2(diff.y, horizontalDist)
             
             entity.orientation = simd_quatf(angle: yaw, axis: [0, 1, 0]) * simd_quatf(angle: pitch, axis: [1, 0, 0])
@@ -115,20 +121,29 @@ struct RoomPathfindingView2: View {
             
             // 2. Setup Multiple Fishh
             if let fishTemplate = try? await Entity(named: "Angelfish_Animated", in: realityKitContentBundle) {
-                for _ in 0..<8 { // Spawn 8 fish
+                for _ in 0..<16 { // Spawn 8 fish
                     let fish = fishTemplate.clone(recursive: true)
                     
                     // Assign individual starting paths
-                    let initialPath = generateCubicPath(lastPath: nil, in: cube)
+                    var initialPath = generateCubicPath(lastPath: nil, in: cube)
+                    // Optional: Start their individual animations
+                    
+                    for anim in fish.availableAnimations {
+                        print(anim.name)
+                    }
+                    if let animation = fish.availableAnimations.first {
+                        let controller = fish.playAnimation(animation.repeat())
+                        // Store it back in the component so we never do this again
+                        initialPath.animationController = controller
+                        
+                    }
+                    
                     fish.components[SwimmingComponent.self] = initialPath
                     fish.position = initialPath.p0
                     
                     anchor.addChild(fish)
                     
-                    // Optional: Start their individual animations
-                    if let animation = fish.availableAnimations.first {
-                        fish.playAnimation(animation.repeat())
-                    }
+                    
                 }
             }
             
