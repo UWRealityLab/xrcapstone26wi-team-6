@@ -28,7 +28,8 @@ struct TrackedPlane {
 final class PlacementManager {
     private var trackedPlanes: [UUID: TrackedPlane] = [:]
     private var spawnedCorals: [Entity] = []
-    private var meshEntities: [UUID: ModelEntity] = [:]  // debug mesh visualization per MeshAnchor
+    private var meshEntities: [UUID: ModelEntity] = [:]       // debug mesh visualization per MeshAnchor
+    private var occlusionMeshEntities: [UUID: Entity] = [:]   // occlusion mesh per MeshAnchor
     public var rootEntity: Entity
     private var appState: AppState?
     private var bubbleGenerator: BubbleGenerator?
@@ -194,16 +195,85 @@ final class PlacementManager {
 
         switch anchorUpdate.event {
         case .added, .updated:
+            updateOcclusionMesh(for: anchor)
             if debug {
                 updateMeshVisualization(for: anchor)
             }
         case .removed:
+            if let entity = occlusionMeshEntities.removeValue(forKey: anchor.id) {
+                entity.removeFromParent()
+            }
             if let entity = meshEntities.removeValue(forKey: anchor.id) {
                 entity.removeFromParent()
             }
         default:
             break
         }
+    }
+
+    // MARK: - Occlusion mesh (production mode)
+
+    private static let occlusionExcluded: Set<MeshAnchor.MeshClassification> = [
+        .wall, .window, .ceiling
+    ]
+
+    private func updateOcclusionMesh(for anchor: MeshAnchor) {
+        if let old = occlusionMeshEntities.removeValue(forKey: anchor.id) {
+            old.removeFromParent()
+        }
+
+        let geometry = anchor.geometry
+        let vertices = geometry.vertices.asSIMD3(ofType: Float.self)
+        let faceCount = geometry.faces.count
+        let indexCount = geometry.faces.primitive.indexCount
+        let allIndices = geometry.faces.asInt32Array()
+
+        var positions: [SIMD3<Float>] = []
+        var triangleIndices: [UInt32] = []
+
+        if let classifications = geometry.classifications {
+            let classBuffer = classifications.buffer.contents()
+                .advanced(by: classifications.offset)
+
+            for faceIdx in 0..<faceCount {
+                let classValue = classBuffer
+                    .advanced(by: classifications.stride * faceIdx)
+                    .assumingMemoryBound(to: UInt8.self).pointee
+                let classification = MeshAnchor.MeshClassification(rawValue: Int(classValue)) ?? .none
+
+                guard !Self.occlusionExcluded.contains(classification) else { continue }
+
+                let baseIndex = UInt32(positions.count)
+                for i in 0..<indexCount {
+                    let vertIdx = Int(allIndices[faceIdx * indexCount + i])
+                    positions.append(vertices[vertIdx])
+                    triangleIndices.append(baseIndex + UInt32(i))
+                }
+            }
+        } else {
+            // No classification data — include all faces
+            for faceIdx in 0..<faceCount {
+                let baseIndex = UInt32(positions.count)
+                for i in 0..<indexCount {
+                    let vertIdx = Int(allIndices[faceIdx * indexCount + i])
+                    positions.append(vertices[vertIdx])
+                    triangleIndices.append(baseIndex + UInt32(i))
+                }
+            }
+        }
+
+        guard !positions.isEmpty else { return }
+
+        var descriptor = MeshDescriptor(name: "occlusion_\(anchor.id)")
+        descriptor.positions = MeshBuffers.Positions(positions)
+        descriptor.primitives = .triangles(triangleIndices)
+
+        guard let meshResource = try? MeshResource.generate(from: [descriptor]) else { return }
+
+        let entity = ModelEntity(mesh: meshResource, materials: [OcclusionMaterial()])
+        entity.setTransformMatrix(anchor.originFromAnchorTransform, relativeTo: nil)
+        rootEntity.addChild(entity)
+        occlusionMeshEntities[anchor.id] = entity
     }
 
     // MARK: - Classification-colored mesh visualization (debug mode)

@@ -21,7 +21,7 @@ struct ImmersiveView: View {
     var body: some View {
         RealityView { content in
             // 1. Initialize the manager
-            let manager = PlacementManager(appState: appState, debug: true)
+            let manager = PlacementManager(appState: appState, debug: false)
             self.placementManager = manager
 
             // 2. Add the root entity where all fish will be placed
