@@ -20,27 +20,19 @@ struct ImmersiveView: View {
 
     var body: some View {
         RealityView { content in
-            // 1. Initialize the manager(s)
-            let placementManager = PlacementManager(appState: appState)
-            self.placementManager = placementManager
-            
-            let pathManager = PathManager(appState: appState)
-            self.pathManager = pathManager
-            
-            // subscription for Scene Update Loop
-            let _ = content.subscribe(to: SceneEvents.Update.self) { event in
-                let deltaTime = Float(event.deltaTime)
-                pathManager.pathUpdate(deltaTime: deltaTime)
-            }
-            
+            // 1. Initialize the manager
+            let manager = PlacementManager(appState: appState)
+            self.placementManager = manager
+
             // 2. Add the root entity where all fish will be placed
-            // Note: You need to make 'rootEntity' internal or public in PlacementManager
-            content.add(placementManager.rootEntity)
-            content.add(pathManager.rootEntity)
-            
+             content.add(manager.rootEntity)
+
+            // 3. Add the underwater blue filter
+            content.add(createUnderwaterFilter())
+
             // Tell AppState we are live
-            appState.immersiveSpaceOpened(with: placementManager, and: pathManager)
-            
+            appState.immersiveSpaceOpened(with: manager)
+
         }
         .overlay(alignment: .topTrailing) {
             // Provide an in-content exit button so the user can always exit the space
