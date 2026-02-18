@@ -179,3 +179,15 @@ extension MeshResource.Contents {
         self.models = [MeshResource.Model(id: "model", parts: [part])]
     }
 }
+
+extension MeshAnchor {
+    /// Returns all mesh vertices transformed to world space.
+    func worldSpaceVertices() -> [SIMD3<Float>] {
+        let localVertices = geometry.vertices.asSIMD3(ofType: Float.self)
+        let transform = originFromAnchorTransform
+        return localVertices.map { vertex in
+            let world = transform * SIMD4<Float>(vertex.x, vertex.y, vertex.z, 1)
+            return SIMD3<Float>(world.x, world.y, world.z)
+        }
+    }
+}

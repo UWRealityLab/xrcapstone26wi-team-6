@@ -12,6 +12,7 @@ import RealityKitContent
 
 struct ImmersiveView: View {
     @State private var placementManager: PlacementManager?
+    @State private var sceneReconstruction: SceneReconstructionProvider?
     var appState: AppState
 
     // Add the environment dismiss handler so we can close the immersive space
@@ -20,7 +21,7 @@ struct ImmersiveView: View {
     var body: some View {
         RealityView { content in
             // 1. Initialize the manager
-            let manager = PlacementManager(appState: appState)
+            let manager = PlacementManager(appState: appState, debug: true)
             self.placementManager = manager
 
             // 2. Add the root entity where all fish will be placed
@@ -56,13 +57,15 @@ struct ImmersiveView: View {
             appState.didLeaveImmersiveSpace()
         }
         .task {
-            // 3. Start the ARKit Session for Plane Detection
+            // Start the ARKit Session with Plane Detection + Scene Reconstruction
             let planeData = PlaneDetectionProvider(alignments: [.horizontal])
-            
+            let meshData = SceneReconstructionProvider(modes: [.classification])
+            self.sceneReconstruction = meshData
+
             do {
-                try await appState.arkitSession.run([planeData])
-                
-                // 4. Feed the updates to your PlacementManager
+                try await appState.arkitSession.run([planeData, meshData])
+
+                // Feed plane updates to PlacementManager
                 for await update in planeData.anchorUpdates {
                     if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
                         continue
@@ -71,6 +74,18 @@ struct ImmersiveView: View {
                 }
             } catch {
                 print("ARKit Session failed: \(error)")
+            }
+        }
+        .task {
+            // Wait for scene reconstruction provider to be ready
+            while sceneReconstruction == nil {
+                try? await Task.sleep(nanoseconds: 100_000_000)
+            }
+            guard let meshData = sceneReconstruction else { return }
+
+            // Stream mesh updates to PlacementManager
+            for await update in meshData.anchorUpdates {
+                await placementManager?.handleMeshUpdate(update)
             }
         }
     }
