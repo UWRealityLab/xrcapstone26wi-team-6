@@ -24,12 +24,18 @@ struct ImmersiveView: View {
             StationaryComponent.registerComponent()
             SwimmingSystem.registerSystem()
             
+            print("Registered components")
+            
             // 1. Initialize the manager(s)
             let placementManager = PlacementManager(appState: appState)
             self.placementManager = placementManager
             
+            print("Init placement manager")
+            
             let pathManager = PathManager(appState: appState)
             self.pathManager = pathManager
+            
+            print("Init path manager")
             
             // subscription for Scene Update Loop
             let _ = content.subscribe(to: SceneEvents.Update.self) { event in
@@ -37,13 +43,19 @@ struct ImmersiveView: View {
                 pathManager.pathUpdate(deltaTime: deltaTime)
             }
             
+            print("Init clownfish subscribe")
+            
             // 2. Add the root entity where all fish will be placed
             // Note: You need to make 'rootEntity' internal or public in PlacementManager
             content.add(placementManager.rootEntity)
             content.add(pathManager.rootEntity)
+            
+            print("Added root entities")
                      
             // 3. Add the underwater blue filter
             content.add(createUnderwaterFilter())
+            
+            print("Created underwater filter")
             
             // Tell AppState we are live
             appState.immersiveSpaceOpened(with: placementManager, and: pathManager)

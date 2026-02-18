@@ -87,8 +87,9 @@ final class PathManager {
                 }
                 
                 self.rootEntity.addChild(fish.renderContent)
+            }
             
-              rootEntity.components.set(RoomAnchorComponent(anchor: anchor))
+            rootEntity.components.set(RoomAnchorComponent(anchor: anchor))
             
             // test with one fish - later refine to do multiple different kinds of fish
             for motionDescriptor in motionDescriptors {
@@ -150,6 +151,7 @@ final class PathManager {
                 finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: -10.0...10.0), Float.random(in: -1.0...1.0), Float.random(in: -10.0...10.0)))
                 
                 // recalculate position until it's in the room
+                // TODO ERROR: CoARL/PathManager.swift:154: Fatal error: Unexpectedly found nil while unwrapping an Optional value
                 while(!roomAnchors[currentRoomID!]!.contains(finalTransform.translation)) {
                     finalTransform = object.transform
                     finalTransform = Transform(translation: SIMD3<Float>(Float.random(in: -10.0...10.0), Float.random(in: -1.0...1.0), Float.random(in: -10.0...10.0)))

@@ -193,7 +193,7 @@ class SwimmingSystem: System {
         
         guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
         
-        print("Updating!")
+//        print(Array(fishEntities).count)
         
         for entity in fishEntities {
             guard var swim = entity.components[SwimmingComponent.self] else { continue }
