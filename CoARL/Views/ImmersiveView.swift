@@ -12,6 +12,7 @@ import RealityKitContent
 
 struct ImmersiveView: View {
     @State private var placementManager: PlacementManager?
+    @State private var pathManager: PathManager?
     var appState: AppState
 
     // Add the environment dismiss handler so we can close the immersive space
@@ -19,16 +20,30 @@ struct ImmersiveView: View {
 
     var body: some View {
         RealityView { content in
-            // 1. Initialize the manager
-            let manager = PlacementManager(appState: appState)
-            self.placementManager = manager
+            SwimmingComponent.registerComponent()
+            StationaryComponent.registerComponent()
+            SwimmingSystem.registerSystem()
+            
+            // 1. Initialize the manager(s)
+            let placementManager = PlacementManager(appState: appState)
+            self.placementManager = placementManager
+            
+            let pathManager = PathManager(appState: appState)
+            self.pathManager = pathManager
+            
+            // subscription for Scene Update Loop
+            let _ = content.subscribe(to: SceneEvents.Update.self) { event in
+                let deltaTime = Float(event.deltaTime)
+                pathManager.pathUpdate(deltaTime: deltaTime)
+            }
             
             // 2. Add the root entity where all fish will be placed
             // Note: You need to make 'rootEntity' internal or public in PlacementManager
-             content.add(manager.rootEntity)
+            content.add(placementManager.rootEntity)
+            content.add(pathManager.rootEntity)
             
             // Tell AppState we are live
-            appState.immersiveSpaceOpened(with: manager)
+            appState.immersiveSpaceOpened(with: placementManager, and: pathManager)
             
         }
         .overlay(alignment: .topTrailing) {
@@ -56,17 +71,61 @@ struct ImmersiveView: View {
         .task {
             // 3. Start the ARKit Session for Plane Detection
             let planeData = PlaneDetectionProvider(alignments: [.horizontal])
+            let worldTracking = WorldTrackingProvider()
+            let roomTracking = RoomTrackingProvider()
+            let sceneReconstruction = SceneReconstructionProvider()
+            
+//            do {
+//                try await appState.arkitSession.run([planeData])
+//
+//                // 4. Feed the updates to your PlacementManager
+//                for await update in planeData.anchorUpdates {
+//                    if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
+//                        continue
+//                    }
+//                    await placementManager?.handlePlaneUpdate(update)
+//                }
             
             do {
-                try await appState.arkitSession.run([planeData])
+                try await appState.arkitSession.run([
+                    planeData,
+                    worldTracking,
+                    roomTracking,
+                    sceneReconstruction
+                ])
                 
-                // 4. Feed the updates to your PlacementManager
-                for await update in planeData.anchorUpdates {
-                    if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
-                        continue
+                // 4. Feed the updates to PlacementManager and PathManager
+                
+                Task {
+                    for await update in planeData.anchorUpdates {
+                        if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
+                            continue
+                        }
+                        await placementManager?.handlePlaneUpdate(update)
                     }
-                    await placementManager?.handlePlaneUpdate(update)
                 }
+                
+                Task {
+                    for await update in worldTracking.anchorUpdates {
+                        // This is where you'd update your collision meshes
+                        await pathManager?.handleWorldUpdate(update)
+                    }
+                }
+                
+                Task {
+                    for await update in roomTracking.anchorUpdates {
+                        // Update your "confines" logic
+                        try await pathManager?.handleRoomUpdate(update)
+                    }
+                }
+
+                Task {
+                    for await update in sceneReconstruction.anchorUpdates {
+                        // This is where you'd update your collision meshes
+                        await pathManager?.handleSceneMeshUpdate(update)
+                    }
+                }
+
             } catch {
                 print("ARKit Session failed: \(error)")
             }

@@ -6,6 +6,7 @@ The app’s entry point.
 */
 
 import SwiftUI
+import RealityKit
 
 private enum UIIdentifier {
     static let immersiveSpace = "Coral Reef"
@@ -50,6 +51,13 @@ struct CoARLApp: App {
     
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
     @Environment(\.scenePhase) private var scenePhase
+    
+    init() {
+        /// Register the system so RealityKit knows about it.
+        SwimmingSystem.registerSystem()
+        SwimmingComponent.registerComponent()
+        StationaryComponent.registerComponent()
+    }
 
     var body: some SwiftUI.Scene {
         WindowGroup {
