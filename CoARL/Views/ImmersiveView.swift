@@ -12,6 +12,7 @@ import RealityKitContent
 
 struct ImmersiveView: View {
     @State private var placementManager: PlacementManager?
+    @State private var pathManager: PathManager?
     var appState: AppState
 
     // Add the environment dismiss handler so we can close the immersive space
@@ -58,17 +59,61 @@ struct ImmersiveView: View {
         .task {
             // 3. Start the ARKit Session for Plane Detection
             let planeData = PlaneDetectionProvider(alignments: [.horizontal])
+            let worldTracking = WorldTrackingProvider()
+            let roomTracking = RoomTrackingProvider()
+            let sceneReconstruction = SceneReconstructionProvider()
+            
+//            do {
+//                try await appState.arkitSession.run([planeData])
+//                
+//                // 4. Feed the updates to your PlacementManager
+//                for await update in planeData.anchorUpdates {
+//                    if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
+//                        continue
+//                    }
+//                    await placementManager?.handlePlaneUpdate(update)
+//                }
             
             do {
-                try await appState.arkitSession.run([planeData])
+                try await appState.arkitSession.run([
+                    planeData,
+                    worldTracking,
+                    roomTracking,
+                    sceneReconstruction
+                ])
                 
-                // 4. Feed the updates to your PlacementManager
-                for await update in planeData.anchorUpdates {
-                    if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
-                        continue
+                // 4. Feed the updates to PlacementManager and PathManager
+                
+                Task {
+                    for await update in planeData.anchorUpdates {
+                        if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
+                            continue
+                        }
+                        await placementManager?.handlePlaneUpdate(update)
                     }
-                    await placementManager?.handlePlaneUpdate(update)
                 }
+                
+                Task {
+                    for await update in worldTracking.anchorUpdates {
+                        // This is where you'd update your collision meshes
+                        await pathManager?.handleWorldUpdate(update)
+                    }
+                }
+                
+                Task {
+                    for await update in roomTracking.anchorUpdates {
+                        // Update your "confines" logic
+                        try await pathManager?.handleRoomUpdate(update)
+                    }
+                }
+
+                Task {
+                    for await update in sceneReconstruction.anchorUpdates {
+                        // This is where you'd update your collision meshes
+                        await pathManager?.handleSceneMeshUpdate(update)
+                    }
+                }
+
             } catch {
                 print("ARKit Session failed: \(error)")
             }
