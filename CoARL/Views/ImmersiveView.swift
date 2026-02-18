@@ -20,19 +20,33 @@ struct ImmersiveView: View {
 
     var body: some View {
         RealityView { content in
-            // 1. Initialize the manager
-            let manager = PlacementManager(appState: appState)
-            self.placementManager = manager
-
+            SwimmingComponent.registerComponent()
+            StationaryComponent.registerComponent()
+            SwimmingSystem.registerSystem()
+            
+            // 1. Initialize the manager(s)
+            let placementManager = PlacementManager(appState: appState)
+            self.placementManager = placementManager
+            
+            let pathManager = PathManager(appState: appState)
+            self.pathManager = pathManager
+            
+            // subscription for Scene Update Loop
+            let _ = content.subscribe(to: SceneEvents.Update.self) { event in
+                let deltaTime = Float(event.deltaTime)
+                pathManager.pathUpdate(deltaTime: deltaTime)
+            }
+            
             // 2. Add the root entity where all fish will be placed
-             content.add(manager.rootEntity)
-
+            // Note: You need to make 'rootEntity' internal or public in PlacementManager
+            content.add(placementManager.rootEntity)
+            content.add(pathManager.rootEntity)
+                     
             // 3. Add the underwater blue filter
             content.add(createUnderwaterFilter())
-
+            
             // Tell AppState we are live
-            appState.immersiveSpaceOpened(with: manager)
-
+            appState.immersiveSpaceOpened(with: placementManager, and: pathManager)
         }
         .overlay(alignment: .topTrailing) {
             // Provide an in-content exit button so the user can always exit the space
@@ -65,7 +79,6 @@ struct ImmersiveView: View {
             
 //            do {
 //                try await appState.arkitSession.run([planeData])
-//                
 //                // 4. Feed the updates to your PlacementManager
 //                for await update in planeData.anchorUpdates {
 //                    if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
@@ -81,9 +94,7 @@ struct ImmersiveView: View {
                     roomTracking,
                     sceneReconstruction
                 ])
-                
-                // 4. Feed the updates to PlacementManager and PathManager
-                
+              
                 Task {
                     for await update in planeData.anchorUpdates {
                         if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {

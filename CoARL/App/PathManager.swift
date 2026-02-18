@@ -32,31 +32,16 @@ final class PathManager {
     private var roomEntity: Optional<Entity> = nil
     // from tutorial:
     private var roomAnchors = [UUID: RoomAnchor]()
-    //    // A dictionary that contains `WorldAnchor` structures.
-    //    private var worldAnchors = [UUID: WorldAnchor]()
-    //    /// A dictionary that contains `ModelEntity` structures for room anchors.
-    //    private var roomEntities = [UUID: ModelEntity]()
-    //    // Material the app applies to room entities to show occlusion effects.
-    //    private let occlusionMaterial = OcclusionMaterial()
     
     // All active paths
     // TODO: Account for different rooms?
     public var pathObjects = [MovingPathObject]()
-    
-//    // Adjust these
-//    private let stabilityThreshold: Float = 0.05       // 5% change in size
-//    private let stabilityTime: TimeInterval = 0.5      // seconds
-//    private let placementOffset: Float = 0.01          // y-offset above plane
-//    private let planeTypeDensities: [SurfaceClassification : Float] = [
-//        .floor : 0.05,
-//        .table : 1.0
-//    ]
-    
+  
     init(appState: AppState?) {
         let root = Entity()
         self.rootEntity = root
         self.appState = appState
-    }   
+    }
 
     func handleRoomUpdate(_ anchorUpdate: AnchorUpdate<RoomAnchor>) async throws {
         // return
@@ -102,15 +87,35 @@ final class PathManager {
                 }
                 
                 self.rootEntity.addChild(fish.renderContent)
+            
+              rootEntity.components.set(RoomAnchorComponent(anchor: anchor))
+            
+            // test with one fish - later refine to do multiple different kinds of fish
+            for motionDescriptor in motionDescriptors {
+                if let template = try? await Entity(named: motionDescriptor.assetName, in: realityKitContentBundle) {
+                    for _ in 0..<motionDescriptor.count {
+                        switch motionDescriptor.motion {
+                        case .moving:
+                            let fish = setUpMoving(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
+                            rootEntity.addChild(fish)
+                        case .stationary:
+                            let fish = setUpStationary(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
+                            rootEntity.addChild(fish)
+                        default:
+                            fatalError("Nope")
+                        }
+                        
+                    }
+                }
             }
             
 
         case .updated:
             // 3. Keep the object synced with the room's refined position
             if let entity = self.roomEntity {
+                rootEntity.components[RoomAnchorComponent.self]?.roomAnchor = anchor
                 self.updateEntityTransform(entity, to: anchor)
             }
-            
         case .removed:
             self.roomEntity?.removeFromParent()
             self.currentRoomID = nil
