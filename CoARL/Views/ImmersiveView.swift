@@ -41,10 +41,12 @@ struct ImmersiveView: View {
             // Note: You need to make 'rootEntity' internal or public in PlacementManager
             content.add(placementManager.rootEntity)
             content.add(pathManager.rootEntity)
+                     
+            // 3. Add the underwater blue filter
+            content.add(createUnderwaterFilter())
             
             // Tell AppState we are live
             appState.immersiveSpaceOpened(with: placementManager, and: pathManager)
-            
         }
         .overlay(alignment: .topTrailing) {
             // Provide an in-content exit button so the user can always exit the space
@@ -77,7 +79,6 @@ struct ImmersiveView: View {
             
 //            do {
 //                try await appState.arkitSession.run([planeData])
-//
 //                // 4. Feed the updates to your PlacementManager
 //                for await update in planeData.anchorUpdates {
 //                    if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
@@ -93,9 +94,7 @@ struct ImmersiveView: View {
                     roomTracking,
                     sceneReconstruction
                 ])
-                
-                // 4. Feed the updates to PlacementManager and PathManager
-                
+              
                 Task {
                     for await update in planeData.anchorUpdates {
                         if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {

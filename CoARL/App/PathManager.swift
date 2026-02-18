@@ -36,8 +36,7 @@ final class PathManager {
     // All active paths
     // TODO: Account for different rooms?
     public var pathObjects = [MovingPathObject]()
-
-    
+  
     init(appState: AppState?) {
         let root = Entity()
         self.rootEntity = root
@@ -63,7 +62,33 @@ final class PathManager {
         case .added:
             // 2. Add anchor to roomAnchors
             roomAnchors[anchor.id] = anchor
-            rootEntity.components.set(RoomAnchorComponent(anchor: anchor))
+            
+            // test with one fish - later refine to do multiple different kinds of fish
+            if let entity = try? await Entity(named: "Clownfish_Animated", in: realityKitContentBundle) {
+                entity.position = SIMD3<Float>(Float.random(in: -15.0...15.0), Float.random(in: 0.0...5.0), Float.random(in: -15.0...15.0))
+                entity.transform.scale = SIMD3<Float>(0.05, 0.05, 0.05)
+                
+                // recalculate position until it's in the room
+                while(!roomAnchors[currentRoomID!]!.contains(entity.position)) {
+                    entity.position =  SIMD3<Float>(Float.random(in: -15.0...15.0), Float.random(in: 0.0...5.0), Float.random(in: -15.0...15.0))
+                }
+                
+                let descriptor = PathDescriptor(targetPoint: entity.position, maxSpeed: 1.0, acceleration: 1.2, minTurnSpeed: 0.5)
+                
+                let fish = MovingPathObject(pathDescriptor: descriptor, renderContentToClone: entity)
+                pathObjects.append(fish)
+                
+                fish.renderContent.position = entity.position
+                fish.renderContent.scale = [0.1,0.1,0.1]
+                
+                if (!fish.renderContent.availableAnimations.isEmpty) {
+                    let swim_anim = fish.renderContent.playAnimation(fish.renderContent.availableAnimations[0].repeat())
+                    swim_anim.speed = 2.0 // play around with this!
+                }
+                
+                self.rootEntity.addChild(fish.renderContent)
+            
+              rootEntity.components.set(RoomAnchorComponent(anchor: anchor))
             
             // test with one fish - later refine to do multiple different kinds of fish
             for motionDescriptor in motionDescriptors {
