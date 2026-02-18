@@ -214,7 +214,6 @@ class SwimmingSystem: System {
             if swim.t >= 1.0 {
                 swim = generateCubicPath(lastPath: swim, in: roomAnchor)
                 swim.currentStepSpeed = Float.random(in: swim.minSpeed...swim.maxSpeed)
-                    return
             }
             
             // Calculate Position
