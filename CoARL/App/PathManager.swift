@@ -11,6 +11,10 @@ import RealityKitContent
 import ARKit
 import SwiftUI
 
+struct PathDescriptor {
+    let maxSpeed: Float
+}
+
 @Observable
 @MainActor
 final class PathManager {
