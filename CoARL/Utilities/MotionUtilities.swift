@@ -251,14 +251,18 @@ class SwimmingSystem: System {
             let distance = simd_length(toTarget)
             
             if distance <= ptp.stopDistance {
+                print("min distance reached")
                 // recalculate position until it's in the room
                 let finalPosition = randomPointInside(anchor: roomAnchor)
                 
                 ptp.targetPoint = finalPosition
                 ptp.speed = 0
                 ptp.turnSpeed = ptp.minTurnSpeed
+                entity.components[PointToPointComponent.self] = ptp
                 continue
             }
+            
+            print("general case")
             
             // initial forward vector
             let forward = normalize(entity.transform.matrix.columns.2.xyz)
@@ -370,8 +374,7 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
     )
     fish.components[PointToPointComponent.self] = componentDescriptor
     
-//    fish.scale = [0.1,0.1,0.1]
-    fish.scale = [0.2,0.2,0.2]
+    fish.scale = [0.1,0.1,0.1]
     
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())

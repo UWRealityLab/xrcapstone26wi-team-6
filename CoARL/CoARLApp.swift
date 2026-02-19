@@ -64,7 +64,7 @@ let motionDescriptors: [MotionDescriptor] = [
     ),
     MotionDescriptor(
         assetName: "Clownfish_Animated",
-        count: 1,
+        count: 10,
         targetLengthMeters: 0.1,
         motion: MotionStyle.ptp
     )
