@@ -61,23 +61,23 @@ struct RoomPathfindingView2: View {
             }
             
             // 2. Setup Multiple Fish
-            for motionDescriptor in animalDescriptors {
-                if let template = try? await Entity(named: motionDescriptor.assetName, in: realityKitContentBundle) {
-                    for _ in 0..<motionDescriptor.count {
-                        switch motionDescriptor.motion {
-                        case .moving:
-                            let fish = setUpMoving(template: template, motionDescriptor: motionDescriptor, bounds: cube)
-                            anchor.addChild(fish)
-                        case .stationary:
-                            let fish = setUpStationary(template: template, motionDescriptor: motionDescriptor, bounds: cube)
-                            anchor.addChild(fish)
-                        default:
-                            fatalError("Nope")
-                        }
-                        
-                    }
-                }
-            }
+//            for motionDescriptor in animalDescriptors {
+//                if let template = try? await Entity(named: motionDescriptor.assetName, in: realityKitContentBundle) {
+//                    for _ in 0..<motionDescriptor.count {
+//                        switch motionDescriptor.motion {
+//                        case .moving:
+//                            let fish = setUpMoving(template: template, motionDescriptor: motionDescriptor, bounds: cube)
+//                            anchor.addChild(fish)
+//                        case .stationary:
+//                            let fish = setUpStationary(template: template, motionDescriptor: motionDescriptor, bounds: cube)
+//                            anchor.addChild(fish)
+//                        default:
+//                            fatalError("Nope")
+//                        }
+//                        
+//                    }
+//                }
+//            }
             
             content.add(anchor)
         }
