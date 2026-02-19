@@ -11,23 +11,24 @@ import ARKit
 
 @MainActor
 class MovingPathObject: Entity {
-    // let modelDescriptor: ModelDescriptor
     var pathDescriptor: PathDescriptor
     let renderContent: Entity
-    
+
     // Origin for any UI that may be added in the future (info popups, buttons, etc.)
     let uiOrigin = Entity()
-    
-    var speed: Float
-    var turnSpeed: Float
-    
-    // TODO: Reimplement modelDescriptor
-    init(pathDescriptor: PathDescriptor, renderContentToClone: Entity) {
-        // self.modelDescriptor = modelDescriptor
+
+    // Catmull-Rom spline state
+    var waypoints: [SIMD3<Float>]
+    var t: Float = 0.0
+    var speed: Float = 0.0
+
+    // Debug cubes for visualizing the 4 spline control points
+    var debugCubes: [ModelEntity] = []
+
+    init(pathDescriptor: PathDescriptor, renderContentToClone: Entity, initialWaypoints: [SIMD3<Float>]) {
         self.pathDescriptor = pathDescriptor
         self.renderContent = renderContentToClone.clone(recursive: true)
-        self.speed = 0.0
-        self.turnSpeed = pathDescriptor.minTurnSpeed
+        self.waypoints = initialWaypoints
         super.init()
         name = renderContent.name
         
