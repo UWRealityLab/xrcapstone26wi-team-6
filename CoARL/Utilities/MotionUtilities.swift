@@ -251,7 +251,6 @@ class SwimmingSystem: System {
             let distance = simd_length(toTarget)
             
             if distance <= ptp.stopDistance {
-                print("min distance reached")
                 // recalculate position until it's in the room
                 let finalPosition = randomPointInside(anchor: roomAnchor)
                 
@@ -261,8 +260,6 @@ class SwimmingSystem: System {
                 entity.components[PointToPointComponent.self] = ptp
                 continue
             }
-            
-            print("general case")
             
             // initial forward vector
             let forward = normalize(entity.transform.matrix.columns.2.xyz)

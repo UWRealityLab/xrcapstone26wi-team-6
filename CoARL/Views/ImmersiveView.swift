@@ -22,6 +22,7 @@ struct ImmersiveView: View {
         RealityView { content in
             SwimmingComponent.registerComponent()
             StationaryComponent.registerComponent()
+            PointToPointComponent.registerComponent()
             SwimmingSystem.registerSystem()
             
             print("Registered components")
