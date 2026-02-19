@@ -40,6 +40,15 @@ struct PointToPointComponent: Component {
     var animationController: AnimationPlaybackController? = nil
 }
 
+struct GlidingComponent: Component {
+    var timeOutsideRoom: Float
+    var localUpward: SIMD3<Float>
+    var localForward: SIMD3<Float>
+    var speed: Float
+    var inRoom: Bool
+    var isTurning: Bool
+}
+
 struct RoomAnchorComponent: Component {
     var roomAnchor: RoomAnchor?
     
@@ -162,11 +171,49 @@ func createPathMarker(at position: SIMD3<Float>, color: UIColor = .yellow) -> En
     return marker
 }
 
+func worldForward(of entity: Entity, localForward: SIMD3<Float>) -> SIMD3<Float> {
+    let rotated = entity.orientation.act(localForward)
+    return normalize(rotated)
+}
+
+func randomizeOrientation(entity: Entity) {
+    // Generate a random rotation
+    let randomTilt = simd_quatf(
+        angle: .random(in: 0...(0.2 * .pi)),
+        axis: normalize(SIMD3<Float>(1, 0, 0))
+    )
+    
+    let randomRotation = simd_quatf(
+        angle: .random(in: 0...(2 * .pi)),
+        axis: normalize(SIMD3<Float>(0, 1, 0))
+    )
+    
+    // Apply it to the entity
+    entity.orientation = randomRotation * randomTilt
+}
+
+
+func turnAround(entity: Entity, localUpward: SIMD3<Float>) {
+    // Rotate 180 degrees around its own local X-axis
+    // (Assuming Y is forward, rotating around X flips it)
+    let flip = simd_quatf(angle: .pi, axis: [0, 1, 0])
+    
+    entity.setOrientation(flip, relativeTo: entity)
+}
+
+func distance(point1: SIMD3<Float>, point2: SIMD3<Float>) -> Float {
+    let x_diff = (point1.x - point2.x)
+    let y_diff = (point1.y - point2.y)
+    let z_diff = (point1.z - point2.z)
+    return sqrt(pow(x_diff, 2) + pow(y_diff, 2) + pow(z_diff, 2))
+}
+
 // MARK: - 3. The Modular System
 class SwimmingSystem: System {
     static let swimQuery = EntityQuery(where: .has(SwimmingComponent.self))
     static let stationaryQuery = EntityQuery(where: .has(StationaryComponent.self))
     static let ptpQuery = EntityQuery(where: .has(PointToPointComponent.self))
+    static let glidingQuery = EntityQuery(where: .has(GlidingComponent.self))
     static let coralQuery = EntityQuery(where: .has(CoralComponent.self))
     static let roomAnchorQuery = EntityQuery(where: .has(RoomAnchorComponent.self))
     
@@ -176,6 +223,7 @@ class SwimmingSystem: System {
         let fishEntities = context.entities(matching: Self.swimQuery, updatingSystemWhen: .rendering)
         let ptpEntities = context.entities(matching: Self.ptpQuery, updatingSystemWhen: .rendering)
         let stationaryEntities = context.entities(matching: Self.stationaryQuery, updatingSystemWhen: .rendering)
+        let glidingEntities = context.entities(matching: Self.glidingQuery, updatingSystemWhen: .rendering)
         let coralEntities = context.entities(matching: Self.coralQuery, updatingSystemWhen: .rendering)
         let roomAnchorEntities = Array(context.entities(matching: Self.roomAnchorQuery, updatingSystemWhen: .rendering))
         
@@ -304,11 +352,39 @@ class SwimmingSystem: System {
             }
 //            
         }
+        
+        for entity in glidingEntities {
+            guard var gliding = entity.components[GlidingComponent.self] else { continue }
+            
+            let deltaTime = Float(context.deltaTime)
+
+            // Move the sphere
+            let forward = worldForward(of: entity, localForward: gliding.localForward)
+            entity.position += forward * gliding.speed * deltaTime
+            
+            let inRoom = roomAnchor.contains(entity.position)
+            // Check bounds
+            if !inRoom && !gliding.isTurning {
+                gliding.timeOutsideRoom += deltaTime
+            }
+            
+            if gliding.inRoom && gliding.isTurning  {
+                gliding.isTurning = false
+            } else if !inRoom && !gliding.isTurning && gliding.timeOutsideRoom > 2.0 {
+                gliding.isTurning = true
+                gliding.timeOutsideRoom = 0.0
+                turnAround(entity: entity, localUpward: gliding.localUpward)
+            }
+            
+            entity.components[GlidingComponent.self] = gliding
+        }
     }
 }
 
 func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
     let fish = template.clone(recursive: true)
+    
+    fish.scale = [0.015, 0.015, 0.015]
     
     // Assign individual starting paths
     var initialPath = generateCubicPath(lastPath: nil, in: anchor)
@@ -350,7 +426,7 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
     let pitch = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: [0, 1, 0])
     let yaw = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: [0, 0, 1])
     fish.orientation = roll * pitch * yaw
-    fish.scale = [0.001, 0.001, 0.001]
+    fish.scale = [0.003, 0.003, 0.003]
     return fish
 }
 
@@ -371,13 +447,13 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
     )
     fish.components[PointToPointComponent.self] = componentDescriptor
     
-    fish.scale = [0.1,0.1,0.1]
+    fish.scale = [0.0003, 0.0003, 0.0003]
     
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())
         // Store it back in the component
         componentDescriptor.animationController = controller
-        controller.speed = 2.0
+        controller.speed = 1.0
     }
     
 //    let physicsMaterial = PhysicsMaterialResource.generate(restitution: 0.0)
@@ -392,6 +468,31 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
     )
     let uiOrigin = Entity()
     fish.addChild(uiOrigin)
+    
+    return fish
+}
+
+func setUpGliding(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity{
+    let fish = template.clone(recursive: true)
+    
+    var startPosition = randomPointInside(anchor: anchor)
+    startPosition.y = 2
+    
+    fish.components[GlidingComponent.self] = GlidingComponent(
+        timeOutsideRoom: 0,
+        localUpward: SIMD3<Float>(0, 1, 0),
+        localForward: SIMD3<Float>(0, 0, 1),
+        speed: 0.6,
+        inRoom: true,
+        isTurning: false
+    )
+    
+    if let animation = fish.availableAnimations.first {
+        let controller = fish.playAnimation(animation.repeat())
+        controller.speed = 1.0
+    }
+    
+    fish.position = startPosition
     
     return fish
 }

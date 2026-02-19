@@ -35,7 +35,6 @@ final class PathManager {
     
     // All active paths
     // TODO: Account for different rooms?
-    public var pathObjects = [MovingPathObject]()
   
     init(appState: AppState?) {
         let root = Entity()
@@ -82,8 +81,10 @@ final class PathManager {
                             let fish = setUpStationary(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
                             rootEntity.addChild(fish)
                         case .ptp:
-                            print("ptp case")
                             let fish = setUpPointToPoint(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
+                            rootEntity.addChild(fish)
+                        case .gliding:
+                            let fish = setUpGliding(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
                             rootEntity.addChild(fish)
                         default:
                             fatalError("Nope")

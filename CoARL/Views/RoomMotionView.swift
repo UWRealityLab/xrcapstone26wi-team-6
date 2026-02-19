@@ -25,43 +25,6 @@
 ////let localForward = SIMD3<Float>(0, -1, 0) // change per asset if needed
 ////let speed = 10.0
 //
-//func worldForward(of entity: Entity, localForward: SIMD3<Float>) -> SIMD3<Float> {
-//    let rotated = entity.orientation.act(localForward)
-//    return normalize(rotated)
-//}
-//
-//func randomizeOrientation(entity: Entity) {
-//    // Generate a random rotation
-//    let randomTilt = simd_quatf(
-//        angle: .random(in: 0...(0.2 * .pi)),
-//        axis: normalize(SIMD3<Float>(1, 0, 0))
-//    )
-//    
-//    let randomRotation = simd_quatf(
-//        angle: .random(in: 0...(2 * .pi)),
-//        axis: normalize(SIMD3<Float>(0, 1, 0))
-//    )
-//    
-//    // Apply it to the entity
-//    entity.orientation = randomRotation * randomTilt
-//}
-//
-//
-//func turnAround(entity: Entity, localUpward: SIMD3<Float>) {
-//    // Rotate 180 degrees around its own local X-axis
-//    // (Assuming Y is forward, rotating around X flips it)
-//    let flip = simd_quatf(angle: .pi, axis: [0, 1, 0])
-//    
-//    entity.setOrientation(flip, relativeTo: entity)
-//}
-//
-//func distance(point1: SIMD3<Float>, point2: SIMD3<Float>) -> Float {
-//    let x_diff = (point1.x - point2.x)
-//    let y_diff = (point1.y - point2.y)
-//    let z_diff = (point1.z - point2.z)
-//    return sqrt(pow(x_diff, 2) + pow(y_diff, 2) + pow(z_diff, 2))
-//}
-//
 //func isPointInsideCube(point: SIMD3<Float>, entity: Entity) -> Bool {
 //    let near = distance(point1: point, point2: entity.position) < 2
 //    print(near)

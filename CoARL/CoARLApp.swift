@@ -67,6 +67,13 @@ let motionDescriptors: [MotionDescriptor] = [
         count: 10,
         targetLengthMeters: 0.1,
         motion: MotionStyle.ptp
+    ),
+    MotionDescriptor(
+        assetName: "Manta_Ray_Animated",
+        count: 1,
+        targetLengthMeters: 1,
+        motion: MotionStyle.gliding,
+        animSpeedScale: 1.0
     )
 ]
 
