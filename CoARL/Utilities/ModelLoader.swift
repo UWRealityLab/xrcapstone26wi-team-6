@@ -1,10 +1,12 @@
 /*
-See the LICENSE.txt file for this sample’s licensing information.
+See the LICENSE.txt file for this sample's licensing information.
 
 Abstract:
 The class that loads available USDZs and reports loading progress.
 */
 
+// Coral model loading commented out
+/*
 import Foundation
 import RealityKit
 import RealityKitContent
@@ -19,25 +21,25 @@ final class ModelLoader {
 
     /// List of descriptors to load
     let descriptors: [ModelDescriptor]
-    
+
     /// Loaded model entities mapped by file name
     private(set) var models: [String: StaticPlacedObject] = [:]
-    
+
     init(descriptors: [ModelDescriptor]) {
         self.descriptors = descriptors
     }
-    
+
     var didFinishLoading: Bool { progress >= 1.0 }
-    
+
     /// Load all models in the descriptor list from the RealityKitContent bundle
     func loadObjects() async {
         filesLoaded = 0
         progress = 0.0
         didStartLoading = true
         models = [:]
-        
+
         guard !descriptors.isEmpty else { return }
-        
+
         await withTaskGroup(of: Void.self) { group in
             for descriptor in descriptors {
                 group.addTask {
@@ -47,11 +49,7 @@ final class ModelLoader {
             }
         }
     }
-    
-//    func loadModelEntity(named name: String) async throws -> ModelEntity {
-//        return try await Model3D(named: name, bundle: RealityKitContent.realityKitContentBundle).toModelEntity()
-//    }
-    
+
     /// Load a single model for a given descriptor
     private func loadModel(for descriptor: ModelDescriptor) async {
         do {
@@ -62,10 +60,11 @@ final class ModelLoader {
             print("Failed to load model \(descriptor.fileName): \(error)")
         }
     }
-    
+
     /// Update progress after each model is loaded
     private func updateProgress() async {
         filesLoaded += 1
         progress = Float(filesLoaded) / Float(descriptors.count)
     }
 }
+*/

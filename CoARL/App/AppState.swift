@@ -12,25 +12,21 @@ import RealityKit
 @Observable
 @MainActor
 class AppState {
-    var models: [String: StaticPlacedObject] = [:]
-    var immersiveSpaceOpened: Bool { placementManager != nil && pathManager != nil }
-    private(set) weak var placementManager: PlacementManager? = nil
+    // var models: [String: StaticPlacedObject] = [:]
+    var immersiveSpaceOpened: Bool { pathManager != nil }
+    // private(set) weak var placementManager: PlacementManager? = nil
     private(set) weak var pathManager: PathManager? = nil
 
-    func immersiveSpaceOpened(with placementManager: PlacementManager, and pathManager: PathManager) {
-        self.placementManager = placementManager
+    func immersiveSpaceOpened(with pathManager: PathManager) {
+        // self.placementManager = placementManager
         self.pathManager = pathManager
     }
 
     func didLeaveImmersiveSpace() {
-        // Remember which placed object is attached to which persistent world anchor when leaving the immersive space.
-        if placementManager != nil && pathManager != nil {
-            // Stop the providers. The providers that just ran in the
-            // immersive space are paused now, but the session doesn’t need them anymore.
-            // When the user reenters the immersive space, the app runs a new set of providers.
+        if pathManager != nil {
             arkitSession.stop()
         }
-        placementManager = nil
+        // placementManager = nil
         pathManager = nil
     }
 
@@ -107,7 +103,7 @@ class AppState {
 
     // MARK: - Xcode Previews
 
-    fileprivate var previewPlacementManager: PlacementManager? = nil
+    // fileprivate var previewPlacementManager: PlacementManager? = nil
     
     @MainActor
     static func previewAppState() -> AppState {

@@ -12,7 +12,7 @@ import RealityKitContent
 
 struct HomeView: View {
     let appState: AppState
-    let modelLoader: ModelLoader
+    // let modelLoader: ModelLoader
     let immersiveSpaceIdentifier: String
     
     @Environment(\.openImmersiveSpace) private var openImmersiveSpace
@@ -69,18 +69,18 @@ struct HomeView: View {
     }
 }
 
-#Preview {
-    let sampleDescriptor = ModelDescriptor(
-        fileName: "Fish_Animated",
-        displayName: "Animated Fish",
-        minScale: 0.25,
-        maxScale: 0.5,
-        density: 1
-    )
-    
-    HomeView(
-        appState: AppState.previewAppState(),
-        modelLoader: ModelLoader(descriptors: [sampleDescriptor]),
-        immersiveSpaceIdentifier: "Coral Reef"
-    )
-}
+// #Preview {
+//     let sampleDescriptor = ModelDescriptor(
+//         fileName: "Fish_Animated",
+//         displayName: "Animated Fish",
+//         minScale: 0.25,
+//         maxScale: 0.5,
+//         density: 1
+//     )
+//
+//     HomeView(
+//         appState: AppState.previewAppState(),
+//         modelLoader: ModelLoader(descriptors: [sampleDescriptor]),
+//         immersiveSpaceIdentifier: "Coral Reef"
+//     )
+// }

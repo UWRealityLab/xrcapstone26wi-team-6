@@ -3,6 +3,8 @@ import RealityKit
 import ARKit
 import SwiftUI
 
+// MARK: - Coral placement code commented out
+/*
 struct ModelDescriptor {
     let fileName: String
     let displayName: String
@@ -18,12 +20,14 @@ struct TrackedPlane {
     var isStable: Bool = false
     var hasSpawned: Bool = false
     var placedPositions: [SIMD3<Float>] = []
-    
+
     func area() -> Float {
         return lastExtent.x * lastExtent.y
     }
 }
+*/
 
+/*
 @Observable
 @MainActor
 final class PlacementManager {
@@ -32,7 +36,7 @@ final class PlacementManager {
     public var rootEntity: Entity
     private var appState: AppState?
     public let debug = false
-    
+
     // Adjust these
     private let stabilityThreshold: Float = 0.05       // 5% change in size
     private let stabilityTime: TimeInterval = 0.5      // seconds
@@ -41,7 +45,7 @@ final class PlacementManager {
         .floor : 0.05,
         .table : 1.0
     ]
-    
+
     init(appState: AppState?) {
         let root = Entity()
         self.rootEntity = root
@@ -75,11 +79,11 @@ final class PlacementManager {
                 let mesh = MeshResource.generatePlane(width: 1, depth: 1)
                 let material = UnlitMaterial(color: .blue.withAlphaComponent(0.1))
                 let debugModel = ModelEntity(mesh: mesh, materials: [material])
-                
+
                 debugModel.name = "debugModel"
                 debugModel.scale = [extent2D.x, 1, extent2D.y]
                 debugModel.orientation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
-                
+
                 planeContainer.addChild(debugModel)
             }
             fallthrough
@@ -113,15 +117,15 @@ final class PlacementManager {
                 plane.isStable = false
                 plane.lastUpdateTime = now
             }
-            
+
             let extent = anchor.geometry.extent
             // Current width and height from the new Extent struct
             let currentWidth = extent.width
             let currentHeight = extent.height
             if (debug) {
                 if let container = rootEntity.findEntity(named: "debug_\(anchor.id)") {
-                    // 1. Calculate the 'True Center' transform
-                    // We multiply the anchor's world transform by the extent's relative transform
+                    // 1. Calculate the ‘True Center’ transform
+                    // We multiply the anchor’s world transform by the extent’s relative transform
                     let worldTransform = anchor.originFromAnchorTransform * extent.anchorFromExtentTransform
                     container.setTransformMatrix(worldTransform, relativeTo: nil)
 
@@ -144,7 +148,7 @@ final class PlacementManager {
             if plane.isStable && !plane.hasSpawned {
                 plane.hasSpawned = true
                 trackedPlanes[anchor.id] = plane
-                
+
                 Task {
                     await placeObjectsSequentially(on: plane)
                 }
@@ -154,18 +158,18 @@ final class PlacementManager {
             return
         }
     }
-    
+
     private func placeObjectsSequentially(on trackedPlane: TrackedPlane) async {
         guard let objects = appState?.models.values else { return }
         let anchor = trackedPlane.anchor
         let extent = anchor.geometry.extent
-        
+
         let anchorParent = Entity()
         // Align parent to the center of the actual mesh
         let trueCenter = anchor.originFromAnchorTransform * extent.anchorFromExtentTransform
         anchorParent.setTransformMatrix(trueCenter, relativeTo: nil)
         rootEntity.addChild(anchorParent)
-        
+
         for object in objects {
             let descriptor = object.descriptor
             let planeDensity = planeTypeDensities[
@@ -174,51 +178,50 @@ final class PlacementManager {
             ]
             let planeArea = trackedPlane.area()
             let finalCount = Int(planeArea * descriptor.density * planeDensity)
-            
+
             for _ in 0..<finalCount {
                 let x = Float.random(in: -extent.width / 2...extent.width / 2)
                 let y = Float.random(in: -extent.height / 2...extent.height / 2)
-                
-                // In visionOS: X and Y are the surface, Z is 'Up'
+
+                // In visionOS: X and Y are the surface, Z is ‘Up’
                 let localPos = SIMD3<Float>(x, y, 0.01)
-                
+
                 guard let staticObject = appState?.models[descriptor.fileName] else { continue }
                 let coral = StaticPlacedObject(descriptor: descriptor, renderContentToClone: staticObject.renderContent)
-                
+
                 // SAFETY TAG: Pruner will ignore this name
                 coral.name = UUID().uuidString
-                
+
                 coral.position = localPos
                 anchorParent.addChild(coral)
                 self.spawnedCorals.append(coral)
-                
-                
+
+
                 let targetSizeInMeters = Float.random(in: descriptor.minScale...descriptor.maxScale)
                 let modelExtents = coral.renderContent.visualBounds(relativeTo: nil).extents
                 let largestDimension = max(modelExtents.x, modelExtents.y, modelExtents.z)
                 let scaleFactor = targetSizeInMeters / largestDimension
-                
+
                 let finalRot = Float.random(in: 0...(2 * .pi))
                 animateCoralGrowthWithRotation(coral, targetScale: scaleFactor, finalRotation: finalRot)
-                
+
                 // Wait 0.1 seconds before spawning the next one
                 try? await Task.sleep(nanoseconds: 100_000_000)
-                
+
             }
         }
     }
-    
-    /*
+
     func pruneOrphanedCorals() {
         let allPlanes = Array(trackedPlanes.values.map { $0.anchor })
-        
+
         // We iterate backwards to safely remove from the array
         for i in (0..<spawnedCorals.count).reversed() {
             let coral = spawnedCorals[i]
-            
-            // 1. Get the coral's current world position
+
+            // 1. Get the coral’s current world position
             let worldTransform = coral.transformMatrix(relativeTo: nil)
-            
+
             // 2. Use your PlaneProjector to see if it still sits on a plane
             // MaxDistance 0.05 (5cm) allows for slight tracking jitter
             let projectedTransform = PlaneProjector.project(
@@ -226,7 +229,7 @@ final class PlacementManager {
                 ontoHorizontalPlaneIn: allPlanes,
                 withMaxDistance: 0.05
             )
-            
+
             // 3. If project returns nil, the coral is no longer on a valid mesh triangle
             if projectedTransform == nil {
                 coral.removeFromParent()
@@ -235,28 +238,27 @@ final class PlacementManager {
             }
         }
     }
-     */
-    
+
     private func animateCoralGrowthWithRotation(_ coral: Entity, targetScale: Float, finalRotation: Float) {
         // 1. The "Stand Up" rotation: Convert Y-up model to Z-up anchor
         let standUpRotation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
-        
-        // 2. The "Random Spin": Rotate around the Z-axis (the table's normal)
+
+        // 2. The "Random Spin": Rotate around the Z-axis (the table’s normal)
         let spinRotation = simd_quatf(angle: finalRotation, axis: [0, 0, 1])
-        
+
         // Combine them: First stand up, then spin
         let combinedFinalRotation = spinRotation * standUpRotation
-        
+
         // 3. Set the Initial State (Scale 0, and maybe a bit of "pre-spin")
         let preSpin = simd_quatf(angle: finalRotation - .pi/2, axis: [0, 0, 1]) * standUpRotation
         coral.transform.scale = .zero
         coral.transform.rotation = preSpin
-        
+
         // 4. Define the Final State
         var finalTransform = coral.transform
         finalTransform.scale = [targetScale, targetScale, targetScale]
         finalTransform.rotation = combinedFinalRotation
-        
+
         // 5. Animate
         coral.move(to: finalTransform,
                    relativeTo: coral.parent,
@@ -275,7 +277,7 @@ extension PlacementManager {
             if Task.isCancelled {
                 return
             }
-            
+
             // Sleep for 1 s / hz before calling the function.
             let nanoSecondsToSleep: UInt64 = NSEC_PER_SEC / hz
             do {
@@ -284,8 +286,9 @@ extension PlacementManager {
                 // Sleep fails when the Task is cancelled. Exit the loop.
                 return
             }
-            
+
             await function()
         }
     }
 }
+*/
