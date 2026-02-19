@@ -10,27 +10,6 @@ import ARKit
 import RealityKit
 import RealityKitContent
 
-let motionDescriptors: [MotionDescriptor] = [
-    MotionDescriptor(
-        assetName: "Angelfish_Animated",
-        count: 10,
-        targetLengthMeters: 0.1,
-        motion: MotionStyle.moving,
-        minStepSpeed: 0.1,
-        maxStepSpeed: 0.6,
-        animSpeedScale: 5.0
-    ),
-    MotionDescriptor(
-        assetName: "Moon_Jellyfish_Animated",
-        count: 5,
-        targetLengthMeters: 0.1,
-        motion: MotionStyle.stationary,
-        minStepSpeed: 0.5,
-        maxStepSpeed: 3,
-        animSpeedScale: 5.0
-    )
-]
-
 struct ImmersiveViewOld: View {
     @State private var placementManager: PlacementManager?
     @State private var pathManager: PathManager?
