@@ -21,6 +21,9 @@ final class PathManager {
     public var rootEntity: Entity
     private var appState: AppState?
 
+    // All active fish
+    public var pathObjects = [MovingPathObject]()
+
     // Room, World, and Scene Tracking
     private var currentRoomID: Optional<UUID> = nil
     private var roomEntity: Optional<Entity> = nil

@@ -5,8 +5,6 @@
 //  Created by catxjjin on 2/16/26.
 //
 
-// Pathfinding removed — file commented out
-/*
 import Foundation
 @preconcurrency import RealityKit
 import UIKit
@@ -19,10 +17,10 @@ class MovingPathObject: Entity {
 
     let uiOrigin = Entity()
 
+    // Catmull-Rom spline state
     var waypoints: [SIMD3<Float>]
     var t: Float = 0.0
     var speed: Float = 0.0
-    var debugCubes: [ModelEntity] = []
 
     init(pathDescriptor: PathDescriptor, renderContentToClone: Entity, initialWaypoints: [SIMD3<Float>]) {
         self.pathDescriptor = pathDescriptor
@@ -52,4 +50,3 @@ class MovingPathObject: Entity {
 
     required init() { fatalError("`init` is unimplemented.") }
 }
-*/
