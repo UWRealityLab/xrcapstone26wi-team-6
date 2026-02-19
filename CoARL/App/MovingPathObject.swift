@@ -22,6 +22,9 @@ class MovingPathObject: Entity {
     var t: Float = 0.0
     var speed: Float = 0.0
 
+    // Debug cubes for visualizing the 4 spline control points
+    var debugCubes: [ModelEntity] = []
+
     init(pathDescriptor: PathDescriptor, renderContentToClone: Entity, initialWaypoints: [SIMD3<Float>]) {
         self.pathDescriptor = pathDescriptor
         self.renderContent = renderContentToClone.clone(recursive: true)

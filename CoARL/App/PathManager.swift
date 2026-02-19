@@ -78,6 +78,18 @@ final class PathManager {
                 }
 
                 self.rootEntity.addChild(fish.renderContent)
+
+                // Create debug cubes for the 4 spline control points
+                let cubeColors: [UIColor] = [.blue, .green, .yellow, .red]
+                for i in 0..<4 {
+                    let cube = ModelEntity(
+                        mesh: .generateBox(size: 0.05),
+                        materials: [SimpleMaterial(color: cubeColors[i], isMetallic: false)]
+                    )
+                    cube.position = waypoints[i]
+                    self.rootEntity.addChild(cube)
+                    fish.debugCubes.append(cube)
+                }
             }
 
         case .updated:
@@ -191,6 +203,13 @@ final class PathManager {
                 object.renderContent.orientation = simd_slerp(
                     object.renderContent.orientation, targetRotation,
                     min(8.0 * deltaTime, 1.0))
+            }
+
+            // Update debug cube positions and colors
+            let cubeColors: [UIColor] = [.blue, .green, .yellow, .red]
+            for i in 0..<min(object.debugCubes.count, object.waypoints.count) {
+                object.debugCubes[i].position = object.waypoints[i]
+                object.debugCubes[i].model?.materials = [SimpleMaterial(color: cubeColors[i], isMetallic: false)]
             }
         }
     }
