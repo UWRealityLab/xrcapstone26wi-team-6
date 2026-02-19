@@ -35,7 +35,7 @@ final class PathManager {
     
     // All active paths
     // TODO: Account for different rooms?
-    public var pathObjects = [MovingPathObject]()
+//    public var pathObjects = [MovingPathObject]()
   
     init(appState: AppState?) {
         let root = Entity()
