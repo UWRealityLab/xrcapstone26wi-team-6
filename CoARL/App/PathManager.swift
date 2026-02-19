@@ -49,17 +49,35 @@ final class PathManager {
             roomAnchors[anchor.id] = anchor
 
             if let entity = try? await Entity(named: "Clownfish_Animated", in: realityKitContentBundle) {
-                guard let spawnPos = randomPointInRoom() else { return }
+                // Generate a valid starting position inside the room
+                guard let startPos = randomPointInRoom() else { return }
 
-                entity.position = spawnPos
-                entity.scale = [0.1, 0.1, 0.1]
+                // Build 4 initial waypoints: start + 3 future targets
+                var waypoints = [startPos]
+                for _ in 0..<3 {
+                    if let pt = randomPointInRoom() {
+                        waypoints.append(pt)
+                    }
+                }
+                guard waypoints.count == 4 else { return }
 
-                if !entity.availableAnimations.isEmpty {
-                    let swim = entity.playAnimation(entity.availableAnimations[0].repeat())
-                    swim.speed = 2.0
+                let descriptor = PathDescriptor(maxSpeed: 1.0)
+                let fish = MovingPathObject(
+                    pathDescriptor: descriptor,
+                    renderContentToClone: entity,
+                    initialWaypoints: waypoints
+                )
+                pathObjects.append(fish)
+
+                fish.renderContent.position = startPos
+                fish.renderContent.scale = [0.1, 0.1, 0.1]
+
+                if !fish.renderContent.availableAnimations.isEmpty {
+                    let swim_anim = fish.renderContent.playAnimation(fish.renderContent.availableAnimations[0].repeat())
+                    swim_anim.speed = 2.0
                 }
 
-                self.rootEntity.addChild(entity)
+                self.rootEntity.addChild(fish.renderContent)
             }
 
         case .updated:
