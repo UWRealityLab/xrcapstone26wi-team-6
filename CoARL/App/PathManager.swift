@@ -140,8 +140,59 @@ final class PathManager {
         return 0.5 * (a + b + c)
     }
 
+    // MARK: - Spline Path Update
+
     func pathUpdate(deltaTime: Float) {
-        // No pathfinding — fish stays in place
+        for object in pathObjects {
+            guard object.waypoints.count >= 4 else { continue }
+
+            // Ease speed toward maxSpeed
+            object.speed += (object.pathDescriptor.maxSpeed - object.speed) * 3.0 * deltaTime
+
+            // Estimate segment length to advance t at roughly constant world-space speed
+            let segmentLength = simd_length(object.waypoints[2] - object.waypoints[1])
+            guard segmentLength > 0.001 else {
+                // Degenerate segment — skip forward
+                object.waypoints.removeFirst()
+                if let newPoint = randomPointInRoom() {
+                    object.waypoints.append(newPoint)
+                }
+                object.t = 0
+                continue
+            }
+
+            object.t += (object.speed * deltaTime) / segmentLength
+
+            // Advance through segments as needed
+            while object.t >= 1.0 {
+                object.t -= 1.0
+                object.waypoints.removeFirst()
+                if let newPoint = randomPointInRoom() {
+                    object.waypoints.append(newPoint)
+                }
+                if object.waypoints.count < 4 { break }
+            }
+            guard object.waypoints.count >= 4 else { continue }
+
+            let p0 = object.waypoints[0]
+            let p1 = object.waypoints[1]
+            let p2 = object.waypoints[2]
+            let p3 = object.waypoints[3]
+
+            // Position from spline
+            object.renderContent.position = catmullRom(p0: p0, p1: p1, p2: p2, p3: p3, t: object.t)
+
+            // Orientation from spline tangent
+            let tangent = catmullRomTangent(p0: p0, p1: p1, p2: p2, p3: p3, t: object.t)
+            let tangentLen = simd_length(tangent)
+            if tangentLen > 0.001 {
+                let dir = tangent / tangentLen
+                let targetRotation = simd_quatf(from: [0, 0, 1], to: dir)
+                object.renderContent.orientation = simd_slerp(
+                    object.renderContent.orientation, targetRotation,
+                    min(8.0 * deltaTime, 1.0))
+            }
+        }
     }
 
     private func updateEntityTransform(_ entity: Entity, to anchor: RoomAnchor) {
