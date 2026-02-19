@@ -87,6 +87,41 @@ final class PathManager {
         return nil
     }
 
+    // MARK: - Catmull-Rom Spline Helpers
+
+    /// Evaluate a Catmull-Rom spline at parameter t (0...1) between p1 and p2.
+    private func catmullRom(p0: SIMD3<Float>, p1: SIMD3<Float>, p2: SIMD3<Float>, p3: SIMD3<Float>, t: Float) -> SIMD3<Float> {
+        let t2 = t * t
+        let t3 = t2 * t
+        let a = 2.0 * p1
+        let b = (p2 - p0) * t
+        let c0 = 2.0 * p0
+        let c1 = 5.0 * p1
+        let c2 = 4.0 * p2
+        let c = (c0 - c1 + c2 - p3) * t2
+        let d0 = 3.0 * p1
+        let d1 = 3.0 * p2
+        let d = (p3 - p0 + d0 - d1) * t3
+        return 0.5 * (a + b + c + d)
+    }
+
+    /// Tangent (derivative) of the Catmull-Rom spline at parameter t.
+    private func catmullRomTangent(p0: SIMD3<Float>, p1: SIMD3<Float>, p2: SIMD3<Float>, p3: SIMD3<Float>, t: Float) -> SIMD3<Float> {
+        let t2 = t * t
+        let a = p2 - p0
+        let b0 = 4.0 * p0
+        let b1 = 10.0 * p1
+        let b2 = 8.0 * p2
+        let b3 = 2.0 * p3
+        let b = (b0 - b1 + b2 - b3) * t
+        let c0 = 3.0 * p0
+        let c1 = 9.0 * p1
+        let c2 = 9.0 * p2
+        let c3 = 3.0 * p3
+        let c = (c1 - c0 - c2 + c3) * t2
+        return 0.5 * (a + b + c)
+    }
+
     func pathUpdate(deltaTime: Float) {
         // No pathfinding — fish stays in place
     }
