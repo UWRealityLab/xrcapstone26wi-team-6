@@ -16,7 +16,7 @@ struct SwimmingComponent: Component {
     var p0, p1, p2, p3: SIMD3<Float>
     var t: Float = 0.0
     var minSpeed: Float = 0.05
-    var maxSpeed: Float = 0.25
+    var maxSpeed: Float = 0.1
     var currentStepSpeed: Float = 0.1
     var animationController: AnimationPlaybackController? = nil
 }
@@ -66,7 +66,7 @@ enum MotionStyle {
 struct MotionDescriptor {
     let assetName: String
     let count: Int
-    let targetLengthMeters: Float
+    let scale: Float
     let motion: MotionStyle
     let heightBound: Range<Float>?
     let minStepSpeed: Float?
@@ -76,7 +76,7 @@ struct MotionDescriptor {
     init(
         assetName: String,
         count: Int,
-        targetLengthMeters: Float,
+        scale: Float,
         motion: MotionStyle,
         heightBound: Range<Float>? = nil,
         minStepSpeed: Float? = nil,
@@ -85,7 +85,7 @@ struct MotionDescriptor {
     ) {
         self.assetName = assetName
         self.count = count
-        self.targetLengthMeters = targetLengthMeters
+        self.scale = scale
         self.motion = motion
         self.heightBound = heightBound
         self.minStepSpeed = minStepSpeed
@@ -145,11 +145,16 @@ func generateCubicPath(lastPath: SwimmingComponent?, in anchor: RoomAnchor) -> S
     let p0: SIMD3<Float>
     let p1: SIMD3<Float>
     
+    var minSpeed: Float = 0.05
+    var maxSpeed: Float = 0.1
     if let last = lastPath {
         p0 = last.p3 // Start where we ended
         // Reflect the last control point (last.p2) over the end point (last.p3)
         // This ensures the entry tangent matches the exit tangent
         p1 = p0 + (last.p3 - last.p2)
+        
+        minSpeed = lastPath!.minSpeed
+        maxSpeed = lastPath!.maxSpeed
     } else {
         // Initial path generation
         p0 = randomPointInside(anchor: anchor)
@@ -159,7 +164,7 @@ func generateCubicPath(lastPath: SwimmingComponent?, in anchor: RoomAnchor) -> S
     let p2 = randomPointInside(anchor: anchor)
     let p3 = randomPointInside(anchor: anchor)
     
-    return SwimmingComponent(p0: p0, p1: p1, p2: p2, p3: p3, t: 0)
+    return SwimmingComponent(p0: p0, p1: p1, p2: p2, p3: p3, t: 0, minSpeed: minSpeed, maxSpeed: maxSpeed)
 }
 
 func createPathMarker(at position: SIMD3<Float>, color: UIColor = .yellow) -> Entity {
@@ -384,7 +389,7 @@ class SwimmingSystem: System {
 func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
     let fish = template.clone(recursive: true)
     
-    fish.scale = [0.015, 0.015, 0.015]
+    fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
     
     // Assign individual starting paths
     var initialPath = generateCubicPath(lastPath: nil, in: anchor)
@@ -426,7 +431,7 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
     let pitch = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: [0, 1, 0])
     let yaw = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: [0, 0, 1])
     fish.orientation = roll * pitch * yaw
-    fish.scale = [0.003, 0.003, 0.003]
+    fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
     return fish
 }
 
@@ -437,22 +442,36 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
     let startPosition = randomPointInside(anchor: anchor)
     fish.position = startPosition
     
-    var componentDescriptor = PointToPointComponent(
-        targetPoint: startPosition,
-        maxSpeed: 1.0,
-        acceleration: 1.2,
-        minTurnSpeed: 0.5,
-        speed: 1.0,
-        turnSpeed: 0.5
-    )
+    
+    var componentDescriptor: PointToPointComponent? = nil
+    if motionDescriptor.assetName == "Manta_Ray_Animated" {
+        componentDescriptor = PointToPointComponent(
+            targetPoint: startPosition,
+            maxSpeed: 0.1,
+            acceleration: 0.3,
+            minTurnSpeed: 0.1,
+            speed: 0.05,
+            turnSpeed: 0.1
+        )
+    } else {
+        componentDescriptor = PointToPointComponent(
+            targetPoint: startPosition,
+            maxSpeed: 1.0,
+            acceleration: 1.2,
+            minTurnSpeed: 0.5,
+            speed: 1.0,
+            turnSpeed: 0.5
+        )
+    }
+    
     fish.components[PointToPointComponent.self] = componentDescriptor
     
-    fish.scale = [0.0003, 0.0003, 0.0003]
+    fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
     
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())
         // Store it back in the component
-        componentDescriptor.animationController = controller
+        componentDescriptor!.animationController = controller
         controller.speed = 1.0
     }
     
@@ -474,6 +493,7 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
 
 func setUpGliding(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity{
     let fish = template.clone(recursive: true)
+    fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
     
     var startPosition = randomPointInside(anchor: anchor)
     startPosition.y = 2
