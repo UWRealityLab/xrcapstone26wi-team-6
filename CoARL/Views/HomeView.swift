@@ -24,7 +24,7 @@ struct HomeView: View {
                 .font(.extraLargeTitle)
 
             // 1. The Fish Section
-            Model3D(named: "Fish Animated", bundle: realityKitContentBundle) { model in
+            Model3D(named: "Fish_Animated", bundle: realityKitContentBundle) { model in
                 model.resizable()
                     .scaledToFit()
                     .frame(width: 300, height: 300)

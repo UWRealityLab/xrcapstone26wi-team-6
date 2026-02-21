@@ -6,6 +6,7 @@ The app’s entry point.
 */
 
 import SwiftUI
+import RealityKit
 
 private enum UIIdentifier {
     static let immersiveSpace = "Coral Reef"
@@ -42,6 +43,33 @@ let modelDescriptors = [
     ),
 ]
 
+let motionDescriptors: [MotionDescriptor] = [
+    MotionDescriptor(
+        assetName: "Angelfish_Animated",
+        count: 10,
+        targetLengthMeters: 0.1,
+        motion: MotionStyle.moving,
+        minStepSpeed: 0.1,
+        maxStepSpeed: 0.6,
+        animSpeedScale: 5.0
+    ),
+    MotionDescriptor(
+        assetName: "Moon_Jellyfish_Animated",
+        count: 5,
+        targetLengthMeters: 0.1,
+        motion: MotionStyle.stationary,
+        minStepSpeed: 0.5,
+        maxStepSpeed: 3,
+        animSpeedScale: 5.0
+    ),
+    MotionDescriptor(
+        assetName: "Clownfish_Animated",
+        count: 10,
+        targetLengthMeters: 0.1,
+        motion: MotionStyle.ptp
+    )
+]
+
 @main
 @MainActor
 struct CoARLApp: App {
@@ -50,6 +78,13 @@ struct CoARLApp: App {
     
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
     @Environment(\.scenePhase) private var scenePhase
+    
+    init() {
+        /// Register the system so RealityKit knows about it.
+        SwimmingSystem.registerSystem()
+        SwimmingComponent.registerComponent()
+        StationaryComponent.registerComponent()
+    }
 
     var body: some SwiftUI.Scene {
         WindowGroup {
