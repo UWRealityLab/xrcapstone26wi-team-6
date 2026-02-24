@@ -33,9 +33,6 @@ final class PathManager {
     // from tutorial:
     private var roomAnchors = [UUID: RoomAnchor]()
     
-    // All active paths
-    // TODO: Account for different rooms?
-    public var pathObjects = [MovingPathObject]()
   
     init(appState: AppState?) {
         let root = Entity()
