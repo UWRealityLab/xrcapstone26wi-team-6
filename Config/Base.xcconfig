@@ -1,0 +1,7 @@
+// Shared project configuration
+
+// Keep bundle identifier identical for everyone
+PRODUCT_BUNDLE_IDENTIFIER = vrcapstone26.team6.CoARL
+
+// Pull in local signing settings if they exist
+#include? "Signing.local.xcconfig"
