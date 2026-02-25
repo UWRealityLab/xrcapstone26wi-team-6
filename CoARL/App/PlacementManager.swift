@@ -11,6 +11,11 @@ struct ModelDescriptor {
     let density: Float       // objects per m²
 }
 
+struct CoralInfoData: Identifiable {
+    let id: String
+    let modelFileName: String
+}
+
 struct TrackedPlane {
     var anchor: PlaneAnchor
     var lastUpdateTime: TimeInterval
@@ -33,7 +38,17 @@ final class PlacementManager {
     private var appState: AppState?
     public let debug = false
     private var bubbleGenerator: BubbleGenerator?
-    
+
+    var activeInfoPanels: [CoralInfoData] = []
+    var coralEntityMap: [String: StaticPlacedObject] = [:]
+
+    // Gaze dwell tracking
+    var worldTracking: WorldTrackingProvider?
+    private var currentGazedCoralId: String? = nil
+    private var gazeStartTime: TimeInterval? = nil
+    private var gazePanelOpenedForId: String? = nil
+    private let dwellThreshold: TimeInterval = 1.0
+
     // Adjust these
     private let stabilityThreshold: Float = 0.05       // 5% change in size
     private let stabilityTime: TimeInterval = 0.5      // seconds
@@ -204,8 +219,11 @@ final class PlacementManager {
                 let scaleFactor = targetSizeInMeters / largestDimension
                 
                 let finalRot = Float.random(in: 0...(2 * .pi))
-                animateCoralGrowthWithRotation(coral, targetScale: scaleFactor, finalRotation: finalRot)
-                
+                let animDuration = animateCoralGrowthWithRotation(coral, targetScale: scaleFactor, finalRotation: finalRot)
+
+                // Store coral info for later use (panels start closed)
+                coralEntityMap[coral.name] = coral
+
                 // Wait 0.1 seconds before spawning the next one
                 try? await Task.sleep(nanoseconds: 100_000_000)
                 
@@ -242,7 +260,85 @@ final class PlacementManager {
     }
      */
     
-    private func animateCoralGrowthWithRotation(_ coral: Entity, targetScale: Float, finalRotation: Float) {
+    // MARK: - Gaze Dwell Detection
+
+    func checkGaze() {
+        guard let worldTracking else { return }
+
+        let deviceAnchor = worldTracking.queryDeviceAnchor(atTimestamp: CACurrentMediaTime())
+        guard let deviceAnchor, deviceAnchor.isTracked else { return }
+
+        let headTransform = deviceAnchor.originFromAnchorTransform
+        let headPos = SIMD3<Float>(headTransform.columns.3.x,
+                                   headTransform.columns.3.y,
+                                   headTransform.columns.3.z)
+        let headForward = -SIMD3<Float>(headTransform.columns.2.x,
+                                        headTransform.columns.2.y,
+                                        headTransform.columns.2.z)
+
+        guard let scene = rootEntity.scene else { return }
+        let hits = scene.raycast(origin: headPos,
+                                 direction: headForward,
+                                 length: 10.0,
+                                 query: .nearest,
+                                 mask: .all,
+                                 relativeTo: nil)
+
+        var hitCoralId: String? = nil
+        if let hit = hits.first {
+            var current: Entity? = hit.entity
+            while let entity = current {
+                if let coral = entity as? StaticPlacedObject,
+                   coralEntityMap.values.contains(where: { $0 === coral }) {
+                    hitCoralId = coral.name
+                    break
+                }
+                current = entity.parent
+            }
+        }
+
+        let now = CACurrentMediaTime()
+
+        if hitCoralId != currentGazedCoralId {
+            // Gaze moved to a different target — close old panel if open
+            if let oldId = gazePanelOpenedForId {
+                closeCoralInfo(id: oldId)
+                gazePanelOpenedForId = nil
+            }
+            currentGazedCoralId = hitCoralId
+            gazeStartTime = hitCoralId != nil ? now : nil
+        }
+
+        guard let coralId = currentGazedCoralId, let startTime = gazeStartTime else { return }
+
+        if now - startTime >= dwellThreshold && gazePanelOpenedForId != coralId {
+            guard let coral = coralEntityMap[coralId] else { return }
+            let data = CoralInfoData(id: coralId, modelFileName: coral.descriptor.fileName)
+            openCoralInfo(data)
+            gazePanelOpenedForId = coralId
+        }
+    }
+
+    // MARK: - Coral Info Panel
+
+    func openCoralInfo(_ data: CoralInfoData) {
+        activeInfoPanels.append(data)
+        print("[CoralInfo] Opened panel for '\(data.modelFileName)', total active: \(activeInfoPanels.count)")
+    }
+
+    func closeCoralInfo(id: String) {
+        activeInfoPanels.removeAll { $0.id == id }
+    }
+
+    func scheduleCloseCoralInfo(id: String, after seconds: Double) {
+        Task {
+            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
+            closeCoralInfo(id: id)
+        }
+    }
+
+    @discardableResult
+    private func animateCoralGrowthWithRotation(_ coral: Entity, targetScale: Float, finalRotation: Float) -> Double {
         // 1. The "Stand Up" rotation: Convert Y-up model to Z-up anchor
         let standUpRotation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
         
@@ -261,12 +357,14 @@ final class PlacementManager {
         var finalTransform = coral.transform
         finalTransform.scale = [targetScale, targetScale, targetScale]
         finalTransform.rotation = combinedFinalRotation
-        
+
         // 5. Animate
+        let duration = Double.random(in: 1.0...2.0)
         coral.move(to: finalTransform,
                    relativeTo: coral.parent,
-                   duration: Double.random(in: 1.0...2.0),
+                   duration: duration,
                    timingFunction: .easeInOut)
+        return duration
     }
 }
 
