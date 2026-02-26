@@ -48,6 +48,8 @@ final class PlacementManager {
     private var gazeStartTime: TimeInterval? = nil
     private var gazePanelOpenedForId: String? = nil
     private let dwellThreshold: TimeInterval = 1.0
+    private var gazeAwayStartTime: TimeInterval? = nil
+    private let closeBufferDuration: TimeInterval = 15.0
 
     // Adjust these
     private let stabilityThreshold: Float = 0.05       // 5% change in size
@@ -300,18 +302,35 @@ final class PlacementManager {
         let now = CACurrentMediaTime()
 
         if hitCoralId != currentGazedCoralId {
-            // Gaze moved to a different target — close old panel if open
-            if let oldId = gazePanelOpenedForId {
-                closeCoralInfo(id: oldId)
-                gazePanelOpenedForId = nil
+            // User looked at something new (or nothing)
+            if hitCoralId == gazePanelOpenedForId {
+                // User looked back at the coral whose panel is still open — cancel the close timer
+                gazeAwayStartTime = nil
+            } else if gazePanelOpenedForId != nil && gazeAwayStartTime == nil {
+                // User looked away from a coral with an open panel — start the close buffer
+                gazeAwayStartTime = now
             }
             currentGazedCoralId = hitCoralId
             gazeStartTime = hitCoralId != nil ? now : nil
         }
 
+        // Check whether the close buffer has expired for the open panel
+        if let openId = gazePanelOpenedForId, let awayStart = gazeAwayStartTime {
+            if now - awayStart >= closeBufferDuration {
+                closeCoralInfo(id: openId)
+                gazePanelOpenedForId = nil
+                gazeAwayStartTime = nil
+            }
+        }
+
         guard let coralId = currentGazedCoralId, let startTime = gazeStartTime else { return }
 
         if now - startTime >= dwellThreshold && gazePanelOpenedForId != coralId {
+            // Opening a new panel — close the old one immediately if still open
+            if let oldId = gazePanelOpenedForId {
+                closeCoralInfo(id: oldId)
+                gazeAwayStartTime = nil
+            }
             guard let coral = coralEntityMap[coralId] else { return }
             let data = CoralInfoData(id: coralId, modelFileName: coral.descriptor.fileName)
             openCoralInfo(data)

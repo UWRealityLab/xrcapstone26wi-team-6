@@ -6,7 +6,7 @@ struct CoralInfoView: View {
     var body: some View {
         VStack(spacing: 8) {
             Text(modelName)
-                .font(.headline)
+                .font(.extraLargeTitle)
                 .foregroundStyle(.white)
         }
         .padding(.horizontal, 16)

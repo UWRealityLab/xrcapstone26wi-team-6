@@ -60,6 +60,8 @@ struct ImmersiveView: View {
                        let coral = placementManager.coralEntityMap[panel.id] {
                         // Add to content (world space) so it isn't scaled by the coral
                         content.add(attachmentEntity)
+                        // Always face the user
+                        attachmentEntity.components.set(BillboardComponent())
                         // Position directly above the coral in world space
                         let coralWorldPos = coral.position(relativeTo: nil)
                         let bounds = coral.visualBounds(relativeTo: nil)
