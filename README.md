@@ -1,15 +1,8 @@
-# XR Capstone Team Template
-
-Template for CSE 481 V repositories 
-
-> [!IMPORTANT]
-> Replace with the title and  description of your project
-
-**Team:** 
-- Student 1 (email@uw.edu)
-
-> [!IMPORTANT]
-> Update with your team's info
+**CoARL (Team 6):** 
+- Anaya P (anayap@uw.edu)
+- Cat J (catxjjin@uw.edu)
+- Jason Z (renjiz2@uw.edu)
+- Benito C (bcorrea@uw.edu)
 
 In this repository:
 
@@ -51,7 +44,17 @@ git lfs pull
 Each developer needs their own `Local.xcconfig` file for code signing. This file is gitignored and must be created manually.
 
 1. In the **project root** (next to `Base.xcconfig`), create a new file called `Local.xcconfig`.
-2. Add the following, replacing the placeholder values with your own:
+
+    1. In Xcode, right-click in the **Project Navigator**
+    2. Select **New File from Template…**
+    3. Scroll to the bottom and choose **Configuration Settings File**
+    4. Name the file:
+    
+    ```
+    Local.xcconfig
+    ```
+
+3. Add the following, replacing the placeholder values with your own:
 
 ```
 PRODUCT_BUNDLE_IDENTIFIER = com.yourname.coarl
@@ -63,6 +66,13 @@ DEVELOPMENT_TEAM = YOUR_TEAM_ID
 
 > [!IMPORTANT]
 > Do **not** commit `Local.xcconfig` — it is already in `.gitignore`. The tracked `Base.xcconfig` provides shared defaults and includes your local overrides via `#include? "Local.xcconfig"`.
+
+4. Clean and Build
+
+If you've already built the project before, then after creating the file:
+
+- Press **Shift + Cmd + K** to clean the build folder  
+- Build the project
 
 ## 4. Open and Build in Xcode
 
