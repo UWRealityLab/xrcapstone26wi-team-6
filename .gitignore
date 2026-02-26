@@ -164,6 +164,11 @@ playground.xcworkspace
 # WorkspaceSettings can contain user-specific build system preferences
 **/xcshareddata/WorkspaceSettings.xcsettings
 
+# Local Xcode signing configuration (developer-specific)
+# Contains DEVELOPMENT_TEAM and other machine-specific signing settings.
+# Base.xcconfig is tracked; this local override must NOT be committed.
+Local.xcconfig
+
 # =========================================================================
 # SECTION 3b: visionOS / RealityKit / Reality Composer Pro
 # =========================================================================

@@ -1,0 +1,29 @@
+//
+//  Base.xcconfig
+//  CoARL
+//
+//  Created by Benito Correa on 2/25/26.
+//
+
+// Configuration settings file format documentation can be found at:
+// https://developer.apple.com/documentation/xcode/adding-a-build-configuration-file-to-your-project
+
+// Each team member should make sure to add THEIR own
+// Local.xcconfig file that contains for example
+// Right click under project navigator > New File From Template > scroll all the way down until you see "Configuration Settings File" > name it Local.xcconfig
+// But the following two lines into that file, replace janedoe and ABC123XYZ with whatever you'd like
+//
+// PRODUCT_BUNDLE_IDENTIFIER = com.janedoe.coarl
+// DEVELOPMENT_TEAM = ABC123XYZ
+//
+// Where the product bundle identifier and
+// dev team are whatever names you'd like.
+
+// App Name
+PRODUCT_NAME = CoARL
+
+// Default bundle identifier fallback (safe placeholder)
+PRODUCT_BUNDLE_IDENTIFIER = com.team6.coarl
+
+// Pull in local config to OVERRIDE the product bundle identifier!!
+#include? "Local.xcconfig"
