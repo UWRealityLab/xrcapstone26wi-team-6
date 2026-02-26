@@ -28,7 +28,7 @@ let modelDescriptors = [
         density: 3
     ),
     ModelDescriptor(
-        fileName: "Low_Poly_Coral_3",
+        fileName: "Brain_Coral",
         displayName: "Squished Coral",
         minScale: 0.2,
         maxScale: 0.5,
