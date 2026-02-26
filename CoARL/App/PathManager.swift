@@ -32,8 +32,7 @@ final class PathManager {
     private var roomEntity: Optional<Entity> = nil
     // from tutorial:
     private var roomAnchors = [UUID: RoomAnchor]()
-    
-  
+      
     init(appState: AppState?) {
         let root = Entity()
         self.rootEntity = root
@@ -79,8 +78,10 @@ final class PathManager {
                             let fish = setUpStationary(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
                             rootEntity.addChild(fish)
                         case .ptp:
-                            print("ptp case")
                             let fish = setUpPointToPoint(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
+                            rootEntity.addChild(fish)
+                        case .gliding:
+                            let fish = setUpGliding(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
                             rootEntity.addChild(fish)
                         default:
                             fatalError("Nope")

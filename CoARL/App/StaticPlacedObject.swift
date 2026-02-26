@@ -53,6 +53,8 @@ class StaticPlacedObject: Entity {
             )
         )
         
+        components.set(CoralComponent())
+        
         // Add render content and UI origin
         addChild(renderContent)
         addChild(uiOrigin)
