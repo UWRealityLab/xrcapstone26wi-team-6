@@ -1,5 +1,0 @@
-// Local signing (NOT committed)
-// Where each team member creates their own product bundle ID
-
-PRODUCT_BUNDLE_IDENTIFIER = com.benitocorrea.coarl
-DEVELOPMENT_TEAM = ABC123XYZ

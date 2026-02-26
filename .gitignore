@@ -167,7 +167,7 @@ playground.xcworkspace
 # Local Xcode signing configuration (developer-specific)
 # Contains DEVELOPMENT_TEAM and other machine-specific signing settings.
 # Base.xcconfig is tracked; this local override must NOT be committed.
-Config/Local.xcconfig
+Local.xcconfig
 
 # =========================================================================
 # SECTION 3b: visionOS / RealityKit / Reality Composer Pro
