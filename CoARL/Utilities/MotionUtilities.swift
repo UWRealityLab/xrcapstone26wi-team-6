@@ -59,6 +59,32 @@ struct RoomAnchorComponent: Component {
 
 struct CoralComponent: Component { }
 
+struct GrabbedComponent: Component {} // if an obj has this, then it's actively grabbed
+
+/// A component that handles gesture logic for an entity.
+public struct GestureComponent: Component, Codable {
+    
+    /// A Boolean value that indicates whether a gesture can drag the entity.
+    public var canDrag: Bool = true
+    
+    /// ...
+    
+    /// A Boolean value that indicates whether a gesture can scale the entity.
+    public var canScale: Bool = true
+    
+    /// A Boolean value that indicates whether a gesture can rotate the entity.
+    public var canRotate: Bool = true
+    
+    /// A Boolean value that indicates whether the drag gesture can move the object in an arc, similar to dragging windows or moving the keyboard.
+    public var pivotOnDrag: Bool = true
+    
+    /// A Boolean value that indicates whether a pivot drag keeps the orientation toward the
+    /// viewer throughout the drag gesture.
+    ///
+    /// The property only applies when `pivotOnDrag` is `true`.
+    public var preserveOrientationOnPivotDrag: Bool = true
+}
+
 enum MotionStyle {
     case stationary, moving, ptp, gliding
 }
@@ -342,6 +368,10 @@ class SwimmingSystem: System {
         }
         
         for entity in stationaryEntities {
+            guard !entity.components.has(GrabbedComponent.self) else {
+                print("GRABBED")
+                continue
+            }
             guard var stationary = entity.components[StationaryComponent.self] else { continue }
             
             if stationary.animationController != nil {
@@ -411,13 +441,20 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: R
 
 func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
     let fish = template.clone(recursive: true)
-    
+
+    // set up Interaction on the parent
+    // allow indirect interaction type
+    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
+
+    // generate collisions shape matches the visual size you expect
+    fish.generateCollisionShapes(recursive: false)
+
     // Assign individual starting paths
     var stationaryComponent = StationaryComponent(
         minSpeed: motionDescriptor.minStepSpeed!,
         maxSpeed: motionDescriptor.maxStepSpeed!
     )
-    
+
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())
         // Store it back in the component

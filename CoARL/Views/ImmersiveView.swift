@@ -13,6 +13,7 @@ import RealityKitContent
 struct ImmersiveView: View {
     @State private var placementManager: PlacementManager?
     @State private var pathManager: PathManager?
+    @State private var grabbedEntity: Entity? = nil
     var appState: AppState
 
     // Add the environment dismiss handler so we can close the immersive space
@@ -75,6 +76,33 @@ struct ImmersiveView: View {
             // Ensure app state is cleaned up if the immersive space is dismissed by other means
             appState.didLeaveImmersiveSpace()
         }
+        .gesture(
+            DragGesture()
+                .targetedToAnyEntity()
+                .onChanged { value in
+                    let entity = value.entity
+
+                    // Only allow one active grab
+                    if grabbedEntity == nil {
+                        print("GRABBINGGGGGGGG")
+                        grabbedEntity = entity
+                        entity.components.set(GrabbedComponent())
+                    }
+
+                    guard grabbedEntity == entity else { return }
+
+                    entity.position = value.convert(
+                        value.location3D,
+                        from: .local,
+                        to: entity.parent!
+                    )
+                }
+                .onEnded { value in
+                    let entity = value.entity
+                    entity.components.remove(GrabbedComponent.self)
+                    grabbedEntity = nil
+                }
+        )
         .task {
             // 3. Start the ARKit Session for Plane Detection
             let planeData = PlaneDetectionProvider(alignments: [.horizontal])
