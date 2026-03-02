@@ -247,6 +247,7 @@
 				INFOPLIST_FILE = "$(TARGET_NAME)/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "";
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
+				INFOPLIST_KEY_NSHandsTrackingUsageDescription = "Hand tracking to grab fish";
 				INFOPLIST_KEY_NSWorldSensingUsageDescription = "Sensing planes to place coral";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
@@ -280,6 +281,7 @@
 				INFOPLIST_FILE = "$(TARGET_NAME)/Info.plist";
 				INFOPLIST_KEY_CFBundleDisplayName = "";
 				INFOPLIST_KEY_LSApplicationCategoryType = "";
+				INFOPLIST_KEY_NSHandsTrackingUsageDescription = "Hand tracking to grab fish";
 				INFOPLIST_KEY_NSWorldSensingUsageDescription = "Sensing planes to place coral";
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",

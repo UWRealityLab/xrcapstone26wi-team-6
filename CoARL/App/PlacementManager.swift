@@ -47,7 +47,7 @@ final class PlacementManager {
     private var currentGazedCoralId: String? = nil
     private var gazeStartTime: TimeInterval? = nil
     private var gazePanelOpenedForId: String? = nil
-    private let dwellThreshold: TimeInterval = 1.0
+    private let dwellThreshold: TimeInterval = 0.0
     private var gazeAwayStartTime: TimeInterval? = nil
     private let closeBufferDuration: TimeInterval = 15.0
 
@@ -339,6 +339,27 @@ final class PlacementManager {
     }
 
     // MARK: - Coral Info Panel
+
+    /// Called when the user taps a coral via system eye tracking + tap gesture.
+    func handleCoralTap(_ entity: Entity) {
+        // Walk up hierarchy to find the StaticPlacedObject
+        var current: Entity? = entity
+        while let e = current {
+            if let coral = e as? StaticPlacedObject,
+               coralEntityMap.values.contains(where: { $0 === coral }) {
+                let coralId = coral.name
+                // Toggle: close if already open, otherwise open
+                if activeInfoPanels.contains(where: { $0.id == coralId }) {
+                    closeCoralInfo(id: coralId)
+                } else {
+                    let data = CoralInfoData(id: coralId, modelFileName: coral.descriptor.displayName)
+                    openCoralInfo(data)
+                }
+                return
+            }
+            current = e.parent
+        }
+    }
 
     func openCoralInfo(_ data: CoralInfoData) {
         activeInfoPanels.append(data)

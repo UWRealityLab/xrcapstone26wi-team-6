@@ -46,6 +46,7 @@ let modelDescriptors = [
 let motionDescriptors: [MotionDescriptor] = [
     MotionDescriptor(
         assetName: "Angelfish_Animated",
+        displayName: "Angelfish",
         count: 10,
         targetLengthMeters: 0.1,
         motion: MotionStyle.moving,
@@ -55,6 +56,7 @@ let motionDescriptors: [MotionDescriptor] = [
     ),
     MotionDescriptor(
         assetName: "Moon_Jellyfish_Animated",
+        displayName: "Moon Jellyfish",
         count: 5,
         targetLengthMeters: 0.1,
         motion: MotionStyle.stationary,
@@ -64,6 +66,7 @@ let motionDescriptors: [MotionDescriptor] = [
     ),
     MotionDescriptor(
         assetName: "Clownfish_Animated",
+        displayName: "Clownfish",
         count: 10,
         targetLengthMeters: 0.1,
         motion: MotionStyle.ptp
@@ -84,6 +87,8 @@ struct CoARLApp: App {
         SwimmingSystem.registerSystem()
         SwimmingComponent.registerComponent()
         StationaryComponent.registerComponent()
+        GrabbedComponent.registerComponent()
+        FishLabelComponent.registerComponent()
     }
 
     var body: some SwiftUI.Scene {

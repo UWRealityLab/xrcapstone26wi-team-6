@@ -39,9 +39,10 @@ class AppState {
     var arkitSession = ARKitSession()
     var providersStoppedWithError = false
     var worldSensingAuthorizationStatus = ARKitSession.AuthorizationStatus.notDetermined
-    
+    var handTrackingAuthorizationStatus = ARKitSession.AuthorizationStatus.notDetermined
+
     var allRequiredAuthorizationsAreGranted: Bool {
-        worldSensingAuthorizationStatus == .allowed
+        worldSensingAuthorizationStatus == .allowed && handTrackingAuthorizationStatus == .allowed
     }
 
     var allRequiredProvidersAreSupported: Bool {
@@ -64,15 +65,18 @@ class AppState {
         #if targetEnvironment(simulator)
             print("Running in Simulator - Bypassing real auth request")
             worldSensingAuthorizationStatus = .allowed
+            handTrackingAuthorizationStatus = .allowed
         #else
-            let authorizationResult = await arkitSession.requestAuthorization(for: [.worldSensing])
+            let authorizationResult = await arkitSession.requestAuthorization(for: [.worldSensing, .handTracking])
             worldSensingAuthorizationStatus = authorizationResult[.worldSensing] ?? .denied
+            handTrackingAuthorizationStatus = authorizationResult[.handTracking] ?? .denied
         #endif
     }
     
     func queryWorldSensingAuthorization() async {
-        let authorizationResult = await arkitSession.queryAuthorization(for: [.worldSensing])
+        let authorizationResult = await arkitSession.queryAuthorization(for: [.worldSensing, .handTracking])
         worldSensingAuthorizationStatus = authorizationResult[.worldSensing]!
+        handTrackingAuthorizationStatus = authorizationResult[.handTracking]!
     }
 
     func monitorSessionEvents() async {
@@ -98,6 +102,8 @@ class AppState {
                 print("Authorization type \(type) changed to \(status)")
                 if type == .worldSensing {
                     worldSensingAuthorizationStatus = status
+                } else if type == .handTracking {
+                    handTrackingAuthorizationStatus = status
                 }
             default:
                 print("An unknown event occured \(event)")

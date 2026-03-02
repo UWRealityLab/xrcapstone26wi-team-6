@@ -23,6 +23,8 @@ struct ImmersiveView: View {
             SwimmingComponent.registerComponent()
             StationaryComponent.registerComponent()
             PointToPointComponent.registerComponent()
+            GrabbedComponent.registerComponent()
+            FishLabelComponent.registerComponent()
             SwimmingSystem.registerSystem()
 
             print("Registered components")
@@ -81,6 +83,13 @@ struct ImmersiveView: View {
                 }
             }
         }
+        .gesture(
+            SpatialTapGesture()
+                .targetedToAnyEntity()
+                .onEnded { value in
+                    placementManager?.handleCoralTap(value.entity)
+                }
+        )
         .overlay(alignment: .topTrailing) {
             // Provide an in-content exit button so the user can always exit the space
             Button {
@@ -109,7 +118,8 @@ struct ImmersiveView: View {
             let worldTracking = WorldTrackingProvider()
             let roomTracking = RoomTrackingProvider()
             let sceneReconstruction = SceneReconstructionProvider()
-            
+            let handTracking = HandTrackingProvider()
+
 //            do {
 //                try await appState.arkitSession.run([planeData])
 //                // 4. Feed the updates to your PlacementManager
@@ -125,7 +135,8 @@ struct ImmersiveView: View {
                     planeData,
                     worldTracking,
                     roomTracking,
-                    sceneReconstruction
+                    sceneReconstruction,
+                    handTracking
                 ])
               
                 Task {
@@ -158,12 +169,28 @@ struct ImmersiveView: View {
                     }
                 }
 
-                // Gaze dwell detection
+                // Head gaze dwell detection (opens panel after 1s dwell)
                 placementManager?.worldTracking = worldTracking
                 Task {
                     await placementManager?.run(function: {
                         placementManager?.checkGaze()
                     }, withFrequency: 15)
+                }
+
+                // Fish gaze label
+                pathManager?.worldTracking = worldTracking
+                Task {
+                    await pathManager?.run(function: {
+                        pathManager?.checkFishGaze()
+                    }, withFrequency: 15)
+                }
+
+                // Fish grab detection
+                pathManager?.handTracking = handTracking
+                Task {
+                    await pathManager?.run(function: {
+                        pathManager?.checkFishGrab()
+                    }, withFrequency: 30)
                 }
 
             } catch {
