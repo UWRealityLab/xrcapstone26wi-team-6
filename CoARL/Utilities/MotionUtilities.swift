@@ -57,6 +57,10 @@ struct RoomAnchorComponent: Component {
     }
 }
 
+struct InfoComponent: Component {
+    var text: String
+}
+
 struct CoralComponent: Component { }
 
 struct GrabbedComponent: Component {} // if an obj has this, then it's actively grabbed
@@ -442,6 +446,8 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: R
     // generate collisions shape matches the visual size you expect
     fish.generateCollisionShapes(recursive: true)
     
+    fish.components.set(InfoComponent(text: motionDescriptor.assetName))
+    
     // Assign individual starting paths
     var initialPath = generateCubicPath(lastPath: nil, in: anchor)
     // Optional: Start their individual animations
@@ -470,6 +476,8 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
     // generate collisions shape matches the visual size you expect
     fish.generateCollisionShapes(recursive: true)
 
+    fish.components.set(InfoComponent(text: motionDescriptor.assetName))
+    
     // Assign individual starting paths
     var stationaryComponent = StationaryComponent(
         minSpeed: motionDescriptor.minStepSpeed!,
@@ -503,6 +511,8 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
 
     // generate collisions shape matches the visual size you expect
     fish.generateCollisionShapes(recursive: true)
+    
+    fish.components.set(InfoComponent(text: motionDescriptor.assetName))
     
     let startPosition = randomPointInside(anchor: anchor)
     fish.position = startPosition
@@ -569,6 +579,8 @@ func setUpGliding(template: Entity, motionDescriptor: MotionDescriptor, anchor: 
     
     var startPosition = randomPointInside(anchor: anchor)
     startPosition.y = 2
+    
+    fish.components.set(InfoComponent(text: motionDescriptor.assetName))
     
     fish.components[GlidingComponent.self] = GlidingComponent(
         timeOutsideRoom: 0,
