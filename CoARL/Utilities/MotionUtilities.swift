@@ -11,8 +11,15 @@ import RealityKitContent
 import ARKit
 import simd
 
+struct StateDescriptor {
+    // var opacity: Float
+    let originPoint: SIMD3<Float>?
+    let orbitRadius: Float?
+}
+
 // MARK: - Components
 struct SwimmingComponent: Component {
+    var stateDescriptor: StateDescriptor
     var p0, p1, p2, p3: SIMD3<Float>
     var t: Float = 0.0
     var minSpeed: Float = 0.05
@@ -22,6 +29,7 @@ struct SwimmingComponent: Component {
 }
 
 struct StationaryComponent: Component {
+    var stateDescriptor: StateDescriptor
     var t: Float = 0.0
     var minSpeed: Float // for animation
     var maxSpeed: Float // for animation
@@ -30,6 +38,7 @@ struct StationaryComponent: Component {
 }
 
 struct PointToPointComponent: Component {
+    var stateDescriptor: StateDescriptor
     var targetPoint: SIMD3<Float>
     let maxSpeed: Float
     let acceleration: Float
@@ -41,6 +50,7 @@ struct PointToPointComponent: Component {
 }
 
 struct GlidingComponent: Component {
+    var stateDescriptor: StateDescriptor
     var timeOutsideRoom: Float
     var localUpward: SIMD3<Float>
     var localForward: SIMD3<Float>
@@ -141,12 +151,13 @@ func bezierPoint(t: Float, p0: SIMD3<Float>, p1: SIMD3<Float>, p2: SIMD3<Float>)
     return (tInv * tInv * p0) + (2 * tInv * t * p1) + (t * t * p2)
 }
 
-func generateCubicPath(lastPath: SwimmingComponent?, in anchor: RoomAnchor) -> SwimmingComponent {
+func generateCubicPath(lastPath: SwimmingComponent?, in anchor: RoomAnchor, originPoint: SIMD3<Float>? = nil, orbitRadius: Float? = nil) -> SwimmingComponent {
     let p0: SIMD3<Float>
     let p1: SIMD3<Float>
     
     var minSpeed: Float = 0.05
     var maxSpeed: Float = 0.1
+    let stateDescriptor: StateDescriptor
     if let last = lastPath {
         p0 = last.p3 // Start where we ended
         // Reflect the last control point (last.p2) over the end point (last.p3)
@@ -155,16 +166,18 @@ func generateCubicPath(lastPath: SwimmingComponent?, in anchor: RoomAnchor) -> S
         
         minSpeed = lastPath!.minSpeed
         maxSpeed = lastPath!.maxSpeed
+        stateDescriptor = lastPath!.stateDescriptor
     } else {
         // Initial path generation
         p0 = randomPointInside(anchor: anchor)
         p1 = p0 + SIMD3<Float>.random(in: -0.5...0.5)
+        stateDescriptor = StateDescriptor(originPoint: originPoint, orbitRadius: orbitRadius)
     }
     
     let p2 = randomPointInside(anchor: anchor)
     let p3 = randomPointInside(anchor: anchor)
     
-    return SwimmingComponent(p0: p0, p1: p1, p2: p2, p3: p3, t: 0, minSpeed: minSpeed, maxSpeed: maxSpeed)
+    return SwimmingComponent(stateDescriptor: stateDescriptor, p0: p0, p1: p1, p2: p2, p3: p3, t: 0, minSpeed: minSpeed, maxSpeed: maxSpeed)
 }
 
 func createPathMarker(at position: SIMD3<Float>, color: UIColor = .yellow) -> Entity {
@@ -224,6 +237,20 @@ class SwimmingSystem: System {
     
     required init(scene: RealityKit.Scene) { }
     
+    func updateOpacity(entities: QueryResult<Entity>, deltaTime: Float) {
+        for entity in entities {
+            guard var opacityComponent = entity.components[OpacityComponent.self] else { continue }
+            
+            if opacityComponent.opacity < 1 {
+                var opacity = opacityComponent.opacity
+                opacity += deltaTime * 0.5
+                opacity = min(opacity, 1)
+                opacityComponent.opacity = opacity
+                entity.components[OpacityComponent.self] = opacityComponent
+            }
+        }
+    }
+    
     func update(context: SceneUpdateContext) {
         let fishEntities = context.entities(matching: Self.swimQuery, updatingSystemWhen: .rendering)
         let ptpEntities = context.entities(matching: Self.ptpQuery, updatingSystemWhen: .rendering)
@@ -231,6 +258,11 @@ class SwimmingSystem: System {
         let glidingEntities = context.entities(matching: Self.glidingQuery, updatingSystemWhen: .rendering)
         let coralEntities = context.entities(matching: Self.coralQuery, updatingSystemWhen: .rendering)
         let roomAnchorEntities = Array(context.entities(matching: Self.roomAnchorQuery, updatingSystemWhen: .rendering))
+        
+        updateOpacity(entities: fishEntities, deltaTime: Float(context.deltaTime))
+        updateOpacity(entities: ptpEntities, deltaTime: Float(context.deltaTime))
+        updateOpacity(entities: stationaryEntities, deltaTime: Float(context.deltaTime))
+        updateOpacity(entities: glidingEntities, deltaTime: Float(context.deltaTime))
         
         guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
         
@@ -251,7 +283,7 @@ class SwimmingSystem: System {
             
             // Path Handoff to next set of points
             if swim.t >= 1.0 {
-                swim = generateCubicPath(lastPath: swim, in: roomAnchor)
+                swim = generateCubicPath(lastPath: swim, in: roomAnchor, originPoint: swim.stateDescriptor.originPoint)
                 swim.currentStepSpeed = Float.random(in: swim.minSpeed...swim.maxSpeed)
             }
             
@@ -386,13 +418,13 @@ class SwimmingSystem: System {
     }
 }
 
-func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
+func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor, originPoint: SIMD3<Float>? = nil, orbitRadius: Float? = nil) -> Entity {
     let fish = template.clone(recursive: true)
     
     fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
     
     // Assign individual starting paths
-    var initialPath = generateCubicPath(lastPath: nil, in: anchor)
+    var initialPath = generateCubicPath(lastPath: nil, in: anchor, originPoint: originPoint, orbitRadius: orbitRadius)
     // Optional: Start their individual animations
     
     if let animation = fish.availableAnimations.first {
@@ -406,14 +438,21 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: R
    
     fish.components[SwimmingComponent.self] = initialPath
     fish.position = initialPath.p0
+    
+    // set initial opacity to 0
+    fish.components.set(OpacityComponent(opacity: 0))
+    
     return fish
 }
 
-func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
+func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor, originPoint: SIMD3<Float>? = nil) -> Entity {
     let fish = template.clone(recursive: true)
+    
+    let stateDescriptor = StateDescriptor(originPoint: originPoint, orbitRadius: nil)
     
     // Assign individual starting paths
     var stationaryComponent = StationaryComponent(
+        stateDescriptor: stateDescriptor,
         minSpeed: motionDescriptor.minStepSpeed!,
         maxSpeed: motionDescriptor.maxStepSpeed!
     )
@@ -432,20 +471,26 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
     let yaw = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: [0, 0, 1])
     fish.orientation = roll * pitch * yaw
     fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
+    
+    // set initial opacity to 0
+    fish.components.set(OpacityComponent(opacity: 0))
+    
     return fish
 }
 
-func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
+func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor, originPoint: SIMD3<Float>? = nil, orbitRadius: Float? = nil) -> Entity {
     print("Setting up clownfish")
     let fish = template.clone(recursive: true)
     
     let startPosition = randomPointInside(anchor: anchor)
     fish.position = startPosition
     
+    let stateDescriptor = StateDescriptor(originPoint: originPoint, orbitRadius: orbitRadius)
     
     var componentDescriptor: PointToPointComponent? = nil
     if motionDescriptor.assetName == "Manta_Ray_Animated" {
         componentDescriptor = PointToPointComponent(
+            stateDescriptor: stateDescriptor,
             targetPoint: startPosition,
             maxSpeed: 0.1,
             acceleration: 0.3,
@@ -455,6 +500,7 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
         )
     } else {
         componentDescriptor = PointToPointComponent(
+            stateDescriptor: stateDescriptor,
             targetPoint: startPosition,
             maxSpeed: 1.0,
             acceleration: 1.2,
@@ -488,6 +534,9 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
     let uiOrigin = Entity()
     fish.addChild(uiOrigin)
     
+    // set initial opacity to 0
+    fish.components.set(OpacityComponent(opacity: 0))
+    
     return fish
 }
 
@@ -498,7 +547,10 @@ func setUpGliding(template: Entity, motionDescriptor: MotionDescriptor, anchor: 
     var startPosition = randomPointInside(anchor: anchor)
     startPosition.y = 2
     
+    let stateDescriptor = StateDescriptor(originPoint: nil, orbitRadius: nil)
+    
     fish.components[GlidingComponent.self] = GlidingComponent(
+        stateDescriptor: stateDescriptor,
         timeOutsideRoom: 0,
         localUpward: SIMD3<Float>(0, 1, 0),
         localForward: SIMD3<Float>(0, 0, 1),
@@ -513,6 +565,9 @@ func setUpGliding(template: Entity, motionDescriptor: MotionDescriptor, anchor: 
     }
     
     fish.position = startPosition
+    
+    // set initial opacity to 0
+    fish.components.set(OpacityComponent(opacity: 0))
     
     return fish
 }
