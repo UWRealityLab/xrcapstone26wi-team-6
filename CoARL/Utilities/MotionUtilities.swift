@@ -261,6 +261,10 @@ class SwimmingSystem: System {
         guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
         
         for entity in fishEntities {
+            guard !entity.components.has(GrabbedComponent.self) else {
+                print("GRABBED MOVING")
+                continue
+            }
             guard var swim = entity.components[SwimmingComponent.self] else { continue }
             
             // A. Progress along path
@@ -283,6 +287,16 @@ class SwimmingSystem: System {
             
             // Calculate Position
             var currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
+            
+            // 2. SMOOTHING: If 't' is very low (just started), blend the position
+//            var currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
+            
+            // If the fish is far from the Bezier start (p0), lerp it over a few frames
+            if distance(entity.position, currentPos) > 0.01 {
+                // This 'mix' prevents the snap by sliding the fish to the path over ~10 frames
+                currentPos = simd_mix(entity.position, currentPos, [0.1, 0.1, 0.1])
+            }
+            
             let nextPos = cubicBezier(t: min(swim.t + 0.05, 1.0), p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
             
             // Basic Avoidance
@@ -421,6 +435,13 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: R
     
     fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
     
+    // set up Interaction on the parent
+    // allow indirect interaction type
+    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
+
+    // generate collisions shape matches the visual size you expect
+    fish.generateCollisionShapes(recursive: true)
+    
     // Assign individual starting paths
     var initialPath = generateCubicPath(lastPath: nil, in: anchor)
     // Optional: Start their individual animations
@@ -447,7 +468,7 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
     fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
 
     // generate collisions shape matches the visual size you expect
-    fish.generateCollisionShapes(recursive: false)
+    fish.generateCollisionShapes(recursive: true)
 
     // Assign individual starting paths
     var stationaryComponent = StationaryComponent(
@@ -475,6 +496,13 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
 func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
     print("Setting up clownfish")
     let fish = template.clone(recursive: true)
+    
+    // set up Interaction on the parent
+    // allow indirect interaction type
+    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
+
+    // generate collisions shape matches the visual size you expect
+    fish.generateCollisionShapes(recursive: true)
     
     let startPosition = randomPointInside(anchor: anchor)
     fish.position = startPosition
@@ -531,6 +559,13 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
 func setUpGliding(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity{
     let fish = template.clone(recursive: true)
     fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
+    
+    // set up Interaction on the parent
+    // allow indirect interaction type
+    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
+
+    // generate collisions shape matches the visual size you expect
+    fish.generateCollisionShapes(recursive: true)
     
     var startPosition = randomPointInside(anchor: anchor)
     startPosition.y = 2

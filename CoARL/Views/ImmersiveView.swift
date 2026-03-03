@@ -10,6 +10,20 @@ import ARKit
 import RealityKit
 import RealityKitContent
 
+private func controlRoot(for entity: Entity) -> Entity {
+    var current: Entity? = entity
+    while let e = current {
+        if e.components.has(SwimmingComponent.self)
+            || e.components.has(PointToPointComponent.self)
+            || e.components.has(StationaryComponent.self)
+            || e.components.has(GlidingComponent.self) {
+            return e
+        }
+        current = e.parent
+    }
+    return entity
+}
+
 struct ImmersiveView: View {
     @State private var placementManager: PlacementManager?
     @State private var pathManager: PathManager?
@@ -80,26 +94,63 @@ struct ImmersiveView: View {
             DragGesture()
                 .targetedToAnyEntity()
                 .onChanged { value in
-                    let entity = value.entity
+                    // Resolve the real fish root that has the motion component
+                    let root = controlRoot(for: value.entity)
 
-                    // Only allow one active grab
                     if grabbedEntity == nil {
-                        print("GRABBINGGGGGGGG")
-                        grabbedEntity = entity
-                        entity.components.set(GrabbedComponent())
+                        grabbedEntity = root
+                        root.components.set(GrabbedComponent())
+                        
+                        // Optional: pause animation while grabbed
+                        if var swim = root.components[SwimmingComponent.self] {
+                            swim.animationController?.speed = 0
+                            root.components[SwimmingComponent.self] = swim
+                        }
+                        if var ptp = root.components[PointToPointComponent.self] {
+                            ptp.animationController?.speed = 0
+                            root.components[PointToPointComponent.self] = ptp
+                        }
+                        if var stationary = root.components[StationaryComponent.self] {
+                            stationary.animationController?.speed = 0
+                            root.components[StationaryComponent.self] = stationary
+                        }
                     }
 
-                    guard grabbedEntity == entity else { return }
+                    guard grabbedEntity == root else { return }
 
-                    entity.position = value.convert(
-                        value.location3D,
-                        from: .local,
-                        to: entity.parent!
-                    )
+                    // Move the root, not the child
+                    if let parent = root.parent {
+                        root.position = value.convert(value.location3D, from: .local, to: parent)
+                    } /*else {
+                        // Fallback to world-space move if needed
+                        root.position = value.location3D
+                    }*/
                 }
                 .onEnded { value in
-                    let entity = value.entity
-                    entity.components.remove(GrabbedComponent.self)
+                    let root = controlRoot(for: value.entity)
+                    let dropPos = root.position
+
+                    // Update motion from the new drop position (component still exists)
+                    if var swim = root.components[SwimmingComponent.self] {
+                        swim.p0 = dropPos
+                        swim.t = 0.0
+                        // Optionally resume animation
+                        swim.animationController?.speed = swim.currentStepSpeed * 5.0
+                        root.components[SwimmingComponent.self] = swim
+                    }
+                    if var ptp = root.components[PointToPointComponent.self] {
+                        ptp.targetPoint = dropPos // or compute a new target in-room
+                        ptp.speed = 0
+                        ptp.turnSpeed = ptp.minTurnSpeed
+                        ptp.animationController?.speed = 1.0
+                        root.components[PointToPointComponent.self] = ptp
+                    }
+                    if var stationary = root.components[StationaryComponent.self] {
+                        stationary.animationController?.speed = stationary.currentAnimationSpeed
+                        root.components[StationaryComponent.self] = stationary
+                    }
+
+                    root.components.remove(GrabbedComponent.self)
                     grabbedEntity = nil
                 }
         )
