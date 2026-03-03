@@ -28,6 +28,7 @@ struct ImmersiveView: View {
     @State private var placementManager: PlacementManager?
     @State private var pathManager: PathManager?
     @State private var grabbedEntity: Entity? = nil
+    @State private var showFishPanel: Bool = false
     var appState: AppState
 
     // Add the environment dismiss handler so we can close the immersive space
@@ -86,6 +87,11 @@ struct ImmersiveView: View {
             }
             .accessibilityLabel("Exit Immersive Space")
         }
+        .overlay(alignment: .bottom) {
+            if showFishPanel {
+                FishInfoPanel(isShowing: $showFishPanel)
+            }
+        }
         .onDisappear {
             // Ensure app state is cleaned up if the immersive space is dismissed by other means
             appState.didLeaveImmersiveSpace()
@@ -100,6 +106,7 @@ struct ImmersiveView: View {
                     if grabbedEntity == nil {
                         grabbedEntity = root
                         root.components.set(GrabbedComponent())
+                        showFishPanel = true
                         
                         // Optional: pause animation while grabbed
                         if var swim = root.components[SwimmingComponent.self] {
@@ -215,3 +222,54 @@ struct ImmersiveView: View {
         }
     }
 }
+private struct FishInfoPanel: View {
+    @Binding var isShowing: Bool
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Text("Fish Controls")
+                    .font(.title2).bold()
+                Spacer()
+                Button {
+                    isShowing = false
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title2)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+
+            Divider().opacity(0.3)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("While you’re dragging, the fish’s AI is paused. Drop it anywhere to resume.")
+                    Text("Tips")
+                        .font(.headline)
+                    Text("• Drag to reposition\n• Release to set a new path\n• Avoid colliding with coral")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+            }
+            .frame(maxHeight: 240)
+
+            HStack {
+                Spacer()
+                Button("Dismiss") {
+                    isShowing = false
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .padding(16)
+        }
+        .frame(width: 500)
+        .background(.ultraThinMaterial)
+        .glassBackgroundEffect()
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.bottom, 24)
+    }
+}
+
