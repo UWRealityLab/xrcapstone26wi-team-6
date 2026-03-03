@@ -76,7 +76,7 @@ struct ImmersiveView: View {
             if let placementManager {
                 ForEach(placementManager.activeInfoPanels) { panel in
                     Attachment(id: panel.id) {
-                        CoralInfoView(infoText: panel.infoText)
+                        CoralInfoView(displayName: panel.displayName, funFact: panel.funFact)
                     }
                 }
             }

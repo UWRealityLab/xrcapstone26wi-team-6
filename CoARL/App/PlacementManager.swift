@@ -11,19 +11,29 @@ struct ModelDescriptor {
     let density: Float       // objects per m²
 }
 
+struct CoralInfo: Decodable {
+    let name: String
+    let assetName: String
+    let funFacts: [String]
+}
+
 struct CoralInfoData: Identifiable {
     let id: String
     let modelFileName: String
-    let infoText: String
+    let displayName: String
+    let funFact: String
 
     init(id: String, modelFileName: String) {
         self.id = id
         self.modelFileName = modelFileName
-        if let url = Bundle.main.url(forResource: modelFileName, withExtension: "txt"),
-           let text = try? String(contentsOf: url, encoding: .utf8) {
-            self.infoText = text
+        if let url = Bundle.main.url(forResource: modelFileName, withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let info = try? JSONDecoder().decode(CoralInfo.self, from: data) {
+            self.displayName = info.name
+            self.funFact = info.funFacts.randomElement() ?? info.name
         } else {
-            self.infoText = modelFileName
+            self.displayName = modelFileName
+            self.funFact = modelFileName
         }
     }
 }

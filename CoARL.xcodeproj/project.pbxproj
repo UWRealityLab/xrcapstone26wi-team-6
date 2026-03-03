@@ -9,10 +9,10 @@
 /* Begin PBXBuildFile section */
 		4FF9609A2F4D382000702DCD /* Base.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 4FF960992F4D382000702DCD /* Base.xcconfig */; };
 		AD78F2142F295E11000F2250 /* RealityKitContent in Frameworks */ = {isa = PBXBuildFile; productRef = AD78F2132F295E11000F2250 /* RealityKitContent */; };
-		C0A1000200000001000C0EA1 /* Low_Poly_Coral.txt in Resources */ = {isa = PBXBuildFile; fileRef = C0A1000100000001000C0EA1 /* Low_Poly_Coral.txt */; };
-		C0A1000200000002000C0EA1 /* Low_Poly_Coral_2.txt in Resources */ = {isa = PBXBuildFile; fileRef = C0A1000100000002000C0EA1 /* Low_Poly_Coral_2.txt */; };
-		C0A1000200000003000C0EA1 /* Low_Poly_Coral_3.txt in Resources */ = {isa = PBXBuildFile; fileRef = C0A1000100000003000C0EA1 /* Low_Poly_Coral_3.txt */; };
-		C0A1000200000004000C0EA1 /* Blue_Coral.txt in Resources */ = {isa = PBXBuildFile; fileRef = C0A1000100000004000C0EA1 /* Blue_Coral.txt */; };
+		C0A1000200000001000C0EA1 /* Low_Poly_Coral.json in Resources */ = {isa = PBXBuildFile; fileRef = C0A1000100000001000C0EA1 /* Low_Poly_Coral.json */; };
+		C0A1000200000002000C0EA1 /* Low_Poly_Coral_2.json in Resources */ = {isa = PBXBuildFile; fileRef = C0A1000100000002000C0EA1 /* Low_Poly_Coral_2.json */; };
+		C0A1000200000003000C0EA1 /* Low_Poly_Coral_3.json in Resources */ = {isa = PBXBuildFile; fileRef = C0A1000100000003000C0EA1 /* Low_Poly_Coral_3.json */; };
+		C0A1000200000004000C0EA1 /* Blue_Coral.json in Resources */ = {isa = PBXBuildFile; fileRef = C0A1000100000004000C0EA1 /* Blue_Coral.json */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -30,10 +30,10 @@
 		AD78F20E2F295E11000F2250 /* CoARL.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CoARL.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD78F2122F295E11000F2250 /* RealityKitContent */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = RealityKitContent; sourceTree = "<group>"; };
 		AD78F2222F295E13000F2250 /* CoARLTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoARLTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
-		C0A1000100000001000C0EA1 /* Low_Poly_Coral.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Low_Poly_Coral.txt; sourceTree = "<group>"; };
-		C0A1000100000002000C0EA1 /* Low_Poly_Coral_2.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Low_Poly_Coral_2.txt; sourceTree = "<group>"; };
-		C0A1000100000003000C0EA1 /* Low_Poly_Coral_3.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Low_Poly_Coral_3.txt; sourceTree = "<group>"; };
-		C0A1000100000004000C0EA1 /* Blue_Coral.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = Blue_Coral.txt; sourceTree = "<group>"; };
+		C0A1000100000001000C0EA1 /* Low_Poly_Coral.txt */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Low_Poly_Coral.json; sourceTree = "<group>"; };
+		C0A1000100000002000C0EA1 /* Low_Poly_Coral_2.txt */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Low_Poly_Coral_2.json; sourceTree = "<group>"; };
+		C0A1000100000003000C0EA1 /* Low_Poly_Coral_3.txt */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Low_Poly_Coral_3.json; sourceTree = "<group>"; };
+		C0A1000100000004000C0EA1 /* Blue_Coral.txt */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = Blue_Coral.json; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -113,10 +113,10 @@
 		C0A1000300000001000C0EA1 /* CoralInfo */ = {
 			isa = PBXGroup;
 			children = (
-				C0A1000100000004000C0EA1 /* Blue_Coral.txt */,
-				C0A1000100000001000C0EA1 /* Low_Poly_Coral.txt */,
-				C0A1000100000002000C0EA1 /* Low_Poly_Coral_2.txt */,
-				C0A1000100000003000C0EA1 /* Low_Poly_Coral_3.txt */,
+				C0A1000100000004000C0EA1 /* Blue_Coral.json */,
+				C0A1000100000001000C0EA1 /* Low_Poly_Coral.json */,
+				C0A1000100000002000C0EA1 /* Low_Poly_Coral_2.json */,
+				C0A1000100000003000C0EA1 /* Low_Poly_Coral_3.json */,
 			);
 			name = CoralInfo;
 			path = CoARL/CoralInfo;
@@ -216,10 +216,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				4FF9609A2F4D382000702DCD /* Base.xcconfig in Resources */,
-				C0A1000200000001000C0EA1 /* Low_Poly_Coral.txt in Resources */,
-				C0A1000200000002000C0EA1 /* Low_Poly_Coral_2.txt in Resources */,
-				C0A1000200000003000C0EA1 /* Low_Poly_Coral_3.txt in Resources */,
-				C0A1000200000004000C0EA1 /* Blue_Coral.txt in Resources */,
+				C0A1000200000001000C0EA1 /* Low_Poly_Coral.json in Resources */,
+				C0A1000200000002000C0EA1 /* Low_Poly_Coral_2.json in Resources */,
+				C0A1000200000003000C0EA1 /* Low_Poly_Coral_3.json in Resources */,
+				C0A1000200000004000C0EA1 /* Blue_Coral.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
