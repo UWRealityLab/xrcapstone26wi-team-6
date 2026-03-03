@@ -87,8 +87,6 @@ struct CoARLApp: App {
         SwimmingSystem.registerSystem()
         SwimmingComponent.registerComponent()
         StationaryComponent.registerComponent()
-        GrabbedComponent.registerComponent()
-        FishLabelComponent.registerComponent()
     }
 
     var body: some SwiftUI.Scene {

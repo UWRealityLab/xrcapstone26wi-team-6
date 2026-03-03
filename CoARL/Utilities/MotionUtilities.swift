@@ -50,22 +50,6 @@ struct RoomAnchorComponent: Component {
 
 struct CoralComponent: Component { }
 
-struct FishLabelComponent: Component { }
-
-// MARK: - Grab Components
-
-enum PreviousMotionType {
-    case swimming(SwimmingComponent)
-    case pointToPoint(PointToPointComponent)
-    case stationary(StationaryComponent)
-}
-
-struct GrabbedComponent: Component {
-    var targetPosition: SIMD3<Float>
-    var previousMotion: PreviousMotionType
-    var lerpFactor: Float = 0.15
-}
-
 let fishCollisionGroup = CollisionGroup(rawValue: 1 << 29)
 
 enum MotionStyle {
@@ -190,8 +174,6 @@ class SwimmingSystem: System {
     static let ptpQuery = EntityQuery(where: .has(PointToPointComponent.self))
     static let coralQuery = EntityQuery(where: .has(CoralComponent.self))
     static let roomAnchorQuery = EntityQuery(where: .has(RoomAnchorComponent.self))
-    static let grabbedQuery = EntityQuery(where: .has(GrabbedComponent.self))
-    
     required init(scene: RealityKit.Scene) { }
     
     func update(context: SceneUpdateContext) {
@@ -203,27 +185,7 @@ class SwimmingSystem: System {
         
         guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
 
-        // Process grabbed entities: lerp toward hand
-        let grabbedEntities = context.entities(matching: Self.grabbedQuery, updatingSystemWhen: .rendering)
-        for entity in grabbedEntities {
-            guard var grabbed = entity.components[GrabbedComponent.self] else { continue }
-            let current = entity.position
-            let target = grabbed.targetPosition
-            entity.position = current + (target - current) * grabbed.lerpFactor
-
-            // Orient toward movement direction
-            let diff = target - current
-            let hLen = length(SIMD2<Float>(diff.x, diff.z))
-            if hLen > 0.001 {
-                let yaw = atan2(diff.x, diff.z)
-                let pitch = -atan2(diff.y, hLen)
-                entity.orientation = simd_quatf(angle: yaw, axis: [0, 1, 0]) * simd_quatf(angle: pitch, axis: [1, 0, 0])
-            }
-            entity.components[GrabbedComponent.self] = grabbed
-        }
-
         for entity in fishEntities {
-            if entity.components[GrabbedComponent.self] != nil { continue }
             guard var swim = entity.components[SwimmingComponent.self] else { continue }
 
             // A. Progress along path
@@ -284,7 +246,6 @@ class SwimmingSystem: System {
         }
         
         for entity in ptpEntities {
-            if entity.components[GrabbedComponent.self] != nil { continue }
             guard var ptp = entity.components[PointToPointComponent.self] else { continue }
             
             let position = entity.position
@@ -332,7 +293,6 @@ class SwimmingSystem: System {
         }
         
         for entity in stationaryEntities {
-            if entity.components[GrabbedComponent.self] != nil { continue }
             guard var stationary = entity.components[StationaryComponent.self] else { continue }
             
             if stationary.animationController != nil {

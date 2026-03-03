@@ -23,8 +23,6 @@ struct ImmersiveView: View {
             SwimmingComponent.registerComponent()
             StationaryComponent.registerComponent()
             PointToPointComponent.registerComponent()
-            GrabbedComponent.registerComponent()
-            FishLabelComponent.registerComponent()
             SwimmingSystem.registerSystem()
 
             print("Registered components")
@@ -78,7 +76,7 @@ struct ImmersiveView: View {
             if let placementManager {
                 ForEach(placementManager.activeInfoPanels) { panel in
                     Attachment(id: panel.id) {
-                        CoralInfoView(modelName: panel.modelFileName)
+                        CoralInfoView(infoText: panel.infoText)
                     }
                 }
             }
@@ -118,7 +116,6 @@ struct ImmersiveView: View {
             let worldTracking = WorldTrackingProvider()
             let roomTracking = RoomTrackingProvider()
             let sceneReconstruction = SceneReconstructionProvider()
-            let handTracking = HandTrackingProvider()
 
 //            do {
 //                try await appState.arkitSession.run([planeData])
@@ -129,14 +126,13 @@ struct ImmersiveView: View {
 //                    }
 //                    await placementManager?.handlePlaneUpdate(update)
 //                }
-            
+
             do {
                 try await appState.arkitSession.run([
                     planeData,
                     worldTracking,
                     roomTracking,
-                    sceneReconstruction,
-                    handTracking
+                    sceneReconstruction
                 ])
               
                 Task {
@@ -177,21 +173,6 @@ struct ImmersiveView: View {
                     }, withFrequency: 15)
                 }
 
-                // Fish gaze label
-                pathManager?.worldTracking = worldTracking
-                Task {
-                    await pathManager?.run(function: {
-                        pathManager?.checkFishGaze()
-                    }, withFrequency: 15)
-                }
-
-                // Fish grab detection
-                pathManager?.handTracking = handTracking
-                Task {
-                    await pathManager?.run(function: {
-                        pathManager?.checkFishGrab()
-                    }, withFrequency: 30)
-                }
 
             } catch {
                 print("ARKit Session failed: \(error)")

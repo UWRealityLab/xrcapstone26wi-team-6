@@ -14,6 +14,18 @@ struct ModelDescriptor {
 struct CoralInfoData: Identifiable {
     let id: String
     let modelFileName: String
+    let infoText: String
+
+    init(id: String, modelFileName: String) {
+        self.id = id
+        self.modelFileName = modelFileName
+        if let url = Bundle.main.url(forResource: modelFileName, withExtension: "txt"),
+           let text = try? String(contentsOf: url, encoding: .utf8) {
+            self.infoText = text
+        } else {
+            self.infoText = modelFileName
+        }
+    }
 }
 
 struct TrackedPlane {
@@ -278,6 +290,7 @@ final class PlacementManager {
                                         headTransform.columns.2.y,
                                         headTransform.columns.2.z)
 
+        // 1. Try exact raycast (head-forward direction)
         guard let scene = rootEntity.scene else { return }
         let hits = scene.raycast(origin: headPos,
                                  direction: headForward,
@@ -296,6 +309,28 @@ final class PlacementManager {
                     break
                 }
                 current = entity.parent
+            }
+        }
+
+        // 2. If raycast missed, try wider ~15° cone to better match eye-tracking highlight
+        if hitCoralId == nil {
+            let maxAngle: Float = 0.26
+            var bestAngle: Float = maxAngle
+            for (id, coral) in coralEntityMap {
+                let coralPos = coral.position(relativeTo: nil)
+                let toCoralVec = SIMD3<Float>(coralPos.x - headPos.x,
+                                              coralPos.y - headPos.y,
+                                              coralPos.z - headPos.z)
+                let dist = simd_length(toCoralVec)
+                guard dist > 0.05 else { continue }
+                let toCoralDir = toCoralVec / dist
+                let cosAngle = simd_dot(headForward, toCoralDir)
+                let clampedCos = min(max(cosAngle, Float(-1.0)), Float(1.0))
+                let angle = acos(clampedCos)
+                if angle < bestAngle {
+                    bestAngle = angle
+                    hitCoralId = id
+                }
             }
         }
 
@@ -352,7 +387,7 @@ final class PlacementManager {
                 if activeInfoPanels.contains(where: { $0.id == coralId }) {
                     closeCoralInfo(id: coralId)
                 } else {
-                    let data = CoralInfoData(id: coralId, modelFileName: coral.descriptor.displayName)
+                    let data = CoralInfoData(id: coralId, modelFileName: coral.descriptor.fileName)
                     openCoralInfo(data)
                 }
                 return
