@@ -28,7 +28,7 @@ let modelDescriptors = [
         density: 3
     ),
     ModelDescriptor(
-        fileName: "Low_Poly_Coral_3",
+        fileName: "Brain_Coral",
         displayName: "Squished Coral",
         minScale: 0.2,
         maxScale: 0.5,
@@ -48,17 +48,26 @@ let motionDescriptors: [MotionDescriptor] = [
         assetName: "Angelfish_Animated",
         displayName: "Angelfish",
         count: 10,
-        targetLengthMeters: 0.1,
+        scale: 0.015,
         motion: MotionStyle.moving,
         minStepSpeed: 0.1,
-        maxStepSpeed: 0.6,
+        maxStepSpeed: 0.2,
         animSpeedScale: 5.0
+    ),
+    MotionDescriptor(
+        assetName: "Spotted_Jellyfish_Animated",
+        count: 2,
+        scale: 0.001,
+        motion: MotionStyle.moving,
+        minStepSpeed: 0.00001,
+        maxStepSpeed: 0.00002,
+        animSpeedScale: 1.0
     ),
     MotionDescriptor(
         assetName: "Moon_Jellyfish_Animated",
         displayName: "Moon Jellyfish",
         count: 5,
-        targetLengthMeters: 0.1,
+        scale: 0.003,
         motion: MotionStyle.stationary,
         minStepSpeed: 0.5,
         maxStepSpeed: 3,
@@ -68,8 +77,15 @@ let motionDescriptors: [MotionDescriptor] = [
         assetName: "Clownfish_Animated",
         displayName: "Clownfish",
         count: 10,
-        targetLengthMeters: 0.1,
+        scale: 0.0003,
         motion: MotionStyle.ptp
+    ),
+    MotionDescriptor(
+        assetName: "Manta_Ray_Animated",
+        count: 1,
+        scale: 0.01,
+        motion: MotionStyle.ptp,
+        animSpeedScale: 1.0
     )
 ]
 

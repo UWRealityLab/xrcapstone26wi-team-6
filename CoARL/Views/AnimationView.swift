@@ -9,8 +9,8 @@ import SwiftUI
 import RealityKit
 import RealityKitContent
 
-let yAxis: SIMD3<Float> = [0, 1, 0]
-let startingPosition: SIMD3<Float> = [2 , 0, 0]
+let yAxis: SIMD3<Float> = [0, 0, 1]
+let startingPosition: SIMD3<Float> = [1 , 0, 0]
 
 let orbit = OrbitAnimation(
     name: "orbit",
@@ -29,7 +29,7 @@ struct AnimationView: View {
         RealityView { content in
             do {
                 let orbitAnim = try AnimationResource.generate(with: orbit)
-                if let entity = try? await Entity(named: "Clownfish_Animated", in: realityKitContentBundle) {
+                if let entity = try? await Entity(named: "animated_cardinalfish", in: realityKitContentBundle) {
                     print()
                     content.add(entity)
                     entity.position = SIMD3<Float>(0, 0, -10)
@@ -38,6 +38,7 @@ struct AnimationView: View {
                         let swim_anim = entity.playAnimation(entity.availableAnimations[0].repeat())
                         swim_anim.speed = 2.0 // play around with this!
                     }
+                    entity.position = SIMD3<Float>(0, 0, -10)
                 }
             } catch {
                 print(error)

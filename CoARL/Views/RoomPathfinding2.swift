@@ -7,7 +7,7 @@ let animalDescriptors: [MotionDescriptor] = [
     MotionDescriptor(
         assetName: "Angelfish_Animated",
         count: 10,
-        targetLengthMeters: 0.1,
+        scale: 0.1,
         motion: MotionStyle.moving,
         minStepSpeed: 0.1,
         maxStepSpeed: 0.6,
@@ -16,7 +16,7 @@ let animalDescriptors: [MotionDescriptor] = [
     MotionDescriptor(
         assetName: "Moon_Jellyfish_Animated",
         count: 5,
-        targetLengthMeters: 0.1,
+        scale: 0.1,
         motion: MotionStyle.stationary,
         minStepSpeed: 0.5,
         maxStepSpeed: 3,

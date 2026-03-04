@@ -1,5 +1,6 @@
 import Foundation
 import RealityKit
+import RealityKitContent
 import ARKit
 import SwiftUI
 
@@ -40,6 +41,7 @@ struct CoralInfoData: Identifiable {
 
 struct TrackedPlane {
     var anchor: PlaneAnchor
+    let entity = Entity()
     var lastUpdateTime: TimeInterval
     var lastExtent: SIMD2<Float>
     var isStable: Bool = false
@@ -185,6 +187,12 @@ final class PlacementManager {
                 Task {
                     await placeObjectsSequentially(on: plane)
                 }
+                
+                if plane.anchor.surfaceClassification == .table {
+                    Task {
+                        await addFishToPlane(to: plane)
+                    }
+                }
             }
 
         default:
@@ -245,37 +253,12 @@ final class PlacementManager {
                 try? await Task.sleep(nanoseconds: 100_000_000)
                 
             }
-        }
-    }
-    
-    /*
-    func pruneOrphanedCorals() {
-        let allPlanes = Array(trackedPlanes.values.map { $0.anchor })
-        
-        // We iterate backwards to safely remove from the array
-        for i in (0..<spawnedCorals.count).reversed() {
-            let coral = spawnedCorals[i]
             
-            // 1. Get the coral's current world position
-            let worldTransform = coral.transformMatrix(relativeTo: nil)
-            
-            // 2. Use your PlaneProjector to see if it still sits on a plane
-            // MaxDistance 0.05 (5cm) allows for slight tracking jitter
-            let projectedTransform = PlaneProjector.project(
-                point: worldTransform,
-                ontoHorizontalPlaneIn: allPlanes,
-                withMaxDistance: 0.05
-            )
-            
-            // 3. If project returns nil, the coral is no longer on a valid mesh triangle
-            if projectedTransform == nil {
-                coral.removeFromParent()
-                spawnedCorals.remove(at: i)
-                print("Deleting coral: no longer supported by plane geometry.")
+            if let entity = try? await Entity(named: "Shiny_Fish", in: realityKitContentBundle) {
+                entity.position = [0, 0, 1]
             }
         }
     }
-     */
     
     // MARK: - Coral Info Panel
 

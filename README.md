@@ -1,15 +1,8 @@
-# XR Capstone Team Template
-
-Template for CSE 481 V repositories 
-
-> [!IMPORTANT]
-> Replace with the title and  description of your project
-
-**Team:** 
-- Student 1 (email@uw.edu)
-
-> [!IMPORTANT]
-> Update with your team's info
+**CoARL (Team 6):** 
+- Anaya P (anayap@uw.edu)
+- Cat J (catxjjin@uw.edu)
+- Jason Z (renjiz2@uw.edu)
+- Benito C (bcorrea@uw.edu)
 
 In this repository:
 
@@ -19,41 +12,70 @@ In this repository:
 - `.github/pull_request_template.md`: Helpful template that ensures you have everything you need to submit work. Customize as needed.
 - `README.md`: This file.
 
-# Setup instructions
+# Setup Instructions
 
-Replace with instructions on how to build and install your project later. This will likely be marking down which version of Unity/Xcode you used and how to download the finished APK's or build and links to demo videos.
+## Prerequisites
 
-## 1. Install Git and Git LFS
+- **Xcode** (with visionOS SDK)
+- **Git** — [Install](https://git-scm.com/install/)
+- **Git LFS** — [Install](https://docs.github.com/en/repositories/working-with-files/managing-large-files/installing-git-large-file-storage)
 
-Follow these instructions:
-- [Git](https://git-scm.com/install/)
-- [Git LFS](https://docs.github.com/en/repositories/working-with-files/managing-large-files/installing-git-large-file-storage)
+## 1. Clone the Repository
 
-## Create Your XR Project
+```bash
+git clone <your team's repo URL>
+cd <repo-folder>
+```
 
-Use the following instruction to set up your project such that your git repo is at the root of the project.
+## 2. Initialize Git LFS and Pull Assets
 
-1. Use Unity or Xcode to create a project.
-2. Navigate to the project root and initialize a git repository with `git init`.
-3. Add GitHub as a remote: `git add remote origin <your team's repo URL>`.
-4. Pull the starter files: `git fetch origin` then `git switch main`.
-5. Commit your newly created project files to the repo.
+The project uses Git LFS to manage large files (3D models, images, audio, etc.). After cloning, initialize LFS and pull the actual file contents:
 
-## (For Unity projects) Configure Unity YAML Merge
+```bash
+git lfs install
+git lfs pull
+```
 
-1. Identify where the tool is installed.
-    1. macOS: `/Applications/Unity/Hub/Editor/6000.3.2f1/Unity.app/Contents/Helpers`
-    2. Windows: `C:\Program Files\Unity\...` or `Program Files (x86)`
-2. Configure git to use this driver by adding the following to `.git/config`:
-    ```ini
-    [merge]
-    tool = unityyamlmerge
+> [!WARNING]
+> If you skip this step, asset files will remain as small text pointers instead of real files, and the Xcode build will fail with errors like **"Distill failed for unknown reasons"** in `Assets.xcassets`.
 
-    [mergetool "unityyamlmerge"]
-    trustExitCode = false
-    cmd = '<path to UnityYAMLMerge>' merge -p "$BASE" "$REMOTE" "$LOCAL" "$MERGED"
+## 3. Create Your Local Signing Configuration
+
+Each developer needs their own `Local.xcconfig` file for code signing. This file is gitignored and must be created manually.
+
+1. In the **project root** (next to `Base.xcconfig`), create a new file called `Local.xcconfig`.
+
+    1. In Xcode, right-click in the **Project Navigator**
+    2. Select **New File from Template…**
+    3. Scroll to the bottom and choose **Configuration Settings File**
+    4. Name the file:
+    
+    ```
+    Local.xcconfig
     ```
 
-## Once you're done...
+3. Add the following, replacing the placeholder values with your own:
 
-Delete these setup instructions and replace it with instructions on how to install your project.
+```
+PRODUCT_BUNDLE_IDENTIFIER = com.yourname.coarl
+DEVELOPMENT_TEAM = YOUR_TEAM_ID
+```
+
+- **`PRODUCT_BUNDLE_IDENTIFIER`** — A unique bundle ID of your choice (e.g., `com.janedoe.coarl`).
+- **`DEVELOPMENT_TEAM`** — Your Apple Development Team ID. You can find this in Xcode under **Signing & Capabilities**, or in your [Apple Developer account](https://developer.apple.com/account).
+
+> [!IMPORTANT]
+> Do **not** commit `Local.xcconfig` — it is already in `.gitignore`. The tracked `Base.xcconfig` provides shared defaults and includes your local overrides via `#include? "Local.xcconfig"`.
+
+4. Clean and Build
+
+If you've already built the project before, then after creating the file:
+
+- Press **Shift + Cmd + K** to clean the build folder  
+- Build the project
+
+## 4. Open and Build in Xcode
+
+1. Open `CoARL.xcodeproj` in Xcode.
+2. Select the visionOS simulator or a connected Apple Vision Pro device.
+3. Build and run.
