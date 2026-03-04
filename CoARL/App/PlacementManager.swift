@@ -66,7 +66,7 @@ final class PlacementManager {
     var activeInfoPanels: [CoralInfoData] = []
     var coralEntityMap: [String: StaticPlacedObject] = [:]
 
-    private let panelAutoCloseDuration: TimeInterval = 30.0
+    private let panelAutoCloseDuration: TimeInterval = 10.0
 
     // Adjust these
     private let stabilityThreshold: Float = 0.05       // 5% change in size
