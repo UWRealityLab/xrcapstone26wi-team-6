@@ -7,17 +7,18 @@ struct CoralInfoView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(displayName)
-                .font(.title)
+                .font(.system(size: 50, weight: .bold))
                 .fontWeight(.bold)
                 .foregroundStyle(.white)
             Text(funFact)
-                .font(.body)
+                .font(.system(size: 30))
                 .foregroundStyle(.white.opacity(0.9))
                 .multilineTextAlignment(.leading)
+                .lineLimit(nil)
         }
-        .frame(maxWidth: 400)
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .frame(maxWidth: 500, maxHeight: 300)
+        .padding(.horizontal, 20)
+        .padding(.vertical, 16)
         .background(.ultraThinMaterial)
         .cornerRadius(12)
     }
