@@ -66,7 +66,7 @@ struct ImmersiveView: View {
                         let coralWorldPos = coral.position(relativeTo: nil)
                         let bounds = coral.visualBounds(relativeTo: nil)
                         let topY = bounds.max.y
-                        attachmentEntity.position = SIMD3<Float>(coralWorldPos.x, topY, coralWorldPos.z)
+                        attachmentEntity.position = SIMD3<Float>(coralWorldPos.x, topY + 0.1, coralWorldPos.z)
                         print("[CoralInfo] Placed panel '\(panel.modelFileName)' at world pos \(attachmentEntity.position)")
                     }
                 }
