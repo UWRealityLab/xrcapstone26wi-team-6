@@ -134,6 +134,9 @@ struct ImmersiveView: View {
                 .targetedToAnyEntity()
                 .onChanged { value in
                     let root = controlRoot(for: value.entity)
+                    
+                    // Only proceed if the entity has a fish related
+                    guard root.components.has(InfoComponent.self) else { return }
 
                     if grabbedEntity == nil {
                         grabbedEntity = root
@@ -157,6 +160,11 @@ struct ImmersiveView: View {
                             swim.animationController?.speed = 0
                             root.components[SwimmingComponent.self] = swim
                         }
+                        
+                        if var ptp = root.components[PointToPointComponent.self] {
+                            ptp.animationController?.speed = 0
+                            root.components[PointToPointComponent.self] = ptp
+                        }
                     }
 
                     guard grabbedEntity == root else { return }
@@ -168,6 +176,16 @@ struct ImmersiveView: View {
                 .onEnded { value in
                     // (Resume fish animation logic...)
                     let root = controlRoot(for: value.entity)
+                    if var swim = root.components[SwimmingComponent.self] {
+                        swim.animationController?.speed = 1
+                        root.components[SwimmingComponent.self] = swim
+                    }
+                    
+                    if var ptp = root.components[PointToPointComponent.self] {
+                        ptp.animationController?.speed = 1
+                        root.components[PointToPointComponent.self] = ptp
+                    }
+                    
                     root.components.remove(GrabbedComponent.self)
                     grabbedEntity = nil
                 }
