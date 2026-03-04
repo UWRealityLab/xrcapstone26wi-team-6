@@ -207,7 +207,7 @@ final class PlacementManager {
             let descriptor = object.descriptor
             let planeDensity = planeTypeDensities[
                 trackedPlane.anchor.surfaceClassification,
-                default: 0.5
+                default: 0.25
             ]
             let planeArea = trackedPlane.area()
             let finalCount = Int(planeArea * descriptor.density * planeDensity)
