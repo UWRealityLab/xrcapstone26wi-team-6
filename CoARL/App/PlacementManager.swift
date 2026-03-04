@@ -188,11 +188,11 @@ final class PlacementManager {
                     await placeObjectsSequentially(on: plane)
                 }
                 
-                if plane.anchor.surfaceClassification == .table {
-                    Task {
-                        await addFishToPlane(to: plane)
-                    }
-                }
+//                if plane.anchor.surfaceClassification == .table {
+//                    Task {
+//                        await addFishToPlane(to: plane)
+//                    }
+//                }
             }
 
         default:
