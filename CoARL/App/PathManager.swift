@@ -25,7 +25,6 @@ final class PathManager {
     public var rootEntity: Entity
     private var appState: AppState?
     public let debug = false
-    
     // Room, World, and Scene Tracking
     private var currentRoomID: Optional<UUID> = nil
     // A dictionary that contains `RoomAnchor` structures.
@@ -118,13 +117,13 @@ final class PathManager {
         }
 
     func handleSceneMeshUpdate(_ anchorUpdate: AnchorUpdate<MeshAnchor>) async {
-        
+
     }
 
     func handleWorldUpdate(_ anchorUpdate: AnchorUpdate<WorldAnchor>) async {
-        
+
     }
-    
+
 }
 
 extension PathManager {

@@ -10,20 +10,6 @@ import ARKit
 import RealityKit
 import RealityKitContent
 
-
-//@Observable class HeadTracker {
-//    let session = ARKitSession()
-//    let worldTracking = WorldTrackingProvider()
-//
-//    func start() async {
-//        try? await session.run([worldTracking])
-//    }
-//
-//    func getHeadTransform() -> simd_float4x4? {
-//        guard let deviceAnchor = worldTracking.queryDeviceAnchor(atTimestamp: .zero) else { return nil }
-//        return deviceAnchor.originFromAnchorTransform
-//    }
-//}
 struct FishData {
     let text: String
 }
@@ -51,7 +37,6 @@ struct ImmersiveView: View {
             StationaryComponent.registerComponent()
             PointToPointComponent.registerComponent()
             SwimmingSystem.registerSystem()
-            
             
             let placementManager = PlacementManager(appState: appState)
             self.placementManager = placementManager
@@ -86,12 +71,62 @@ struct ImmersiveView: View {
             appState.immersiveSpaceOpened(with: placementManager, and: pathManager)
             
         } update: { content, attachments in
-            // Updates showFishPanel visibility via SwiftUI
+            guard let placementManager else { return }
+            for panel in placementManager.activeInfoPanels {
+                if let attachmentEntity = attachments.entity(for: panel.id) {
+                    if attachmentEntity.parent == nil,
+                       let coral = placementManager.coralEntityMap[panel.id] {
+                        // Add to content (world space) so it isn't scaled by the coral
+                        content.add(attachmentEntity)
+                        // Always face the user
+                        attachmentEntity.components.set(BillboardComponent())
+                        // Position directly above the coral in world space
+                        let coralWorldPos = coral.position(relativeTo: nil)
+                        let bounds = coral.visualBounds(relativeTo: nil)
+                        let topY = bounds.max.y
+                        attachmentEntity.position = SIMD3<Float>(coralWorldPos.x, topY + 0.1, coralWorldPos.z)
+                        print("[CoralInfo] Placed panel '\(panel.modelFileName)' at world pos \(attachmentEntity.position)")
+                    }
+                }
+            }
+            print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
         } attachments: {
             Attachment(id: "fishPanel") {
                 FishInfoPanel(isShowing: $showFishPanel, data: activeFishData)
                     .opacity(showFishPanel ? 1.0 : 0.0)
                     .allowsHitTesting(showFishPanel)
+            }
+            
+            if let placementManager {
+                ForEach(placementManager.activeInfoPanels) { panel in
+                    Attachment(id: panel.id) {
+                        CoralInfoView(displayName: panel.displayName, funFact: panel.funFact)
+                    }
+                }
+            }
+        }
+        .gesture(
+            SpatialTapGesture()
+                .targetedToAnyEntity()
+                .onEnded { value in
+                    placementManager?.handleCoralTap(value.entity)
+                }
+        )
+        .overlay(alignment: .topTrailing) {
+            // Provide an in-content exit button so the user can always exit the space
+            Button {
+                Task {
+                    // Ask the system to dismiss the immersive space and update app state
+                    await dismissImmersiveSpace()
+                    appState.didLeaveImmersiveSpace()
+                }
+            } label: {
+                // Keep the label simple and visible in immersive contexts
+                Image(systemName: "xmark.circle.fill")
+                    .font(.title)
+                    .foregroundStyle(.white)
+                    .shadow(radius: 2)
+                    .padding(20)
             }
         }
         .gesture(
@@ -109,10 +144,12 @@ struct ImmersiveView: View {
                             panel.isEnabled = true
                             showFishPanel = true
                             
-                            let fishComp = root.components[InfoComponent.self]!
-                            self.activeFishData = FishData(
-                                text: fishComp.text
-                            )
+                            if let fishComp = root.components[InfoComponent.self] {
+                                self.activeFishData = FishData(
+                                    text: fishComp.text
+                                )
+                            }
+                            
                         }
                         
                         // (Pause fish animation logic...)
@@ -141,7 +178,6 @@ struct ImmersiveView: View {
             let worldTracking = WorldTrackingProvider()
             let roomTracking = RoomTrackingProvider()
             let sceneReconstruction = SceneReconstructionProvider()
-            
             do {
                 try await appState.arkitSession.run([
                     planeData,
@@ -182,6 +218,7 @@ struct ImmersiveView: View {
                         await pathManager?.handleSceneMeshUpdate(update)
                     }
                 }
+
 
             } catch {
                 print("ARKit Session failed: \(error)")

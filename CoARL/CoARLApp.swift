@@ -46,6 +46,7 @@ let modelDescriptors = [
 let motionDescriptors: [MotionDescriptor] = [
     MotionDescriptor(
         assetName: "Angelfish_Animated",
+        displayName: "Angelfish",
         count: 10,
         scale: 0.015,
         motion: MotionStyle.moving,
@@ -64,6 +65,7 @@ let motionDescriptors: [MotionDescriptor] = [
     ),
     MotionDescriptor(
         assetName: "Moon_Jellyfish_Animated",
+        displayName: "Moon Jellyfish",
         count: 5,
         scale: 0.003,
         motion: MotionStyle.stationary,
@@ -73,6 +75,7 @@ let motionDescriptors: [MotionDescriptor] = [
     ),
     MotionDescriptor(
         assetName: "Clownfish_Animated",
+        displayName: "Clownfish",
         count: 10,
         scale: 0.0003,
         motion: MotionStyle.ptp
