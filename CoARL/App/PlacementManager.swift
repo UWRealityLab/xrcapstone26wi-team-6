@@ -64,14 +64,7 @@ final class PlacementManager {
     var activeInfoPanels: [CoralInfoData] = []
     var coralEntityMap: [String: StaticPlacedObject] = [:]
 
-    // Gaze dwell tracking
-    var worldTracking: WorldTrackingProvider?
-    private var currentGazedCoralId: String? = nil
-    private var gazeStartTime: TimeInterval? = nil
-    private var gazePanelOpenedForId: String? = nil
-    private let dwellThreshold: TimeInterval = 0.0
-    private var gazeAwayStartTime: TimeInterval? = nil
-    private let closeBufferDuration: TimeInterval = 15.0
+    private let panelAutoCloseDuration: TimeInterval = 30.0
 
     // Adjust these
     private let stabilityThreshold: Float = 0.05       // 5% change in size
@@ -284,105 +277,6 @@ final class PlacementManager {
     }
      */
     
-    // MARK: - Gaze Dwell Detection
-
-    func checkGaze() {
-        guard let worldTracking else { return }
-
-        let deviceAnchor = worldTracking.queryDeviceAnchor(atTimestamp: CACurrentMediaTime())
-        guard let deviceAnchor, deviceAnchor.isTracked else { return }
-
-        let headTransform = deviceAnchor.originFromAnchorTransform
-        let headPos = SIMD3<Float>(headTransform.columns.3.x,
-                                   headTransform.columns.3.y,
-                                   headTransform.columns.3.z)
-        let headForward = -SIMD3<Float>(headTransform.columns.2.x,
-                                        headTransform.columns.2.y,
-                                        headTransform.columns.2.z)
-
-        // 1. Try exact raycast (head-forward direction)
-        guard let scene = rootEntity.scene else { return }
-        let hits = scene.raycast(origin: headPos,
-                                 direction: headForward,
-                                 length: 10.0,
-                                 query: .nearest,
-                                 mask: .all,
-                                 relativeTo: nil)
-
-        var hitCoralId: String? = nil
-        if let hit = hits.first {
-            var current: Entity? = hit.entity
-            while let entity = current {
-                if let coral = entity as? StaticPlacedObject,
-                   coralEntityMap.values.contains(where: { $0 === coral }) {
-                    hitCoralId = coral.name
-                    break
-                }
-                current = entity.parent
-            }
-        }
-
-        // 2. If raycast missed, try wider ~15° cone to better match eye-tracking highlight
-        if hitCoralId == nil {
-            let maxAngle: Float = 0.26
-            var bestAngle: Float = maxAngle
-            for (id, coral) in coralEntityMap {
-                let coralPos = coral.position(relativeTo: nil)
-                let toCoralVec = SIMD3<Float>(coralPos.x - headPos.x,
-                                              coralPos.y - headPos.y,
-                                              coralPos.z - headPos.z)
-                let dist = simd_length(toCoralVec)
-                guard dist > 0.05 else { continue }
-                let toCoralDir = toCoralVec / dist
-                let cosAngle = simd_dot(headForward, toCoralDir)
-                let clampedCos = min(max(cosAngle, Float(-1.0)), Float(1.0))
-                let angle = acos(clampedCos)
-                if angle < bestAngle {
-                    bestAngle = angle
-                    hitCoralId = id
-                }
-            }
-        }
-
-        let now = CACurrentMediaTime()
-
-        if hitCoralId != currentGazedCoralId {
-            // User looked at something new (or nothing)
-            if hitCoralId == gazePanelOpenedForId {
-                // User looked back at the coral whose panel is still open — cancel the close timer
-                gazeAwayStartTime = nil
-            } else if gazePanelOpenedForId != nil && gazeAwayStartTime == nil {
-                // User looked away from a coral with an open panel — start the close buffer
-                gazeAwayStartTime = now
-            }
-            currentGazedCoralId = hitCoralId
-            gazeStartTime = hitCoralId != nil ? now : nil
-        }
-
-        // Check whether the close buffer has expired for the open panel
-        if let openId = gazePanelOpenedForId, let awayStart = gazeAwayStartTime {
-            if now - awayStart >= closeBufferDuration {
-                closeCoralInfo(id: openId)
-                gazePanelOpenedForId = nil
-                gazeAwayStartTime = nil
-            }
-        }
-
-        guard let coralId = currentGazedCoralId, let startTime = gazeStartTime else { return }
-
-        if now - startTime >= dwellThreshold && gazePanelOpenedForId != coralId {
-            // Opening a new panel — close the old one immediately if still open
-            if let oldId = gazePanelOpenedForId {
-                closeCoralInfo(id: oldId)
-                gazeAwayStartTime = nil
-            }
-            guard let coral = coralEntityMap[coralId] else { return }
-            let data = CoralInfoData(id: coralId, modelFileName: coral.descriptor.fileName)
-            openCoralInfo(data)
-            gazePanelOpenedForId = coralId
-        }
-    }
-
     // MARK: - Coral Info Panel
 
     /// Called when the user taps a coral via system eye tracking + tap gesture.
@@ -409,17 +303,16 @@ final class PlacementManager {
     func openCoralInfo(_ data: CoralInfoData) {
         activeInfoPanels.append(data)
         print("[CoralInfo] Opened panel for '\(data.modelFileName)', total active: \(activeInfoPanels.count)")
+        // Auto-close after 30 seconds
+        let panelId = data.id
+        Task {
+            try? await Task.sleep(nanoseconds: UInt64(panelAutoCloseDuration * 1_000_000_000))
+            closeCoralInfo(id: panelId)
+        }
     }
 
     func closeCoralInfo(id: String) {
         activeInfoPanels.removeAll { $0.id == id }
-    }
-
-    func scheduleCloseCoralInfo(id: String, after seconds: Double) {
-        Task {
-            try? await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000))
-            closeCoralInfo(id: id)
-        }
     }
 
     @discardableResult

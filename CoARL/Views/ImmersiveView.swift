@@ -165,14 +165,6 @@ struct ImmersiveView: View {
                     }
                 }
 
-                // Head gaze dwell detection (opens panel after 1s dwell)
-                placementManager?.worldTracking = worldTracking
-                Task {
-                    await placementManager?.run(function: {
-                        placementManager?.checkGaze()
-                    }, withFrequency: 15)
-                }
-
 
             } catch {
                 print("ARKit Session failed: \(error)")
