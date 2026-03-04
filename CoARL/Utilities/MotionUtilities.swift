@@ -268,7 +268,6 @@ class SwimmingSystem: System {
 
         for entity in fishEntities {
             guard !entity.components.has(GrabbedComponent.self) else {
-                print("GRABBED MOVING")
                 continue
             }
             guard var swim = entity.components[SwimmingComponent.self] else { continue }
@@ -341,6 +340,9 @@ class SwimmingSystem: System {
         }
         
         for entity in ptpEntities {
+            guard !entity.components.has(GrabbedComponent.self) else {
+                continue
+            }
             guard var ptp = entity.components[PointToPointComponent.self] else { continue }
             
             let position = entity.position
@@ -389,7 +391,6 @@ class SwimmingSystem: System {
         
         for entity in stationaryEntities {
             guard !entity.components.has(GrabbedComponent.self) else {
-                print("GRABBED")
                 continue
             }
             guard var stationary = entity.components[StationaryComponent.self] else { continue }
@@ -409,6 +410,9 @@ class SwimmingSystem: System {
         }
         
         for entity in glidingEntities {
+            guard !entity.components.has(GrabbedComponent.self) else {
+                continue
+            }
             guard var gliding = entity.components[GlidingComponent.self] else { continue }
             
             let deltaTime = Float(context.deltaTime)
