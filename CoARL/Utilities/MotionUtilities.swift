@@ -59,12 +59,15 @@ struct RoomAnchorComponent: Component {
 
 struct CoralComponent: Component { }
 
+let fishCollisionGroup = CollisionGroup(rawValue: 1 << 29)
+
 enum MotionStyle {
     case stationary, moving, ptp, gliding
 }
 
 struct MotionDescriptor {
     let assetName: String
+    let displayName: String
     let count: Int
     let scale: Float
     let motion: MotionStyle
@@ -72,9 +75,10 @@ struct MotionDescriptor {
     let minStepSpeed: Float?
     let maxStepSpeed: Float?
     let animSpeedScale: Float?
-    
+
     init(
         assetName: String,
+        displayName: String = "",
         count: Int,
         scale: Float,
         motion: MotionStyle,
@@ -84,6 +88,7 @@ struct MotionDescriptor {
         animSpeedScale: Float? = nil
     ) {
         self.assetName = assetName
+        self.displayName = displayName.isEmpty ? assetName : displayName
         self.count = count
         self.scale = scale
         self.motion = motion
@@ -221,7 +226,6 @@ class SwimmingSystem: System {
     static let glidingQuery = EntityQuery(where: .has(GlidingComponent.self))
     static let coralQuery = EntityQuery(where: .has(CoralComponent.self))
     static let roomAnchorQuery = EntityQuery(where: .has(RoomAnchorComponent.self))
-    
     required init(scene: RealityKit.Scene) { }
     
     func update(context: SceneUpdateContext) {
@@ -233,10 +237,10 @@ class SwimmingSystem: System {
         let roomAnchorEntities = Array(context.entities(matching: Self.roomAnchorQuery, updatingSystemWhen: .rendering))
         
         guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
-        
+
         for entity in fishEntities {
             guard var swim = entity.components[SwimmingComponent.self] else { continue }
-            
+
             // A. Progress along path
             swim.t += swim.currentStepSpeed * Float(context.deltaTime)
             
@@ -390,7 +394,6 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: R
     let fish = template.clone(recursive: true)
     
     fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
-    
     // Assign individual starting paths
     var initialPath = generateCubicPath(lastPath: nil, in: anchor)
     // Optional: Start their individual animations
@@ -406,12 +409,24 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: R
    
     fish.components[SwimmingComponent.self] = initialPath
     fish.position = initialPath.p0
+
+    // Add collision for gaze raycast targeting
+    let bounds = fish.visualBounds(relativeTo: nil)
+    fish.components.set(
+        CollisionComponent(
+            shapes: [ShapeResource.generateBox(size: bounds.extents)],
+            isStatic: true,
+            filter: CollisionFilter(group: fishCollisionGroup, mask: .all)
+        )
+    )
+
     return fish
 }
 
 func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
     let fish = template.clone(recursive: true)
-    
+    fish.name = motionDescriptor.displayName
+
     // Assign individual starting paths
     var stationaryComponent = StationaryComponent(
         minSpeed: motionDescriptor.minStepSpeed!,
@@ -438,6 +453,7 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
 func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
     print("Setting up clownfish")
     let fish = template.clone(recursive: true)
+    fish.name = motionDescriptor.displayName
     
     let startPosition = randomPointInside(anchor: anchor)
     fish.position = startPosition
@@ -482,7 +498,7 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
         CollisionComponent(
             shapes: [ShapeResource.generateBox(size: bounds.extents)],
             isStatic: true,
-            filter: CollisionFilter(group: PlaneAnchor.horizontalCollisionGroup, mask: .all)
+            filter: CollisionFilter(group: fishCollisionGroup, mask: .all)
         )
     )
     let uiOrigin = Entity()

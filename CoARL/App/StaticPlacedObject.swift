@@ -53,8 +53,11 @@ class StaticPlacedObject: Entity {
             )
         )
         
+        // Enable system eye-tracking hover highlight
+        components.set(InputTargetComponent())
+        components.set(HoverEffectComponent())
         components.set(CoralComponent())
-        
+
         // Add render content and UI origin
         addChild(renderContent)
         addChild(uiOrigin)

@@ -19,40 +19,75 @@ struct ImmersiveView: View {
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
 
     var body: some View {
-        RealityView { content in
+        RealityView { content, attachments in
             SwimmingComponent.registerComponent()
             StationaryComponent.registerComponent()
             PointToPointComponent.registerComponent()
             SwimmingSystem.registerSystem()
-            
+
             print("Registered components")
-            
+
             // 1. Initialize the manager(s)
             let placementManager = PlacementManager(appState: appState)
             self.placementManager = placementManager
-            
+
             print("Init placement manager")
-            
+
             let pathManager = PathManager(appState: appState)
             self.pathManager = pathManager
-            
+
             print("Init path manager")
-            
+
             // 2. Add the root entity where all fish will be placed
             // Note: You need to make 'rootEntity' internal or public in PlacementManager
             content.add(placementManager.rootEntity)
             content.add(pathManager.rootEntity)
-            
+
             print("Added root entities")
-                     
+
             // 3. Add the underwater blue filter
             content.add(createUnderwaterFilter())
-            
+
             print("Created underwater filter")
-            
+
             // Tell AppState we are live
             appState.immersiveSpaceOpened(with: placementManager, and: pathManager)
+        } update: { content, attachments in
+            guard let placementManager else { return }
+            for panel in placementManager.activeInfoPanels {
+                if let attachmentEntity = attachments.entity(for: panel.id) {
+                    if attachmentEntity.parent == nil,
+                       let coral = placementManager.coralEntityMap[panel.id] {
+                        // Add to content (world space) so it isn't scaled by the coral
+                        content.add(attachmentEntity)
+                        // Always face the user
+                        attachmentEntity.components.set(BillboardComponent())
+                        // Position directly above the coral in world space
+                        let coralWorldPos = coral.position(relativeTo: nil)
+                        let bounds = coral.visualBounds(relativeTo: nil)
+                        let topY = bounds.max.y
+                        attachmentEntity.position = SIMD3<Float>(coralWorldPos.x, topY + 0.1, coralWorldPos.z)
+                        print("[CoralInfo] Placed panel '\(panel.modelFileName)' at world pos \(attachmentEntity.position)")
+                    }
+                }
+            }
+            print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
+        } attachments: {
+            if let placementManager {
+                ForEach(placementManager.activeInfoPanels) { panel in
+                    Attachment(id: panel.id) {
+                        CoralInfoView(displayName: panel.displayName, funFact: panel.funFact)
+                    }
+                }
+            }
         }
+        .gesture(
+            SpatialTapGesture()
+                .targetedToAnyEntity()
+                .onEnded { value in
+                    placementManager?.handleCoralTap(value.entity)
+                }
+        )
         .overlay(alignment: .topTrailing) {
             // Provide an in-content exit button so the user can always exit the space
             Button {
@@ -81,7 +116,7 @@ struct ImmersiveView: View {
             let worldTracking = WorldTrackingProvider()
             let roomTracking = RoomTrackingProvider()
             let sceneReconstruction = SceneReconstructionProvider()
-            
+
 //            do {
 //                try await appState.arkitSession.run([planeData])
 //                // 4. Feed the updates to your PlacementManager
@@ -91,7 +126,7 @@ struct ImmersiveView: View {
 //                    }
 //                    await placementManager?.handlePlaneUpdate(update)
 //                }
-            
+
             do {
                 try await appState.arkitSession.run([
                     planeData,
@@ -129,6 +164,7 @@ struct ImmersiveView: View {
                         await pathManager?.handleSceneMeshUpdate(update)
                     }
                 }
+
 
             } catch {
                 print("ARKit Session failed: \(error)")
