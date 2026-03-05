@@ -11,6 +11,14 @@ import RealityKitContent
 import ARKit
 import simd
 
+let assetNameToInfo: [String : String] = [
+    "Angelfish_Animated": "The emperor angelfish is one of the most abundant fish species in the Great Barrier Reef. Adults are striped with blue and yellow horizontal stripes, a light blue face with a dark blue mask over the eyes and a yellow caudal fin. There is a blackish band above the pectoral fins, the top of which is at the level of the upper orbit.",
+    "Clownfish_Animated": "Clownfish vary from oval-shaped to streamlined, and have rounded heads that lack scales between the snout and eyes. They are marked by their orange and white stripes and large pectoral fins. ",
+    "Moon_Jellyfish_Animated": "The moon jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter. There are actually 28 subspecies, and they are hard to distinguish without genetic testing. Their sting has only a mild effect.",
+    "Spotted_Jellyfish_Animated": "Instead of a single mouth, the spotted jellyfish has many small openings on its oral arms that capture small animal plankton",
+    "Manta_Ray_Animated" : "Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front."
+]
+
 // MARK: - Components
 struct SwimmingComponent: Component {
     var p0, p1, p2, p3: SIMD3<Float>
@@ -452,7 +460,7 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: R
     // generate collisions shape matches the visual size you expect
     fish.generateCollisionShapes(recursive: true)
     
-    fish.components.set(InfoComponent(text: motionDescriptor.assetName))
+    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
     
     // Assign individual starting paths
     var initialPath = generateCubicPath(lastPath: nil, in: anchor)
@@ -483,7 +491,7 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
     // generate collisions shape matches the visual size you expect
     fish.generateCollisionShapes(recursive: true)
 
-    fish.components.set(InfoComponent(text: motionDescriptor.assetName))
+    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
 
     fish.name = motionDescriptor.displayName
 
@@ -522,7 +530,7 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
     // generate collisions shape matches the visual size you expect
     fish.generateCollisionShapes(recursive: true)
     
-    fish.components.set(InfoComponent(text: motionDescriptor.assetName))
+    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
     
     let startPosition = randomPointInside(anchor: anchor)
     fish.position = startPosition
@@ -582,7 +590,7 @@ func setUpGliding(template: Entity, motionDescriptor: MotionDescriptor, anchor: 
     var startPosition = randomPointInside(anchor: anchor)
     startPosition.y = 2
     
-    fish.components.set(InfoComponent(text: motionDescriptor.assetName))
+    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
     
     fish.components[GlidingComponent.self] = GlidingComponent(
         timeOutsideRoom: 0,
