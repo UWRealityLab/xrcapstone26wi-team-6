@@ -209,6 +209,7 @@ struct ImmersiveView: View {
                         if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
                             continue
                         }
+                        print("Detected a plane")
                         await placementManager?.handlePlaneUpdate(update)
                     }
                 }

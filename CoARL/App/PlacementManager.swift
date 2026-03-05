@@ -201,6 +201,7 @@ final class PlacementManager {
     }
     
     private func placeObjectsSequentially(on trackedPlane: TrackedPlane) async {
+        print("PLACING OBJECTS SEQUENTIALLY")
         guard let objects = appState?.models.values else { return }
         let anchor = trackedPlane.anchor
         let extent = anchor.geometry.extent
