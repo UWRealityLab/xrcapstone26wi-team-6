@@ -14,6 +14,23 @@ struct FishData {
     let text: String
 }
 
+func handOrientation() -> simd_quatf? {
+    guard let hand = HandTrackingSystem.latestRightHand,
+          let skeleton = hand.handSkeleton else { return nil }
+
+    // hand orientation
+    //    let transform = hand.originFromAnchorTransform
+    //    return simd_quatf(transform)
+    
+    // get wrist rotation
+    let wrist = skeleton.joint(.wrist)
+    let jointMatrix =
+        hand.originFromAnchorTransform *
+        wrist.anchorFromJointTransform
+
+    return simd_quatf(jointMatrix)
+}
+
 struct ImmersiveView: View {
     @State private var placementManager: PlacementManager?
     @State private var pathManager: PathManager?
@@ -21,6 +38,7 @@ struct ImmersiveView: View {
     @State private var showFishPanel: Bool = false
     @State private var panelEntity: Entity? = nil
     @State private var activeFishData: FishData? = nil
+    @State private var lastHandRotation: simd_quatf? = nil
     
     // We keep a reference to a head anchor just to find the user's position
 //    @State private var headTracker = AnchorEntity(.head)
@@ -37,6 +55,7 @@ struct ImmersiveView: View {
             StationaryComponent.registerComponent()
             PointToPointComponent.registerComponent()
             SwimmingSystem.registerSystem()
+            HandTrackingSystem.registerSystem()
             
             let placementManager = PlacementManager(appState: appState)
             self.placementManager = placementManager
@@ -142,6 +161,10 @@ struct ImmersiveView: View {
                         grabbedEntity = root
                         root.components.set(GrabbedComponent())
                         
+                        if let hand = HandTrackingSystem.latestRightHand {
+                            lastHandRotation = simd_quatf(hand.originFromAnchorTransform)
+                        }
+                        
                         // 3. Positioning Logic: Snap to user's current view
                         if let panel = panelEntity {
                             panel.isEnabled = true
@@ -170,6 +193,23 @@ struct ImmersiveView: View {
                     guard grabbedEntity == root else { return }
 
                     if let parent = root.parent {
+
+                        // 1. Update rotation first
+                        if let hand = HandTrackingSystem.latestRightHand {
+
+                            let currentHandRot = simd_quatf(hand.originFromAnchorTransform)
+
+                            if let lastRot = lastHandRotation {
+
+                                let delta = currentHandRot * lastRot.inverse
+
+                                root.orientation = delta * root.orientation
+                            }
+
+                            lastHandRotation = currentHandRot
+                        }
+
+                        // 2. Then update position
                         root.position = value.convert(value.location3D, from: .local, to: parent)
                     }
                 }
@@ -209,7 +249,7 @@ struct ImmersiveView: View {
                         if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
                             continue
                         }
-                        print("Detected a plane")
+//                        print("Detected a plane")
                         await placementManager?.handlePlaneUpdate(update)
                     }
                 }
@@ -267,7 +307,7 @@ private struct FishInfoPanel: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text("Fish Controls")
+                Text("What am I??")
                     .font(.title2).bold()
                 Spacer()
                 Button {

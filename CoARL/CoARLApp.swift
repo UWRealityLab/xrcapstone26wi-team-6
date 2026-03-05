@@ -67,7 +67,7 @@ let motionDescriptors: [MotionDescriptor] = [
         assetName: "Moon_Jellyfish_Animated",
         displayName: "Moon Jellyfish",
         count: 5,
-        scale: 0.003,
+        scale: 0.001,
         motion: MotionStyle.stationary,
         minStepSpeed: 0.5,
         maxStepSpeed: 3,
