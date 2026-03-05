@@ -190,7 +190,7 @@ final class PlacementManager {
                 
                 if plane.anchor.surfaceClassification == .table {
                     Task {
-                        await addFishToPlane(to: plane)
+//                        await addFishToPlane(to: plane)
                     }
                 }
             }
