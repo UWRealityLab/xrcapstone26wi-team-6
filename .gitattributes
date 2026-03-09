@@ -273,9 +273,22 @@ gradlew.bat             text eol=crlf
 # =========================================================================
 # END OF FILE
 # =========================================================================
-Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Low_Poly_Coral.usdz filter=lfs diff=lfs merge=lfs -text
 Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Low_Poly_Coral_2.usdz filter=lfs diff=lfs merge=lfs -text
-Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Low_Poly_Coral_3.usdz filter=lfs diff=lfs merge=lfs -text
-Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Angelfish_Animated.usdz filter=lfs diff=lfs merge=lfs -text
-Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Moon_Jellyfish_Animated.usdz filter=lfs diff=lfs merge=lfs -text
 Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Manta_Ray_Animated.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Angelfish_Animated.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Blue_Coral.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Clownfish_Animated.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Materials filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Models filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Pavona_Coral.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Soft_Coral_Set.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Brain_Coral.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Fish_Animated.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Immersive.usda filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Low_Poly_Coral_3.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Octopus_Coral.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Low_Poly_Coral.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Moon_Jellyfish_Animated.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Scene.usda filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Shiny_Fish.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Spotted_Jellyfish_Animated.usdz filter=lfs diff=lfs merge=lfs -text

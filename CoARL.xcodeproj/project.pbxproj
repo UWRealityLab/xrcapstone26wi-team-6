@@ -18,11 +18,11 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
-		AD78F2232F295E13000F2250 /* PBXContainerItemProxy */ = {
+		AD110AFB2F58F95C008C30F4 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
-			containerPortal = AD78F2062F295E11000F2250 /* Project object */;
+			containerPortal = AD110ADE2F58F95B008C30F4 /* Project object */;
 			proxyType = 1;
-			remoteGlobalIDString = AD78F20D2F295E11000F2250;
+			remoteGlobalIDString = AD110AE52F58F95B008C30F4;
 			remoteInfo = CoARL;
 		};
 /* End PBXContainerItemProxy section */
@@ -40,25 +40,25 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		AD78F2282F295E13000F2250 /* Exceptions for "CoARL" folder in "CoARL" target */ = {
+		AD8A75B42F59090F00355D7C /* Exceptions for "CoARL" folder in "CoARL" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
 			);
-			target = AD78F20D2F295E11000F2250 /* CoARL */;
+			target = AD110AE52F58F95B008C30F4 /* CoARL */;
 		};
 /* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
-		AD78F2102F295E11000F2250 /* CoARL */ = {
+		AD110AE82F58F95B008C30F4 /* CoARL */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				AD78F2282F295E13000F2250 /* Exceptions for "CoARL" folder in "CoARL" target */,
+				AD8A75B42F59090F00355D7C /* Exceptions for "CoARL" folder in "CoARL" target */,
 			);
 			path = CoARL;
 			sourceTree = "<group>";
 		};
-		AD78F2252F295E13000F2250 /* CoARLTests */ = {
+		AD110AFD2F58F95C008C30F4 /* CoARLTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = CoARLTests;
 			sourceTree = "<group>";
@@ -66,15 +66,15 @@
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
-		AD78F20B2F295E11000F2250 /* Frameworks */ = {
+		AD110AE32F58F95B008C30F4 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				AD78F2142F295E11000F2250 /* RealityKitContent in Frameworks */,
+				AD110AEC2F58F95B008C30F4 /* RealityKitContent in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		AD78F21F2F295E13000F2250 /* Frameworks */ = {
+		AD110AF72F58F95C008C30F4 /* Frameworks */ = {
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -84,138 +84,123 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
-		AD78F2052F295E11000F2250 = {
+		AD110ADD2F58F95B008C30F4 = {
 			isa = PBXGroup;
 			children = (
-				4FF5616E2F4FE9A500D86DB3 /* Base.xcconfig */,
-				4FF561712F4FEA0B00D86DB3 /* Local.xcconfig */,
-				AD78F2102F295E11000F2250 /* CoARL */,
-				AD78F2112F295E11000F2250 /* Packages */,
-				AD78F2252F295E13000F2250 /* CoARLTests */,
-				AD78F20F2F295E11000F2250 /* Products */,
-				C0A1000300000001000C0EA1 /* CoralInfo */,
+				AD110AE82F58F95B008C30F4 /* CoARL */,
+				AD110AE92F58F95B008C30F4 /* Packages */,
+				AD110AFD2F58F95C008C30F4 /* CoARLTests */,
+				AD110AE72F58F95B008C30F4 /* Products */,
 			);
 			sourceTree = "<group>";
 		};
-		AD78F20F2F295E11000F2250 /* Products */ = {
+		AD110AE72F58F95B008C30F4 /* Products */ = {
 			isa = PBXGroup;
 			children = (
-				AD78F20E2F295E11000F2250 /* CoARL.app */,
-				AD78F2222F295E13000F2250 /* CoARLTests.xctest */,
+				AD110AE62F58F95B008C30F4 /* CoARL.app */,
+				AD110AFA2F58F95C008C30F4 /* CoARLTests.xctest */,
 			);
 			name = Products;
 			sourceTree = "<group>";
 		};
-		AD78F2112F295E11000F2250 /* Packages */ = {
+		AD110AE92F58F95B008C30F4 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				AD78F2122F295E11000F2250 /* RealityKitContent */,
+				AD110AEA2F58F95B008C30F4 /* RealityKitContent */,
 			);
 			path = Packages;
-			sourceTree = "<group>";
-		};
-		C0A1000300000001000C0EA1 /* CoralInfo */ = {
-			isa = PBXGroup;
-			children = (
-				C0A1000100000004000C0EA1 /* Blue_Coral.json */,
-				C0A1000100000001000C0EA1 /* Low_Poly_Coral.json */,
-				C0A1000100000002000C0EA1 /* Low_Poly_Coral_2.json */,
-				C0A1000100000003000C0EA1 /* Low_Poly_Coral_3.json */,
-			);
-			name = CoralInfo;
-			path = CoARL/CoralInfo;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
-		AD78F20D2F295E11000F2250 /* CoARL */ = {
+		AD110AE52F58F95B008C30F4 /* CoARL */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AD78F2292F295E13000F2250 /* Build configuration list for PBXNativeTarget "CoARL" */;
+			buildConfigurationList = AD110B012F58F95C008C30F4 /* Build configuration list for PBXNativeTarget "CoARL" */;
 			buildPhases = (
-				AD78F20A2F295E11000F2250 /* Sources */,
-				AD78F20B2F295E11000F2250 /* Frameworks */,
-				AD78F20C2F295E11000F2250 /* Resources */,
+				AD110AE22F58F95B008C30F4 /* Sources */,
+				AD110AE32F58F95B008C30F4 /* Frameworks */,
+				AD110AE42F58F95B008C30F4 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 			);
 			fileSystemSynchronizedGroups = (
-				AD78F2102F295E11000F2250 /* CoARL */,
+				AD110AE82F58F95B008C30F4 /* CoARL */,
 			);
 			name = CoARL;
 			packageProductDependencies = (
-				AD78F2132F295E11000F2250 /* RealityKitContent */,
+				AD110AEB2F58F95B008C30F4 /* RealityKitContent */,
 			);
 			productName = CoARL;
-			productReference = AD78F20E2F295E11000F2250 /* CoARL.app */;
+			productReference = AD110AE62F58F95B008C30F4 /* CoARL.app */;
 			productType = "com.apple.product-type.application";
 		};
-		AD78F2212F295E13000F2250 /* CoARLTests */ = {
+		AD110AF92F58F95C008C30F4 /* CoARLTests */ = {
 			isa = PBXNativeTarget;
-			buildConfigurationList = AD78F22E2F295E13000F2250 /* Build configuration list for PBXNativeTarget "CoARLTests" */;
+			buildConfigurationList = AD110B062F58F95C008C30F4 /* Build configuration list for PBXNativeTarget "CoARLTests" */;
 			buildPhases = (
-				AD78F21E2F295E13000F2250 /* Sources */,
-				AD78F21F2F295E13000F2250 /* Frameworks */,
-				AD78F2202F295E13000F2250 /* Resources */,
+				AD110AF62F58F95C008C30F4 /* Sources */,
+				AD110AF72F58F95C008C30F4 /* Frameworks */,
+				AD110AF82F58F95C008C30F4 /* Resources */,
 			);
 			buildRules = (
 			);
 			dependencies = (
-				AD78F2242F295E13000F2250 /* PBXTargetDependency */,
+				AD110AFC2F58F95C008C30F4 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
-				AD78F2252F295E13000F2250 /* CoARLTests */,
+				AD110AFD2F58F95C008C30F4 /* CoARLTests */,
 			);
 			name = CoARLTests;
 			packageProductDependencies = (
 			);
 			productName = CoARLTests;
-			productReference = AD78F2222F295E13000F2250 /* CoARLTests.xctest */;
+			productReference = AD110AFA2F58F95C008C30F4 /* CoARLTests.xctest */;
 			productType = "com.apple.product-type.bundle.unit-test";
 		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
-		AD78F2062F295E11000F2250 /* Project object */ = {
+		AD110ADE2F58F95B008C30F4 /* Project object */ = {
 			isa = PBXProject;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastSwiftUpdateCheck = 2620;
 				LastUpgradeCheck = 2620;
 				TargetAttributes = {
-					AD78F20D2F295E11000F2250 = {
+					AD110AE52F58F95B008C30F4 = {
 						CreatedOnToolsVersion = 26.2;
 					};
-					AD78F2212F295E13000F2250 = {
+					AD110AF92F58F95C008C30F4 = {
 						CreatedOnToolsVersion = 26.2;
-						TestTargetID = AD78F20D2F295E11000F2250;
+						TestTargetID = AD110AE52F58F95B008C30F4;
 					};
 				};
 			};
-			buildConfigurationList = AD78F2092F295E11000F2250 /* Build configuration list for PBXProject "CoARL" */;
+			buildConfigurationList = AD110AE12F58F95B008C30F4 /* Build configuration list for PBXProject "CoARL" */;
 			developmentRegion = en;
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				en,
 				Base,
 			);
-			mainGroup = AD78F2052F295E11000F2250;
+			mainGroup = AD110ADD2F58F95B008C30F4;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = AD78F20F2F295E11000F2250 /* Products */;
+			productRefGroup = AD110AE72F58F95B008C30F4 /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
-				AD78F20D2F295E11000F2250 /* CoARL */,
-				AD78F2212F295E13000F2250 /* CoARLTests */,
+				AD110AE52F58F95B008C30F4 /* CoARL */,
+				AD110AF92F58F95C008C30F4 /* CoARLTests */,
 			);
 		};
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		AD78F20C2F295E11000F2250 /* Resources */ = {
+		AD110AE42F58F95B008C30F4 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -227,26 +212,24 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		AD78F2202F295E13000F2250 /* Resources */ = {
+		AD110AF82F58F95C008C30F4 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4FF561722F4FEA0B00D86DB3 /* Local.xcconfig in Resources */,
-				4FF561702F4FE9A500D86DB3 /* Base.xcconfig in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		AD78F20A2F295E11000F2250 /* Sources */ = {
+		AD110AE22F58F95B008C30F4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
-		AD78F21E2F295E13000F2250 /* Sources */ = {
+		AD110AF62F58F95C008C30F4 /* Sources */ = {
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -256,17 +239,16 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
-		AD78F2242F295E13000F2250 /* PBXTargetDependency */ = {
+		AD110AFC2F58F95C008C30F4 /* PBXTargetDependency */ = {
 			isa = PBXTargetDependency;
-			target = AD78F20D2F295E11000F2250 /* CoARL */;
-			targetProxy = AD78F2232F295E13000F2250 /* PBXContainerItemProxy */;
+			target = AD110AE52F58F95B008C30F4 /* CoARL */;
+			targetProxy = AD110AFB2F58F95C008C30F4 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
 /* Begin XCBuildConfiguration section */
-		AD78F22A2F295E13000F2250 /* Debug */ = {
+		AD110B022F58F95C008C30F4 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4FF5616E2F4FE9A500D86DB3 /* Base.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -275,11 +257,10 @@
 				DEVELOPMENT_TEAM = 2JCN43PSVP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "$(TARGET_NAME)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "";
-				INFOPLIST_KEY_LSApplicationCategoryType = "";
-				INFOPLIST_KEY_NSHandsTrackingUsageDescription = "Hand tracking to grab fish";
-				INFOPLIST_KEY_NSWorldSensingUsageDescription = "Sensing planes to place coral";
+				INFOPLIST_FILE = CoARL/Info.plist;
+				INFOPLIST_KEY_NSHandsTrackingUsageDescription = "Tracking hands to grab fish";
+				INFOPLIST_KEY_NSWorldSensingUsageDescription = "Sense planes to place detected coral";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -298,9 +279,8 @@
 			};
 			name = Debug;
 		};
-		AD78F22B2F295E13000F2250 /* Release */ = {
+		AD110B032F58F95C008C30F4 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4FF5616E2F4FE9A500D86DB3 /* Base.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
@@ -309,11 +289,10 @@
 				DEVELOPMENT_TEAM = 2JCN43PSVP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
-				INFOPLIST_FILE = "$(TARGET_NAME)/Info.plist";
-				INFOPLIST_KEY_CFBundleDisplayName = "";
-				INFOPLIST_KEY_LSApplicationCategoryType = "";
-				INFOPLIST_KEY_NSHandsTrackingUsageDescription = "Hand tracking to grab fish";
-				INFOPLIST_KEY_NSWorldSensingUsageDescription = "Sensing planes to place coral";
+				INFOPLIST_FILE = CoARL/Info.plist;
+				INFOPLIST_KEY_NSHandsTrackingUsageDescription = "Tracking hands to grab fish";
+				INFOPLIST_KEY_NSWorldSensingUsageDescription = "Sense planes to place detected coral";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				LD_RUNPATH_SEARCH_PATHS = (
 					"$(inherited)",
 					"@executable_path/Frameworks",
@@ -332,9 +311,8 @@
 			};
 			name = Release;
 		};
-		AD78F22C2F295E13000F2250 /* Debug */ = {
+		AD110B042F58F95C008C30F4 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4FF5616E2F4FE9A500D86DB3 /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -368,7 +346,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = dwarf;
-				DEVELOPMENT_TEAM = ABC123XYZ;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -398,9 +375,8 @@
 			};
 			name = Debug;
 		};
-		AD78F22D2F295E13000F2250 /* Release */ = {
+		AD110B052F58F95C008C30F4 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4FF5616E2F4FE9A500D86DB3 /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -434,7 +410,6 @@
 				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
-				DEVELOPMENT_TEAM = ABC123XYZ;
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_USER_SCRIPT_SANDBOXING = YES;
@@ -457,9 +432,8 @@
 			};
 			name = Release;
 		};
-		AD78F22F2F295E13000F2250 /* Debug */ = {
+		AD110B072F58F95C008C30F4 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4FF5616E2F4FE9A500D86DB3 /* Base.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -467,7 +441,7 @@
 				DEVELOPMENT_TEAM = 8S97R84DZ5;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = vrcapstone26.team6.CoARL;
+				PRODUCT_BUNDLE_IDENTIFIER = team6.CoARLTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SUPPORTED_PLATFORMS = "xros xrsimulator";
@@ -481,9 +455,8 @@
 			};
 			name = Debug;
 		};
-		AD78F2302F295E13000F2250 /* Release */ = {
+		AD110B082F58F95C008C30F4 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 4FF5616E2F4FE9A500D86DB3 /* Base.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -491,7 +464,7 @@
 				DEVELOPMENT_TEAM = 8S97R84DZ5;
 				GENERATE_INFOPLIST_FILE = YES;
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = vrcapstone26.team6.CoARL;
+				PRODUCT_BUNDLE_IDENTIFIER = team6.CoARLTests;
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = NO;
 				SUPPORTED_PLATFORMS = "xros xrsimulator";
@@ -508,29 +481,29 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
-		AD78F2092F295E11000F2250 /* Build configuration list for PBXProject "CoARL" */ = {
+		AD110AE12F58F95B008C30F4 /* Build configuration list for PBXProject "CoARL" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				AD78F22C2F295E13000F2250 /* Debug */,
-				AD78F22D2F295E13000F2250 /* Release */,
+				AD110B042F58F95C008C30F4 /* Debug */,
+				AD110B052F58F95C008C30F4 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AD78F2292F295E13000F2250 /* Build configuration list for PBXNativeTarget "CoARL" */ = {
+		AD110B012F58F95C008C30F4 /* Build configuration list for PBXNativeTarget "CoARL" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				AD78F22A2F295E13000F2250 /* Debug */,
-				AD78F22B2F295E13000F2250 /* Release */,
+				AD110B022F58F95C008C30F4 /* Debug */,
+				AD110B032F58F95C008C30F4 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
-		AD78F22E2F295E13000F2250 /* Build configuration list for PBXNativeTarget "CoARLTests" */ = {
+		AD110B062F58F95C008C30F4 /* Build configuration list for PBXNativeTarget "CoARLTests" */ = {
 			isa = XCConfigurationList;
 			buildConfigurations = (
-				AD78F22F2F295E13000F2250 /* Debug */,
-				AD78F2302F295E13000F2250 /* Release */,
+				AD110B072F58F95C008C30F4 /* Debug */,
+				AD110B082F58F95C008C30F4 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
@@ -538,11 +511,11 @@
 /* End XCConfigurationList section */
 
 /* Begin XCSwiftPackageProductDependency section */
-		AD78F2132F295E11000F2250 /* RealityKitContent */ = {
+		AD110AEB2F58F95B008C30F4 /* RealityKitContent */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = RealityKitContent;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};
-	rootObject = AD78F2062F295E11000F2250 /* Project object */;
+	rootObject = AD110ADE2F58F95B008C30F4 /* Project object */;
 }

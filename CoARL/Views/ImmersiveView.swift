@@ -10,48 +10,85 @@ import ARKit
 import RealityKit
 import RealityKitContent
 
+struct FishData {
+    let text: String
+}
+
+func handOrientation() -> simd_quatf? {
+    guard let hand = HandTrackingSystem.latestRightHand,
+          let skeleton = hand.handSkeleton else { return nil }
+
+    // hand orientation
+    //    let transform = hand.originFromAnchorTransform
+    //    return simd_quatf(transform)
+    
+    // get wrist rotation
+    let wrist = skeleton.joint(.wrist)
+    let jointMatrix =
+        hand.originFromAnchorTransform *
+        wrist.anchorFromJointTransform
+
+    return simd_quatf(jointMatrix)
+}
+
 struct ImmersiveView: View {
     @State private var placementManager: PlacementManager?
     @State private var pathManager: PathManager?
+    @State private var grabbedEntity: Entity? = nil
+    @State private var showFishPanel: Bool = false
+    @State private var panelEntity: Entity? = nil
+    @State private var activeFishData: FishData? = nil
+    @State private var lastHandRotation: simd_quatf? = nil
+    
+    // We keep a reference to a head anchor just to find the user's position
+//    @State private var headTracker = AnchorEntity(.head)
+//    @State private var headTrackingContainer = Entity()
+    @State private var headTransform: Transform = Transform();
+    
     var appState: AppState
-
-    // Add the environment dismiss handler so we can close the immersive space
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
 
     var body: some View {
         RealityView { content, attachments in
+            // Register Components
             SwimmingComponent.registerComponent()
             StationaryComponent.registerComponent()
             PointToPointComponent.registerComponent()
             SwimmingSystem.registerSystem()
-
-            print("Registered components")
-
-            // 1. Initialize the manager(s)
+            HandTrackingSystem.registerSystem()
+            
             let placementManager = PlacementManager(appState: appState)
             self.placementManager = placementManager
-
-            print("Init placement manager")
-
             let pathManager = PathManager(appState: appState)
             self.pathManager = pathManager
-
-            print("Init path manager")
-
-            // 2. Add the root entity where all fish will be placed
-            // Note: You need to make 'rootEntity' internal or public in PlacementManager
+            
             content.add(placementManager.rootEntity)
             content.add(pathManager.rootEntity)
-
-            print("Added root entities")
-
-            // 3. Add the underwater blue filter
             content.add(createUnderwaterFilter())
 
-            print("Created underwater filter")
+            // 1. Add the head tracker to the scene (it's invisible)\
+            let headAnchor = AnchorEntity(.head)
+            headAnchor.anchoring.trackingMode = .continuous
+            content.add(headAnchor)
 
-            // Tell AppState we are live
+            // 2. Setup the panel in World Space
+            if let fishPanelEntity = attachments.entity(for: "fishPanel") {
+                // 2. Make the panel a CHILD of the head tracker
+                headAnchor.addChild(fishPanelEntity)
+                
+                // 3. Set its position relative to your face
+                // (X: 0 = centered, Y: -0.2 = slightly down, Z: -1.0 = 1 meter forward)
+                fishPanelEntity.position = SIMD3<Float>(0, -0.2, -1.0)
+                
+                // 4. (Optional) Add a billboard component so it always faces your eyes perfectly
+                fishPanelEntity.components.set(BillboardComponent())
+                
+                fishPanelEntity.isEnabled = false
+                self.panelEntity = fishPanelEntity
+            }
+            
             appState.immersiveSpaceOpened(with: placementManager, and: pathManager)
+            
         } update: { content, attachments in
             guard let placementManager else { return }
             for panel in placementManager.activeInfoPanels {
@@ -73,6 +110,12 @@ struct ImmersiveView: View {
             }
             print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
         } attachments: {
+            Attachment(id: "fishPanel") {
+                FishInfoPanel(isShowing: $showFishPanel, data: activeFishData)
+                    .opacity(showFishPanel ? 1.0 : 0.0)
+                    .allowsHitTesting(showFishPanel)
+            }
+            
             if let placementManager {
                 ForEach(placementManager.activeInfoPanels) { panel in
                     Attachment(id: panel.id) {
@@ -104,29 +147,95 @@ struct ImmersiveView: View {
                     .shadow(radius: 2)
                     .padding(20)
             }
-            .accessibilityLabel("Exit Immersive Space")
         }
-        .onDisappear {
-            // Ensure app state is cleaned up if the immersive space is dismissed by other means
-            appState.didLeaveImmersiveSpace()
-        }
+        .gesture(
+            DragGesture()
+                .targetedToAnyEntity()
+                .onChanged { value in
+                    let root = controlRoot(for: value.entity)
+                    
+                    // Only proceed if the entity has a fish related
+                    guard root.components.has(InfoComponent.self) else { return }
+
+                    if grabbedEntity == nil {
+                        grabbedEntity = root
+                        root.components.set(GrabbedComponent())
+                        
+                        if let hand = HandTrackingSystem.latestRightHand {
+                            lastHandRotation = simd_quatf(hand.originFromAnchorTransform)
+                        }
+                        
+                        // 3. Positioning Logic: Snap to user's current view
+                        if let panel = panelEntity {
+                            panel.isEnabled = true
+                            showFishPanel = true
+                            
+                            if let fishComp = root.components[InfoComponent.self] {
+                                self.activeFishData = FishData(
+                                    text: fishComp.text
+                                )
+                            }
+                            
+                        }
+                        
+                        // (Pause fish animation logic...)
+                        if var swim = root.components[SwimmingComponent.self] {
+                            swim.animationController?.speed = 0
+                            root.components[SwimmingComponent.self] = swim
+                        }
+                        
+                        if var ptp = root.components[PointToPointComponent.self] {
+                            ptp.animationController?.speed = 0
+                            root.components[PointToPointComponent.self] = ptp
+                        }
+                    }
+
+                    guard grabbedEntity == root else { return }
+
+                    if let parent = root.parent {
+
+                        // 1. Update rotation first
+                        if let hand = HandTrackingSystem.latestRightHand {
+
+                            let currentHandRot = simd_quatf(hand.originFromAnchorTransform)
+
+                            if let lastRot = lastHandRotation {
+
+                                let delta = currentHandRot * lastRot.inverse
+
+                                root.orientation = delta * root.orientation
+                            }
+
+                            lastHandRotation = currentHandRot
+                        }
+
+                        // 2. Then update position
+                        root.position = value.convert(value.location3D, from: .local, to: parent)
+                    }
+                }
+                .onEnded { value in
+                    // (Resume fish animation logic...)
+                    let root = controlRoot(for: value.entity)
+                    if var swim = root.components[SwimmingComponent.self] {
+                        swim.animationController?.speed = 1
+                        root.components[SwimmingComponent.self] = swim
+                    }
+                    
+                    if var ptp = root.components[PointToPointComponent.self] {
+                        ptp.animationController?.speed = 1
+                        root.components[PointToPointComponent.self] = ptp
+                    }
+                    
+                    root.components.remove(GrabbedComponent.self)
+                    grabbedEntity = nil
+                }
+        )
         .task {
             // 3. Start the ARKit Session for Plane Detection
             let planeData = PlaneDetectionProvider(alignments: [.horizontal])
             let worldTracking = WorldTrackingProvider()
             let roomTracking = RoomTrackingProvider()
             let sceneReconstruction = SceneReconstructionProvider()
-
-//            do {
-//                try await appState.arkitSession.run([planeData])
-//                // 4. Feed the updates to your PlacementManager
-//                for await update in planeData.anchorUpdates {
-//                    if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
-//                        continue
-//                    }
-//                    await placementManager?.handlePlaneUpdate(update)
-//                }
-
             do {
                 try await appState.arkitSession.run([
                     planeData,
@@ -140,6 +249,7 @@ struct ImmersiveView: View {
                         if ![.floor, .table, .seat].contains(update.anchor.surfaceClassification) {
                             continue
                         }
+//                        print("Detected a plane")
                         await placementManager?.handlePlaneUpdate(update)
                     }
                 }
@@ -147,7 +257,10 @@ struct ImmersiveView: View {
                 Task {
                     for await update in worldTracking.anchorUpdates {
                         // This is where you'd update your collision meshes
-                        await pathManager?.handleWorldUpdate(update)
+//                        let deviceAnchor = worldTracking.queryDeviceAnchor(atTimestamp: CACurrentMediaTime())
+//                        self.headTransform = Transform(matrix: deviceAnchor?.originFromAnchorTransform ?? .identity)
+                        await pathManager?.handleWorldUpdate(update);
+                        
                     }
                 }
                 
@@ -171,4 +284,72 @@ struct ImmersiveView: View {
             }
         }
     }
+    
 }
+
+// Helper to find the root fish entity
+private func controlRoot(for entity: Entity) -> Entity {
+    var current: Entity? = entity
+    while let e = current {
+        if e.components.has(SwimmingComponent.self) || e.components.has(PointToPointComponent.self) || e.components.has(StationaryComponent.self) {
+            return e
+        }
+        current = e.parent
+    }
+    return entity
+}
+
+private struct FishInfoPanel: View {
+    @Binding var isShowing: Bool
+//    @Binding var data: FishData?
+    let data: FishData?
+
+    var body: some View {
+        VStack(spacing: 12) {
+            HStack {
+                Text("What am I??")
+                    .font(.title2).bold()
+                Spacer()
+                Button {
+                    isShowing = false
+                } label: {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.title2)
+                }
+                .buttonStyle(.plain)
+            }
+            .padding(.horizontal, 16)
+            .padding(.top, 12)
+
+            Divider().opacity(0.3)
+
+            ScrollView {
+                VStack(alignment: .leading, spacing: 12) {
+//                    Text("While you’re dragging, the fish’s AI is paused. Drop it anywhere to resume.")
+//                    Text("Tips")
+//                        .font(.headline)
+//                    Text("• Drag to reposition\n• Release to set a new path\n• Avoid colliding with coral")
+                    Text(data?.text ?? "No fish data lolll")
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(16)
+            }
+            .frame(maxHeight: 240)
+
+            HStack {
+                Spacer()
+                Button("Dismiss") {
+                    isShowing = false
+                }
+                .buttonStyle(.borderedProminent)
+            }
+            .padding(16)
+        }
+        .frame(width: 500)
+        .background(.ultraThinMaterial)
+        .glassBackgroundEffect()
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .padding(.bottom, 24)
+    }
+}
+

@@ -11,6 +11,41 @@ import RealityKitContent
 import ARKit
 import simd
 
+let assetNameToInfo: [String : String] = [
+    "Angelfish_Animated": """
+    There are over 80 angelfish species worldwide
+
+    Unlike schooling fish, angelfish are often territorial and prefer to roam alone or in pairs, defending their feeding grounds from other reef fish.
+
+    Angelfish are found in tropical and subtropical waters around coral reefs, including the Great Barrier Reef, the Indo-Pacific, and the Caribbean. They prefer shallow lagoons, reef walls, and deep coral structures, where they can find food and shelter.
+
+    Angelfish come in various hues, from vibrant oranges and yellows to deep blues and purples. 
+
+    They are a visual delight crucial to maintaining the delicate balance of the Great Barrier Reef’s ecosystem. As herbivores, they feed on algae that can otherwise overgrow and harm the coral. This makes them valuable caretakers of the reef, ensuring its health and vitality. They also feed on sponges, plankton, and small invertebrates
+
+    Many angelfish species undergo dramatic colour changes as they mature. Juveniles often have completely different patterns from adults, which helps them blend into different parts of the reef as they grow.
+
+    Most angelfish are territorial and independent, preferring to swim alone or in pairs rather than in large schools. Some species form monogamous pairs, defending their feeding areas together, while others establish hierarchies within small groups.
+    """,
+    "Clownfish_Animated": """
+    Clownfish survive in a mutually assistive symbiotic relationship with anemone. The anemone protect the clownfish from predators and provide food scraps. In return, the clownfish uses its bright colours to lure fish into the anemone, where they are killed by the anemone’s poison and eaten. The clownfish also fertilises the anemone with its faeces.
+    They’re included in the Great Barrier Reef’s “Great Eight”, an exclusive group reserved only for manta rays, giant cod, potato cod, Maori wrasse, sharks, turtles, whales and… the mighty clown fish.
+
+
+    Female clownfish are the dominant sex of the species and are actually larger than males.
+
+    Clownfish are a protandrous hermaphrodite – if the female clownfish dies, the male will change its sex to female and stay female for the rest of its life.
+
+    Clownfish are aggressively territorial of their anemone, and have a symbiotic relationship with it. They will protect their home from prying fish that like to eat anemone tentacles. The anemone venom protects the clownfish from their predators, and the clownfish are protected from anemone stings by their mucus.
+
+    Like penguins, male clownfish look after the fertilised eggs. They’ll spend their time gently fanning the eggs to move them around, ensuring that each one gets enough oxygen.
+
+    """,
+    "Moon_Jellyfish_Animated": "The moon jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter. There are actually 28 subspecies, and they are hard to distinguish without genetic testing. Their sting has only a mild effect.",
+    "Spotted_Jellyfish_Animated": "Instead of a single mouth, the spotted jellyfish has many small openings on its oral arms that capture small animal plankton",
+    "Manta_Ray_Animated" : "Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front."
+]
+
 // MARK: - Components
 struct SwimmingComponent: Component {
     var p0, p1, p2, p3: SIMD3<Float>
@@ -57,9 +92,37 @@ struct RoomAnchorComponent: Component {
     }
 }
 
+struct InfoComponent: Component {
+    var text: String
+}
+
 struct CoralComponent: Component { }
 
-let fishCollisionGroup = CollisionGroup(rawValue: 1 << 29)
+struct GrabbedComponent: Component {} // if an obj has this, then it's actively grabbed
+
+/// A component that handles gesture logic for an entity.
+public struct GestureComponent: Component, Codable {
+    
+    /// A Boolean value that indicates whether a gesture can drag the entity.
+    public var canDrag: Bool = true
+    
+    /// ...
+    
+    /// A Boolean value that indicates whether a gesture can scale the entity.
+    public var canScale: Bool = true
+    
+    /// A Boolean value that indicates whether a gesture can rotate the entity.
+    public var canRotate: Bool = true
+    
+    /// A Boolean value that indicates whether the drag gesture can move the object in an arc, similar to dragging windows or moving the keyboard.
+    public var pivotOnDrag: Bool = true
+    
+    /// A Boolean value that indicates whether a pivot drag keeps the orientation toward the
+    /// viewer throughout the drag gesture.
+    ///
+    /// The property only applies when `pivotOnDrag` is `true`.
+    public var preserveOrientationOnPivotDrag: Bool = true
+}
 
 enum MotionStyle {
     case stationary, moving, ptp, gliding
@@ -101,11 +164,12 @@ struct MotionDescriptor {
 
 func randomPointInside(anchor: RoomAnchor) -> SIMD3<Float> {
     while true {
-        let x = Float.random(in: -10...10)
-        let y = Float.random(in: -10...10)
-        let z = Float.random(in: -10...10)
+        let x = Float.random(in: -5...5)
+        let y = Float.random(in: -5...5)
+        let z = Float.random(in: -5...5)
         
         let pt = SIMD3<Float>(x, y, z)
+        
         if anchor.contains(pt) {
             return pt
         }
@@ -239,6 +303,9 @@ class SwimmingSystem: System {
         guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
 
         for entity in fishEntities {
+            guard !entity.components.has(GrabbedComponent.self) else {
+                continue
+            }
             guard var swim = entity.components[SwimmingComponent.self] else { continue }
 
             // A. Progress along path
@@ -261,6 +328,16 @@ class SwimmingSystem: System {
             
             // Calculate Position
             var currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
+            
+            // 2. SMOOTHING: If 't' is very low (just started), blend the position
+//            var currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
+            
+            // If the fish is far from the Bezier start (p0), lerp it over a few frames
+            if distance(entity.position, currentPos) > 0.01 {
+                // This 'mix' prevents the snap by sliding the fish to the path over ~10 frames
+                currentPos = simd_mix(entity.position, currentPos, [0.1, 0.1, 0.1])
+            }
+            
             let nextPos = cubicBezier(t: min(swim.t + 0.05, 1.0), p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
             
             // Basic Avoidance
@@ -299,6 +376,9 @@ class SwimmingSystem: System {
         }
         
         for entity in ptpEntities {
+            guard !entity.components.has(GrabbedComponent.self) else {
+                continue
+            }
             guard var ptp = entity.components[PointToPointComponent.self] else { continue }
             
             let position = entity.position
@@ -346,6 +426,9 @@ class SwimmingSystem: System {
         }
         
         for entity in stationaryEntities {
+            guard !entity.components.has(GrabbedComponent.self) else {
+                continue
+            }
             guard var stationary = entity.components[StationaryComponent.self] else { continue }
             
             if stationary.animationController != nil {
@@ -363,6 +446,9 @@ class SwimmingSystem: System {
         }
         
         for entity in glidingEntities {
+            guard !entity.components.has(GrabbedComponent.self) else {
+                continue
+            }
             guard var gliding = entity.components[GlidingComponent.self] else { continue }
             
             let deltaTime = Float(context.deltaTime)
@@ -394,6 +480,16 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: R
     let fish = template.clone(recursive: true)
     
     fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
+    
+    // set up Interaction on the parent
+    // allow indirect interaction type
+    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
+
+    // generate collisions shape matches the visual size you expect
+    fish.generateCollisionShapes(recursive: true)
+    
+    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
+    
     // Assign individual starting paths
     var initialPath = generateCubicPath(lastPath: nil, in: anchor)
     // Optional: Start their individual animations
@@ -410,21 +506,21 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: R
     fish.components[SwimmingComponent.self] = initialPath
     fish.position = initialPath.p0
 
-    // Add collision for gaze raycast targeting
-    let bounds = fish.visualBounds(relativeTo: nil)
-    fish.components.set(
-        CollisionComponent(
-            shapes: [ShapeResource.generateBox(size: bounds.extents)],
-            isStatic: true,
-            filter: CollisionFilter(group: fishCollisionGroup, mask: .all)
-        )
-    )
-
     return fish
 }
 
 func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
     let fish = template.clone(recursive: true)
+
+    // set up Interaction on the parent
+    // allow indirect interaction type
+    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
+
+    // generate collisions shape matches the visual size you expect
+    fish.generateCollisionShapes(recursive: true)
+
+    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
+
     fish.name = motionDescriptor.displayName
 
     // Assign individual starting paths
@@ -432,7 +528,7 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
         minSpeed: motionDescriptor.minStepSpeed!,
         maxSpeed: motionDescriptor.maxStepSpeed!
     )
-    
+
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())
         // Store it back in the component
@@ -454,6 +550,15 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
     print("Setting up clownfish")
     let fish = template.clone(recursive: true)
     fish.name = motionDescriptor.displayName
+    
+    // set up Interaction on the parent
+    // allow indirect interaction type
+    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
+
+    // generate collisions shape matches the visual size you expect
+    fish.generateCollisionShapes(recursive: true)
+    
+    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
     
     let startPosition = randomPointInside(anchor: anchor)
     fish.position = startPosition
@@ -493,14 +598,6 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
     
 //    let physicsMaterial = PhysicsMaterialResource.generate(restitution: 0.0)
     let bounds = fish.visualBounds(relativeTo: nil)
-    
-    fish.components.set(
-        CollisionComponent(
-            shapes: [ShapeResource.generateBox(size: bounds.extents)],
-            isStatic: true,
-            filter: CollisionFilter(group: fishCollisionGroup, mask: .all)
-        )
-    )
     let uiOrigin = Entity()
     fish.addChild(uiOrigin)
     
@@ -511,8 +608,17 @@ func setUpGliding(template: Entity, motionDescriptor: MotionDescriptor, anchor: 
     let fish = template.clone(recursive: true)
     fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
     
+    // set up Interaction on the parent
+    // allow indirect interaction type
+    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
+
+    // generate collisions shape matches the visual size you expect
+    fish.generateCollisionShapes(recursive: true)
+    
     var startPosition = randomPointInside(anchor: anchor)
     startPosition.y = 2
+    
+    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
     
     fish.components[GlidingComponent.self] = GlidingComponent(
         timeOutsideRoom: 0,
