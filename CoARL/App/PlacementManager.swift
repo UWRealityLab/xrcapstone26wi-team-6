@@ -12,6 +12,33 @@ struct ModelDescriptor {
     let density: Float       // objects per m²
 }
 
+struct CoralInfo: Decodable {
+    let name: String
+    let assetName: String
+    let funFacts: [String]
+}
+
+struct CoralInfoData: Identifiable {
+    let id: String
+    let modelFileName: String
+    let displayName: String
+    let funFact: String
+
+    init(id: String, modelFileName: String) {
+        self.id = id
+        self.modelFileName = modelFileName
+        if let url = Bundle.main.url(forResource: modelFileName, withExtension: "json"),
+           let data = try? Data(contentsOf: url),
+           let info = try? JSONDecoder().decode(CoralInfo.self, from: data) {
+            self.displayName = info.name
+            self.funFact = info.funFacts.randomElement() ?? info.name
+        } else {
+            self.displayName = modelFileName
+            self.funFact = modelFileName
+        }
+    }
+}
+
 struct TrackedPlane {
     var anchor: PlaneAnchor
     let entity = Entity()
@@ -35,7 +62,12 @@ final class PlacementManager {
     private var appState: AppState?
     public let debug = false
     private var bubbleGenerator: BubbleGenerator?
-    
+
+    var activeInfoPanels: [CoralInfoData] = []
+    var coralEntityMap: [String: StaticPlacedObject] = [:]
+
+    private let panelAutoCloseDuration: TimeInterval = 10.0
+
     // Adjust these
     private let stabilityThreshold: Float = 0.05       // 5% change in size
     private let stabilityTime: TimeInterval = 0.5      // seconds
@@ -183,7 +215,7 @@ final class PlacementManager {
             let descriptor = object.descriptor
             let planeDensity = planeTypeDensities[
                 trackedPlane.anchor.surfaceClassification,
-                default: 0.5
+                default: 0.25
             ]
             let planeArea = trackedPlane.area()
             let finalCount = Int(planeArea * descriptor.density * planeDensity)
@@ -212,8 +244,11 @@ final class PlacementManager {
                 let scaleFactor = targetSizeInMeters / largestDimension
                 
                 let finalRot = Float.random(in: 0...(2 * .pi))
-                animateCoralGrowthWithRotation(coral, targetScale: scaleFactor, finalRotation: finalRot)
-                
+                let animDuration = animateCoralGrowthWithRotation(coral, targetScale: scaleFactor, finalRotation: finalRot)
+
+                // Store coral info for later use (panels start closed)
+                coralEntityMap[coral.name] = coral
+
                 // Wait 0.1 seconds before spawning the next one
                 try? await Task.sleep(nanoseconds: 100_000_000)
                 
@@ -225,39 +260,46 @@ final class PlacementManager {
         }
     }
     
-    private func addFishToPlane(to trackedPlane: TrackedPlane) async {
-//        let fishes = ["Shiny_Fish"]
-//        for fishName in fishes {
-//            let yAxis: SIMD3<Float> = [0, 1, 0]
-//            let radius = Double.random(in: 0.5...1.0)
-//            let startingPosition: SIMD3<Float> = [Float(radius), 0, 0]
-//
-//            let orbit = OrbitAnimation(
-//                name: "orbit",
-//                duration: radius * Double.random(in: 5...10),
-//                axis: yAxis,
-//                startTransform: Transform(translation: startingPosition),
-//                spinClockwise: true,
-//                orientToPath: true,
-//                rotationCount: 1,
-//                bindTarget: .transform,
-//                isAdditive: true
-//            )
-//            
-//            do {
-//                let orbitAnim = try AnimationResource.generate(with: orbit)
-//                if let entity = try? await Entity(named: fishName, in: realityKitContentBundle) {
-//                    print("Adding child")
-//                    entity.transform.translation = trackedPlane.entity.position
-//                    trackedPlane.entity.addChild(entity)
-//                }
-//            } catch {
-//                print("Failed to generate orbit anim")
-//            }
-//        }
+    // MARK: - Coral Info Panel
+
+    /// Called when the user taps a coral via system eye tracking + tap gesture.
+    func handleCoralTap(_ entity: Entity) {
+        // Walk up hierarchy to find the StaticPlacedObject
+        var current: Entity? = entity
+        while let e = current {
+            if let coral = e as? StaticPlacedObject,
+               coralEntityMap.values.contains(where: { $0 === coral }) {
+                let coralId = coral.name
+                // Toggle: close if already open, otherwise open
+                if activeInfoPanels.contains(where: { $0.id == coralId }) {
+                    closeCoralInfo(id: coralId)
+                } else {
+                    let data = CoralInfoData(id: coralId, modelFileName: coral.descriptor.fileName)
+                    openCoralInfo(data)
+                }
+                return
+            }
+            current = e.parent
+        }
     }
 
-    private func animateCoralGrowthWithRotation(_ coral: Entity, targetScale: Float, finalRotation: Float) {
+    func openCoralInfo(_ data: CoralInfoData) {
+        activeInfoPanels.append(data)
+        print("[CoralInfo] Opened panel for '\(data.modelFileName)', total active: \(activeInfoPanels.count)")
+        // Auto-close after 30 seconds
+        let panelId = data.id
+        Task {
+            try? await Task.sleep(nanoseconds: UInt64(panelAutoCloseDuration * 1_000_000_000))
+            closeCoralInfo(id: panelId)
+        }
+    }
+
+    func closeCoralInfo(id: String) {
+        activeInfoPanels.removeAll { $0.id == id }
+    }
+
+    @discardableResult
+    private func animateCoralGrowthWithRotation(_ coral: Entity, targetScale: Float, finalRotation: Float) -> Double {
         // 1. The "Stand Up" rotation: Convert Y-up model to Z-up anchor
         let standUpRotation = simd_quatf(angle: .pi / 2, axis: [1, 0, 0])
         
@@ -276,12 +318,14 @@ final class PlacementManager {
         var finalTransform = coral.transform
         finalTransform.scale = [targetScale, targetScale, targetScale]
         finalTransform.rotation = combinedFinalRotation
-        
+
         // 5. Animate
+        let duration = Double.random(in: 1.0...2.0)
         coral.move(to: finalTransform,
                    relativeTo: coral.parent,
-                   duration: Double.random(in: 1.0...2.0),
+                   duration: duration,
                    timingFunction: .easeInOut)
+        return duration
     }
 }
 
