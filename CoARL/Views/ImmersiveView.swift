@@ -101,7 +101,7 @@ struct ImmersiveView: View {
                     }
                 }
             }
-//            print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
+            print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
         } attachments: {
             Attachment(id: "fishPanel") {
                 FishInfoPanel(isShowing: $showFishPanel, data: activeFishData)
@@ -159,17 +159,17 @@ struct ImmersiveView: View {
                         }
                         
                         // 3. Positioning Logic: Snap to user's current view
-                        if let panel = panelEntity {
-                            panel.isEnabled = true
-                            showFishPanel = true
-                            
-                            if let fishComp = root.components[InfoComponent.self] {
-                                self.activeFishData = FishData(
-                                    text: fishComp.text
-                                )
-                            }
-                            
-                        }
+//                        if let panel = panelEntity {
+//                            panel.isEnabled = true
+//                            showFishPanel = true
+//                            
+//                            if let fishComp = root.components[InfoComponent.self] {
+//                                self.activeFishData = FishData(
+//                                    text: fishComp.text
+//                                )
+//                            }
+//                            
+//                        }
                         
                         // (Pause fish animation logic...)
                         if var swim = root.components[SwimmingComponent.self] {
@@ -188,14 +188,11 @@ struct ImmersiveView: View {
                     if let parent = root.parent {
 
                         // 1. Update rotation first
-                        if let hand = HandTrackingSystem.latestRightHand {
-
-                            let currentHandRot = simd_quatf(hand.originFromAnchorTransform)
+                        if let currentHandRot = handOrientation() {
 
                             if let lastRot = lastHandRotation {
 
                                 let delta = currentHandRot * lastRot.inverse
-
                                 root.orientation = delta * root.orientation
                             }
 
@@ -345,4 +342,3 @@ private struct FishInfoPanel: View {
         .padding(.bottom, 24)
     }
 }
-
