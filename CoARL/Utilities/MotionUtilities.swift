@@ -244,34 +244,22 @@ func turnAround(entity: Entity, localUpward: SIMD3<Float>) {
     entity.setOrientation(flip, relativeTo: entity)
 }
 
-func distance(point1: SIMD3<Float>, point2: SIMD3<Float>) -> Float {
-    let x_diff = (point1.x - point2.x)
-    let y_diff = (point1.y - point2.y)
-    let z_diff = (point1.z - point2.z)
-    return sqrt(pow(x_diff, 2) + pow(y_diff, 2) + pow(z_diff, 2))
-}
-
 // MARK: - 3. The Modular System
-class SwimmingSystem: System {
-    static let swimQuery = EntityQuery(where: .has(SwimmingComponent.self))
-    static let stationaryQuery = EntityQuery(where: .has(StationaryComponent.self))
-    static let ptpQuery = EntityQuery(where: .has(PointToPointComponent.self))
-    static let glidingQuery = EntityQuery(where: .has(GlidingComponent.self))
+class SwimSystem: System {
+    static let query = EntityQuery(where: .has(SwimmingComponent.self))
     static let coralQuery = EntityQuery(where: .has(CoralComponent.self))
     static let roomAnchorQuery = EntityQuery(where: .has(RoomAnchorComponent.self))
+    
     required init(scene: RealityKit.Scene) { }
     
     func update(context: SceneUpdateContext) {
-        let fishEntities = context.entities(matching: Self.swimQuery, updatingSystemWhen: .rendering)
-        let ptpEntities = context.entities(matching: Self.ptpQuery, updatingSystemWhen: .rendering)
-        let stationaryEntities = context.entities(matching: Self.stationaryQuery, updatingSystemWhen: .rendering)
-        let glidingEntities = context.entities(matching: Self.glidingQuery, updatingSystemWhen: .rendering)
-        let coralEntities = context.entities(matching: Self.coralQuery, updatingSystemWhen: .rendering)
         let roomAnchorEntities = Array(context.entities(matching: Self.roomAnchorQuery, updatingSystemWhen: .rendering))
-        
         guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
-
-        for entity in fishEntities {
+        
+        let entities = context.entities(matching: Self.query, updatingSystemWhen: .rendering)
+        let coralEntities = context.entities(matching: Self.coralQuery, updatingSystemWhen: .rendering)
+        
+        for entity in entities {
             guard !entity.components.has(GrabbedComponent.self) else {
                 continue
             }
@@ -298,9 +286,6 @@ class SwimmingSystem: System {
             // Calculate Position
             var currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
             
-            // 2. SMOOTHING: If 't' is very low (just started), blend the position
-//            var currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
-            
             // If the fish is far from the Bezier start (p0), lerp it over a few frames
             if simd_distance_squared(entity.position, currentPos) > 0.01 {
                 // This 'mix' prevents the snap by sliding the fish to the path over ~10 frames
@@ -312,7 +297,7 @@ class SwimmingSystem: System {
             // Basic Avoidance
             // Each fish checks other fish to avoid collisions
             var avoidanceVector: SIMD3<Float> = .zero
-            for other in fishEntities where other != entity {
+            for other in entities where other != entity {
                 let dist = simd_distance_squared(other.position, entity.position)
                 if dist < 0.04 { // Avoidance radius
                     avoidanceVector += normalize(entity.position - other.position) * (0.2 - dist)
@@ -343,8 +328,22 @@ class SwimmingSystem: System {
             // F. Save updated component back to entity
             entity.components[SwimmingComponent.self] = swim
         }
+    }
+}
+
+class PtpSystem: System {
+    static let query = EntityQuery(where: .has(PointToPointComponent.self))
+    static let roomAnchorQuery = EntityQuery(where: .has(RoomAnchorComponent.self))
+    
+    required init(scene: RealityKit.Scene) { }
+    
+    func update(context: SceneUpdateContext) {
+        let roomAnchorEntities = Array(context.entities(matching: Self.roomAnchorQuery, updatingSystemWhen: .rendering))
+        guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
         
-        for entity in ptpEntities {
+        let entities = context.entities(matching: Self.query, updatingSystemWhen: .rendering)
+        
+        for entity in entities {
             guard !entity.components.has(GrabbedComponent.self) else {
                 continue
             }
@@ -393,8 +392,22 @@ class SwimmingSystem: System {
             
             entity.components[PointToPointComponent.self] = ptp
         }
+    }
+}
+
+class StationarySystem: System {
+    static let query = EntityQuery(where: .has(StationaryComponent.self))
+    static let roomAnchorQuery = EntityQuery(where: .has(RoomAnchorComponent.self))
+    
+    required init(scene: RealityKit.Scene) { }
+    
+    func update(context: SceneUpdateContext) {
+        let roomAnchorEntities = Array(context.entities(matching: Self.roomAnchorQuery, updatingSystemWhen: .rendering))
+        guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
         
-        for entity in stationaryEntities {
+        let entities = context.entities(matching: Self.query, updatingSystemWhen: .rendering)
+        
+        for entity in entities {
             guard !entity.components.has(GrabbedComponent.self) else {
                 continue
             }
@@ -411,10 +424,22 @@ class SwimmingSystem: System {
                 }
                 entity.components[StationaryComponent.self] = stationary
             }
-//            
         }
+    }
+}
+
+class GlidingSystem: System {
+    static let query = EntityQuery(where: .has(GlidingComponent.self))
+    static let roomAnchorQuery = EntityQuery(where: .has(RoomAnchorComponent.self))
+    
+    required init(scene: RealityKit.Scene) { }
+    
+    func update(context: SceneUpdateContext) {
+        let roomAnchorEntities = Array(context.entities(matching: Self.roomAnchorQuery, updatingSystemWhen: .rendering))
+        guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
+        let entities = context.entities(matching: Self.query, updatingSystemWhen: .rendering)
         
-        for entity in glidingEntities {
+        for entity in entities {
             guard !entity.components.has(GrabbedComponent.self) else {
                 continue
             }

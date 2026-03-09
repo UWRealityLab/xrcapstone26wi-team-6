@@ -50,13 +50,6 @@ struct ImmersiveView: View {
 
     var body: some View {
         RealityView { content, attachments in
-            // Register Components
-            SwimmingComponent.registerComponent()
-            StationaryComponent.registerComponent()
-            PointToPointComponent.registerComponent()
-            SwimmingSystem.registerSystem()
-            HandTrackingSystem.registerSystem()
-            
             let placementManager = PlacementManager(appState: appState)
             self.placementManager = placementManager
             let pathManager = PathManager(appState: appState)
@@ -108,7 +101,7 @@ struct ImmersiveView: View {
                     }
                 }
             }
-            print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
+//            print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
         } attachments: {
             Attachment(id: "fishPanel") {
                 FishInfoPanel(isShowing: $showFishPanel, data: activeFishData)

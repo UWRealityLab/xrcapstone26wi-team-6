@@ -140,9 +140,15 @@ struct CoARLApp: App {
     
     init() {
         /// Register the system so RealityKit knows about it.
-        SwimmingSystem.registerSystem()
+        SwimSystem.registerSystem()
+        PtpSystem.registerSystem()
+        StationarySystem.registerSystem()
+        GlidingSystem.registerSystem()
+        
         SwimmingComponent.registerComponent()
         StationaryComponent.registerComponent()
+        PointToPointComponent.registerComponent()
+        GlidingComponent.registerComponent()
     }
 
     var body: some SwiftUI.Scene {

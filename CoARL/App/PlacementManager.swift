@@ -30,8 +30,10 @@ struct CoralInfoData: Identifiable {
         if let url = Bundle.main.url(forResource: modelFileName, withExtension: "json"),
            let data = try? Data(contentsOf: url),
            let info = try? JSONDecoder().decode(CoralInfo.self, from: data) {
+            
+            let idx = info.funFacts.indices.randomElement()!
             self.displayName = info.name
-            self.funFact = info.funFacts.randomElement() ?? info.name
+            self.funFact = "(Fact \(idx + 1) / \(info.funFacts.count)): " + info.funFacts[idx]
         } else {
             self.displayName = modelFileName
             self.funFact = modelFileName
@@ -286,7 +288,6 @@ final class PlacementManager {
 
     func openCoralInfo(_ data: CoralInfoData) {
         activeInfoPanels.append(data)
-        print("[CoralInfo] Opened panel for '\(data.modelFileName)', total active: \(activeInfoPanels.count)")
         // Auto-close after 30 seconds
         let panelId = data.id
         Task {
