@@ -27,6 +27,7 @@
 /* Begin PBXFileReference section */
 		4F9765E62F5FAD7100B3B85F /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		4F9765E92F5FAD9200B3B85F /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
+		4F97662A2F5FAEC300B3B85F /* RealityKitContent */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = RealityKitContent; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -74,6 +75,14 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		4F97662B2F5FAEC300B3B85F /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				4F97662A2F5FAEC300B3B85F /* RealityKitContent */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
 		AD110ADD2F58F95B008C30F4 = {
 			isa = PBXGroup;
 			children = (
@@ -81,15 +90,8 @@
 				4F9765E92F5FAD9200B3B85F /* Local.xcconfig */,
 				AD110AE82F58F95B008C30F4 /* CoARL */,
 				AD110AFD2F58F95C008C30F4 /* CoARLTests */,
-				AD110AE72F58F95B008C30F4 /* Products */,
+				4F97662B2F5FAEC300B3B85F /* Packages */,
 			);
-			sourceTree = "<group>";
-		};
-		AD110AE72F58F95B008C30F4 /* Products */ = {
-			isa = PBXGroup;
-			children = (
-			);
-			name = Products;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -168,7 +170,7 @@
 			mainGroup = AD110ADD2F58F95B008C30F4;
 			minimizedProjectReferenceProxies = 1;
 			preferredProjectObjectVersion = 77;
-			productRefGroup = AD110AE72F58F95B008C30F4 /* Products */;
+			productRefGroup = AD110ADD2F58F95B008C30F4;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
