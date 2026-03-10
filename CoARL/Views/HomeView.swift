@@ -24,11 +24,11 @@ struct HomeView: View {
                 .font(.extraLargeTitle)
 
             // 1. The Fish Section
-            Model3D(named: "Fish_Animated", bundle: realityKitContentBundle) { model in
+            Model3D(named: "Shiny_Fish", bundle: realityKitContentBundle) { model in
                 model.resizable()
                     .scaledToFit()
                     .frame(width: 300, height: 300)
-                    .offset(z: -120)
+                    .offset(z: -80)
             } placeholder: {
                 ProgressView()
                     .frame(width: 300, height: 300)
