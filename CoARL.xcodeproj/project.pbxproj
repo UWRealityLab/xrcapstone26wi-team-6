@@ -10,8 +10,8 @@
 		4F9765A82F5FABA600B3B85F /* RealityKitContent in Frameworks */ = {isa = PBXBuildFile; productRef = AD110AEB2F58F95B008C30F4 /* RealityKitContent */; };
 		4F9765E72F5FAD7100B3B85F /* Base.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 4F9765E62F5FAD7100B3B85F /* Base.xcconfig */; };
 		4F9765E82F5FAD7100B3B85F /* Base.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 4F9765E62F5FAD7100B3B85F /* Base.xcconfig */; };
-		4F9765EA2F5FAD9200B3B85F /* Local.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 4F9765E92F5FAD9200B3B85F /* Local.xcconfig */; };
-		4F9765EB2F5FAD9200B3B85F /* Local.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 4F9765E92F5FAD9200B3B85F /* Local.xcconfig */; };
+		4FF1820F2F60CE57009E61FA /* Local.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 4FF1820E2F60CE57009E61FA /* Local.xcconfig */; };
+		4FF182102F60CE57009E61FA /* Local.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 4FF1820E2F60CE57009E61FA /* Local.xcconfig */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -26,8 +26,8 @@
 
 /* Begin PBXFileReference section */
 		4F9765E62F5FAD7100B3B85F /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
-		4F9765E92F5FAD9200B3B85F /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
 		4F97662A2F5FAEC300B3B85F /* RealityKitContent */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = RealityKitContent; sourceTree = "<group>"; };
+		4FF1820E2F60CE57009E61FA /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
@@ -87,7 +87,7 @@
 			isa = PBXGroup;
 			children = (
 				4F9765E62F5FAD7100B3B85F /* Base.xcconfig */,
-				4F9765E92F5FAD9200B3B85F /* Local.xcconfig */,
+				4FF1820E2F60CE57009E61FA /* Local.xcconfig */,
 				AD110AE82F58F95B008C30F4 /* CoARL */,
 				AD110AFD2F58F95C008C30F4 /* CoARLTests */,
 				4F97662B2F5FAEC300B3B85F /* Packages */,
@@ -185,7 +185,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4F9765EB2F5FAD9200B3B85F /* Local.xcconfig in Resources */,
+				4FF1820F2F60CE57009E61FA /* Local.xcconfig in Resources */,
 				4F9765E72F5FAD7100B3B85F /* Base.xcconfig in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -194,7 +194,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				4F9765EA2F5FAD9200B3B85F /* Local.xcconfig in Resources */,
+				4FF182102F60CE57009E61FA /* Local.xcconfig in Resources */,
 				4F9765E82F5FAD7100B3B85F /* Base.xcconfig in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
