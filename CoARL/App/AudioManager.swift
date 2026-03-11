@@ -12,7 +12,7 @@ class AudioManager {
     
     private var player : AVAudioPlayer?
     
-    func playSound(name: String, type: String, volume: Float) {
+    func playSound(name: String, type: String, volume: Float, loop: Bool) {
         guard let url = Bundle.main.url(forResource: name, withExtension: type) else {
             print("Audio file not found")
             return
@@ -21,9 +21,15 @@ class AudioManager {
         do {
             player = try AVAudioPlayer(contentsOf: url)
             player?.volume = volume // set the volume (between 0.0 - 1.0)
+            player?.numberOfLoops = loop ? -1 : 0
+            player?.prepareToPlay()
             player?.play()
         } catch {
             print("Audio error! \(error.localizedDescription)")
         }
+    }
+    
+    func stopSound() {
+        player?.stop()
     }
 }

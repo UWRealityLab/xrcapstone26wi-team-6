@@ -39,13 +39,13 @@ struct HomeView: View {
             .task {
                 // runs when the view first appears
                 if scenePhase == .active {
-                    AudioManager.shared.playSound(name: "opening", type: "wav", volume: 0.05)
+                    AudioManager.shared.playSound(name: "opening", type: "wav", volume: 0.05, loop: false)
                 }
             }
             // runs whenever we reopen the app
             .onChange(of: scenePhase) { oldPhase, newPhase in
                 if newPhase == .active {
-                    AudioManager.shared.playSound(name: "opening", type: "wav", volume: 0.05)
+                    AudioManager.shared.playSound(name: "opening", type: "wav", volume: 0.05, loop: false)
                 }
             }
 
@@ -53,6 +53,7 @@ struct HomeView: View {
             if !appState.immersiveSpaceOpened {
                 Button("Enter Immersive Space") {
                     Task {
+                        AudioManager.shared.playSound(name: "reefAmbience", type: "wav", volume: 0.05, loop: true)
                         let result = await openImmersiveSpace(id: immersiveSpaceIdentifier)
                         if result == .error {
                             print("Check if the ID in CoARLApp matches this ID: \(immersiveSpaceIdentifier)")
@@ -66,6 +67,7 @@ struct HomeView: View {
                 // Show exit button when immersive space is open
                 Button("Exit Immersive Space", role: .destructive) {
                     Task {
+                        AudioManager.shared.stopSound()
                         await dismissImmersiveSpace()
                         appState.didLeaveImmersiveSpace()
                     }

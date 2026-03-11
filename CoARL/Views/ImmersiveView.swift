@@ -284,10 +284,6 @@ struct ImmersiveView: View {
             }
         }
         
-        // 4. Play the background music while user is in the session
-        .onAppear {
-            AudioManager.shared.playSound(name: "reefAmbience", type: "wav", volume: 0.05)
-        }
     }
     
 }
