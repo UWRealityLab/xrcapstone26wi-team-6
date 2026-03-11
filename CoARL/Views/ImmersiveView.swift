@@ -283,6 +283,11 @@ struct ImmersiveView: View {
                 print("ARKit Session failed: \(error)")
             }
         }
+        
+        // 4. Play the background music while user is in the session
+        .onAppear {
+            AudioManager.shared.playSound(name: "reefAmbience", type: "wav", volume: 0.05)
+        }
     }
     
 }
@@ -352,4 +357,3 @@ private struct FishInfoPanel: View {
         .padding(.bottom, 24)
     }
 }
-

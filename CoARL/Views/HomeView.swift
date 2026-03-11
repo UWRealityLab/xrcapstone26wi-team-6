@@ -9,7 +9,6 @@ import SwiftUI
 import ARKit
 import RealityKit
 import RealityKitContent
-import AVFoundation
 
 struct HomeView: View {
     let appState: AppState
@@ -67,9 +66,10 @@ struct HomeView: View {
             // This forces the permission prompt to appear
             await appState.requestWorldSensingAuthorization()
         }
+        
         // 4. Play the opening chime when this UI appears
         .onAppear() {
-            playSound()
+            AudioManager.shared.playSound(name: "opening", type: "wav", volume: 0.05)
         }
     }
 }
@@ -88,21 +88,4 @@ struct HomeView: View {
         modelLoader: ModelLoader(descriptors: [sampleDescriptor]),
         immersiveSpaceIdentifier: "Coral Reef"
     )
-}
-
-var player: AVAudioPlayer?
-
-func playSound() {
-    guard let url = Bundle.main.url(forResource: "opening", withExtension: "wav") else {
-        print("Audio file opening.wav not found in bundle")
-        return
-    }
-    do {
-        player = try AVAudioPlayer(contentsOf: url)
-        player?.volume = 0.05 // 10% volume level!
-        player?.prepareToPlay()
-        player?.play()
-    } catch {
-        print("Failed to initialize AVAudioPlayer: \(error)")
-    }
 }
