@@ -17,6 +17,7 @@ struct HomeView: View {
     
     @Environment(\.openImmersiveSpace) private var openImmersiveSpace
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
+    @Environment(\.scenePhase) private var scenePhase
     
     var body: some View {
         VStack(spacing: 30) {
@@ -33,11 +34,26 @@ struct HomeView: View {
                 ProgressView()
                     .frame(width: 300, height: 300)
             }
+            
+            // 2. Play opening chime sound on startup and whenever opening app for the first time
+            .task {
+                // runs when the view first appears
+                if scenePhase == .active {
+                    AudioManager.shared.playSound(name: "opening", type: "wav", volume: 0.05, loop: false)
+                }
+            }
+            // runs whenever we reopen the app
+            .onChange(of: scenePhase) { oldPhase, newPhase in
+                if newPhase == .active {
+                    AudioManager.shared.playSound(name: "opening", type: "wav", volume: 0.05, loop: false)
+                }
+            }
 
-            // 2. The Button Section
+            // 3. The Button Section
             if !appState.immersiveSpaceOpened {
                 Button("Enter Immersive Space") {
                     Task {
+                        AudioManager.shared.playSound(name: "reefAmbience", type: "wav", volume: 0.05, loop: true)
                         let result = await openImmersiveSpace(id: immersiveSpaceIdentifier)
                         if result == .error {
                             print("Check if the ID in CoARLApp matches this ID: \(immersiveSpaceIdentifier)")
@@ -51,6 +67,7 @@ struct HomeView: View {
                 // Show exit button when immersive space is open
                 Button("Exit Immersive Space", role: .destructive) {
                     Task {
+                        AudioManager.shared.stopSound()
                         await dismissImmersiveSpace()
                         appState.didLeaveImmersiveSpace()
                     }
@@ -61,7 +78,7 @@ struct HomeView: View {
         }
         .padding(60)
         .glassBackgroundEffect()
-        // 3. The "Wake Up" Task
+        // 4. The "Wake Up" Task
         .task {
             // This forces the permission prompt to appear
             await appState.requestWorldSensingAuthorization()

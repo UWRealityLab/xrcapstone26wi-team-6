@@ -283,6 +283,7 @@ struct ImmersiveView: View {
                 print("ARKit Session failed: \(error)")
             }
         }
+        
     }
     
 }
@@ -352,4 +353,3 @@ private struct FishInfoPanel: View {
         .padding(.bottom, 24)
     }
 }
-
