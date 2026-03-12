@@ -14,6 +14,8 @@ struct FishData {
     let text: String
 }
 
+
+
 func handOrientation() -> simd_quatf? {
     guard let hand = HandTrackingSystem.latestRightHand,
           let skeleton = hand.handSkeleton else { return nil }
@@ -35,9 +37,6 @@ struct ImmersiveView: View {
     @State private var placementManager: PlacementManager?
     @State private var pathManager: PathManager?
     @State private var grabbedEntity: Entity? = nil
-    @State private var showFishPanel: Bool = false
-    @State private var panelEntity: Entity? = nil
-    @State private var activeFishData: FishData? = nil
     @State private var lastHandRotation: simd_quatf? = nil
     
     // We keep a reference to a head anchor just to find the user's position
@@ -47,6 +46,7 @@ struct ImmersiveView: View {
     
     var appState: AppState
     @Environment(\.dismissImmersiveSpace) private var dismissImmersiveSpace
+    @Environment(\.openWindow) private var openWindow
 
     var body: some View {
         RealityView { content, attachments in
@@ -60,26 +60,10 @@ struct ImmersiveView: View {
             content.add(createUnderwaterFilter())
 
             // 1. Add the head tracker to the scene (it's invisible)\
-            let headAnchor = AnchorEntity(.head)
-            headAnchor.anchoring.trackingMode = .continuous
-            content.add(headAnchor)
+//            let headAnchor = AnchorEntity(.head)
+//            headAnchor.anchoring.trackingMode = .continuous
+//            content.add(headAnchor)
 
-            // 2. Setup the panel in World Space
-            if let fishPanelEntity = attachments.entity(for: "fishPanel") {
-                // 2. Make the panel a CHILD of the head tracker
-                headAnchor.addChild(fishPanelEntity)
-                
-                // 3. Set its position relative to your face
-                // (X: 0 = centered, Y: -0.2 = slightly down, Z: -1.0 = 1 meter forward)
-                fishPanelEntity.position = SIMD3<Float>(0, -0.2, -1.0)
-                
-                // 4. (Optional) Add a billboard component so it always faces your eyes perfectly
-                fishPanelEntity.components.set(BillboardComponent())
-                
-                fishPanelEntity.isEnabled = false
-                self.panelEntity = fishPanelEntity
-            }
-            
             appState.immersiveSpaceOpened(with: placementManager, and: pathManager)
             
         } update: { content, attachments in
@@ -97,17 +81,12 @@ struct ImmersiveView: View {
                         let bounds = coral.visualBounds(relativeTo: nil)
                         let topY = bounds.max.y
                         attachmentEntity.position = SIMD3<Float>(coralWorldPos.x, topY + 0.1, coralWorldPos.z)
-                        print("[CoralInfo] Placed panel '\(panel.modelFileName)' at world pos \(attachmentEntity.position)")
+//                        print("[CoralInfo] Placed panel '\(panel.modelFileName)' at world pos \(attachmentEntity.position)")
                     }
                 }
             }
-            print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
+//            print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
         } attachments: {
-            Attachment(id: "fishPanel") {
-                FishInfoPanel(isShowing: $showFishPanel, data: activeFishData)
-                    .opacity(showFishPanel ? 1.0 : 0.0)
-                    .allowsHitTesting(showFishPanel)
-            }
             
             if let placementManager {
                 ForEach(placementManager.activeInfoPanels) { panel in
@@ -147,8 +126,8 @@ struct ImmersiveView: View {
                 .onChanged { value in
                     let root = controlRoot(for: value.entity)
                     
-                    // Only proceed if the entity has a fish related
-                    guard root.components.has(InfoComponent.self) else { return }
+                    // Only proceed if the entity has fish info
+                    guard let fishComp = root.components[InfoComponent.self] else { return }
 
                     if grabbedEntity == nil {
                         grabbedEntity = root
@@ -159,17 +138,12 @@ struct ImmersiveView: View {
                         }
                         
                         // 3. Positioning Logic: Snap to user's current view
-//                        if let panel = panelEntity {
-//                            panel.isEnabled = true
-//                            showFishPanel = true
-//                            
-//                            if let fishComp = root.components[InfoComponent.self] {
-//                                self.activeFishData = FishData(
-//                                    text: fishComp.text
-//                                )
-//                            }
-//                            
-//                        }
+                        
+                        appState.activeFishData = FishData(text: fishComp.text)
+                        if !appState.isFishInfoShowing {
+                            appState.isFishInfoShowing = true
+                            openWindow(id: "fishInfo")
+                        }
                         
                         // (Pause fish animation logic...)
                         if var swim = root.components[SwimmingComponent.self] {
@@ -289,56 +263,3 @@ private func controlRoot(for entity: Entity) -> Entity {
     return entity
 }
 
-private struct FishInfoPanel: View {
-    @Binding var isShowing: Bool
-//    @Binding var data: FishData?
-    let data: FishData?
-
-    var body: some View {
-        VStack(spacing: 12) {
-            HStack {
-                Text("What am I??")
-                    .font(.title2).bold()
-                Spacer()
-                Button {
-                    isShowing = false
-                } label: {
-                    Image(systemName: "xmark.circle.fill")
-                        .font(.title2)
-                }
-                .buttonStyle(.plain)
-            }
-            .padding(.horizontal, 16)
-            .padding(.top, 12)
-
-            Divider().opacity(0.3)
-
-            ScrollView {
-                VStack(alignment: .leading, spacing: 12) {
-//                    Text("While you’re dragging, the fish’s AI is paused. Drop it anywhere to resume.")
-//                    Text("Tips")
-//                        .font(.headline)
-//                    Text("• Drag to reposition\n• Release to set a new path\n• Avoid colliding with coral")
-                    Text(data?.text ?? "No fish data lolll")
-                }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(16)
-            }
-            .frame(maxHeight: 240)
-
-            HStack {
-                Spacer()
-                Button("Dismiss") {
-                    isShowing = false
-                }
-                .buttonStyle(.borderedProminent)
-            }
-            .padding(16)
-        }
-        .frame(width: 500)
-        .background(.ultraThinMaterial)
-        .glassBackgroundEffect()
-        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-        .padding(.bottom, 24)
-    }
-}

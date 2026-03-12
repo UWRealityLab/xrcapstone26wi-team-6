@@ -172,6 +172,14 @@ struct CoARLApp: App {
         }
         .windowResizability(.contentSize)
         .windowStyle(.plain)
+        
+        // NEW: fish info window
+        WindowGroup(id: "fishInfo") {
+            FishInfoPanelWindow(appState: appState)
+        }
+        .windowStyle(.volumetric)
+        .defaultSize(width: 0.6, height: 0.4, depth: 0.05, in: .meters)
+        .windowResizability(.contentSize)
 
         // Keep the ImmersiveSpace simple.
         // Logic for dismissing it is already inside HomeView's onChange.

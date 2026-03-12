@@ -13,6 +13,8 @@ import RealityKit
 @MainActor
 class AppState {
     var models: [String: StaticPlacedObject] = [:]
+    var isFishInfoShowing: Bool = false
+    var activeFishData: FishData? = nil
     var immersiveSpaceOpened: Bool { placementManager != nil && pathManager != nil }
     private(set) weak var placementManager: PlacementManager? = nil
     private(set) weak var pathManager: PathManager? = nil
@@ -125,3 +127,4 @@ class AppState {
     }
 
 }
+
