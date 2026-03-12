@@ -177,8 +177,7 @@ struct CoARLApp: App {
         WindowGroup(id: "fishInfo") {
             FishInfoPanelWindow(appState: appState)
         }
-        .windowStyle(.volumetric)
-        .defaultSize(width: 0.6, height: 0.4, depth: 0.05, in: .meters)
+        .defaultSize(width: 800, height: 600)
         .windowResizability(.contentSize)
 
         // Keep the ImmersiveSpace simple.

@@ -87,7 +87,7 @@ final class PathManager {
                                 fatalError("Nope")
                             }
                             
-                            try? await Task.sleep(nanoseconds: 1000_000_000)
+                            try? await Task.sleep(nanoseconds: 50_000_000)
                             
                         }
                     } else {
