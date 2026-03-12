@@ -86,6 +86,8 @@ final class PathManager {
                             fatalError("Nope")
                         }
                         
+                        try? await Task.sleep(nanoseconds: 50_000_000)
+                        
                     }
                 } else {
                     print("Could not load \( motionDescriptor.assetName )")
