@@ -234,6 +234,12 @@ final class PlacementManager {
                 // SAFETY TAG: Pruner will ignore this name
                 coral.name = UUID().uuidString
                 
+                // object occlusion component
+                let blendingComponent = EnvironmentBlendingComponent(
+                    preferredBlendingMode: .occluded(by: .surroundings)
+                )
+                coral.components[EnvironmentBlendingComponent.self] = blendingComponent
+                
                 coral.position = localPos
                 anchorParent.addChild(coral)
                 self.spawnedCorals.append(coral)
