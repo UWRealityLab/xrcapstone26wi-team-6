@@ -191,11 +191,12 @@ func randomPointAround(originPoint: SIMD3<Float>, orbitRadius: Float) -> SIMD3<F
         let y = Float.random(in: -orbitRadius/2...orbitRadius/2)
         let z = Float.random(in: -orbitRadius...orbitRadius)
         
-        let pt = SIMD3<Float>(x, y, z)
+        let pt = originPoint + SIMD3<Float>(x, y, z)
         
-        if pt.y > originPoint.y && simd_distance(pt, originPoint) < orbitRadius {
+        if pt.y > originPoint.y && simd_distance(pt, originPoint) <= orbitRadius {
             return pt
         }
+        print("REGENERATING POINT")
     }
 }
 
@@ -478,7 +479,7 @@ class SwimmingSystem: System {
                 
                 
                 ptp.targetPoint = finalPosition
-                ptp.speed = 0
+                //ptp.speed = 0
                 ptp.turnSpeed = ptp.minTurnSpeed
                 entity.components[PointToPointComponent.self] = ptp
                 continue
@@ -743,7 +744,7 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
 }
 
 func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, originPoint: SIMD3<Float>, orbitRadius: Float) -> Entity {
-    //startPosition = randomPointAround(originPoint: originPoint!, orbitRadius: orbitRadius!)
+    print("setting up orbital clownfish")
     let fish = template.clone(recursive: true)
     fish.name = motionDescriptor.displayName
     
@@ -759,7 +760,7 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, ori
     let startPosition = randomPointAround(originPoint: originPoint, orbitRadius: orbitRadius)
     fish.position = startPosition
     
-    let stateDescriptor = StateDescriptor(originPoint: nil, orbitRadius: nil)
+    let stateDescriptor = StateDescriptor(originPoint: originPoint, orbitRadius: orbitRadius)
     
     var componentDescriptor: PointToPointComponent? = nil
     componentDescriptor = PointToPointComponent(

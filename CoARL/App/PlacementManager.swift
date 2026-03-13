@@ -190,7 +190,7 @@ final class PlacementManager {
                 
                 if plane.anchor.surfaceClassification == .table {
                     Task {
-                        try? await Task.sleep(nanoseconds: 10_000_000_000)
+                        try? await Task.sleep(nanoseconds: 100_000_000)
                         await addFishToPlane(to: plane)
                     }
                 }
@@ -274,13 +274,12 @@ final class PlacementManager {
         let trueCenter = anchor.originFromAnchorTransform.translation
         let extent = anchor.geometry.extent
         
-        let originPoint = SIMD3<Float>(trueCenter.x, trueCenter.y + 1.5, trueCenter.z)
+        let originPoint = SIMD3<Float>(trueCenter.x, trueCenter.y, trueCenter.z)
+        
         let orbitRadius = Float(extent.width)
         
         // initially just testing with clownfish
-        Task {
-            await appState!.pathManager!.spawnFishOrbitPlane(originPoint: originPoint, orbitRadius: orbitRadius)
-        }
+        await appState!.pathManager!.spawnFishOrbitPlane(originPoint: originPoint, orbitRadius: orbitRadius)
     }
     
     // MARK: - Coral Info Panel
