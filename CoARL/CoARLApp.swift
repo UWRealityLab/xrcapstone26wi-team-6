@@ -43,8 +43,8 @@ let modelDescriptors = [
     ),
 ]
 
-let motionDescriptors: [MotionDescriptor] = [
-    MotionDescriptor(
+let motionDescriptors: [String: MotionDescriptor] = [
+    "Angelfish": MotionDescriptor(
         assetName: "Angelfish_Animated",
         displayName: "Angelfish",
         count: 10,
@@ -54,7 +54,7 @@ let motionDescriptors: [MotionDescriptor] = [
         maxStepSpeed: 0.2,
         animSpeedScale: 5.0
     ),
-    MotionDescriptor(
+    "Spotted_Jellyfish": MotionDescriptor(
         assetName: "Spotted_Jellyfish_Animated",
         count: 2,
         scale: 0.001,
@@ -63,7 +63,7 @@ let motionDescriptors: [MotionDescriptor] = [
         maxStepSpeed: 0.00002,
         animSpeedScale: 1.0
     ),
-    MotionDescriptor(
+    "Moon_Jellyfish": MotionDescriptor(
         assetName: "Moon_Jellyfish_Animated",
         displayName: "Moon Jellyfish",
         count: 5,
@@ -73,14 +73,14 @@ let motionDescriptors: [MotionDescriptor] = [
         maxStepSpeed: 3,
         animSpeedScale: 5.0
     ),
-    MotionDescriptor(
+    "Clownfish": MotionDescriptor(
         assetName: "Clownfish_Animated",
         displayName: "Clownfish",
         count: 10,
         scale: 0.0003,
         motion: MotionStyle.ptp
     ),
-    MotionDescriptor(
+    "Manta_Ray": MotionDescriptor(
         assetName: "Manta_Ray_Animated",
         count: 1,
         scale: 0.01,

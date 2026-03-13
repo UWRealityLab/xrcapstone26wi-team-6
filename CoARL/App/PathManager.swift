@@ -66,31 +66,31 @@ final class PathManager {
             rootEntity.components.set(RoomAnchorComponent(anchor: anchor))
             
             // test with one fish - later refine to do multiple different kinds of fish
-            for motionDescriptor in motionDescriptors {
-                if let template = try? await Entity(named: motionDescriptor.assetName, in: realityKitContentBundle) {
-                    for _ in 0..<motionDescriptor.count {
-                        switch motionDescriptor.motion {
-                        case .moving:
-                            let fish = setUpMoving(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
-                            rootEntity.addChild(fish)
-                        case .stationary:
-                            let fish = setUpStationary(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
-                            rootEntity.addChild(fish)
-                        case .ptp:
-                            let fish = setUpPointToPoint(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
-                            rootEntity.addChild(fish)
-                        case .gliding:
-                            let fish = setUpGliding(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
-                            rootEntity.addChild(fish)
-                        default:
-                            fatalError("Nope")
-                        }
-                        
-                    }
-                } else {
-                    print("Could not load \( motionDescriptor.assetName )")
-                }
-            }
+//            for (_,motionDescriptor) in motionDescriptors {
+//                if let template = try? await Entity(named: motionDescriptor.assetName, in: realityKitContentBundle) {
+//                    for _ in 0..<motionDescriptor.count {
+//                        switch motionDescriptor.motion {
+//                        case .moving:
+//                            let fish = setUpMoving(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
+//                            rootEntity.addChild(fish)
+//                        case .stationary:
+//                            let fish = setUpStationary(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
+//                            rootEntity.addChild(fish)
+//                        case .ptp:
+//                            let fish = setUpPointToPoint(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
+//                            rootEntity.addChild(fish)
+//                        case .gliding:
+//                            let fish = setUpGliding(template: template, motionDescriptor: motionDescriptor, anchor: anchor)
+//                            rootEntity.addChild(fish)
+//                        default:
+//                            fatalError("Nope")
+//                        }
+//                        
+//                    }
+//                } else {
+//                    print("Could not load \( motionDescriptor.assetName )")
+//                }
+//            }
             
 
         case .updated:
@@ -122,6 +122,33 @@ final class PathManager {
 
     func handleWorldUpdate(_ anchorUpdate: AnchorUpdate<WorldAnchor>) async {
 
+    }
+    
+    public func spawnFishOrbitPlane(originPoint: SIMD3<Float>, orbitRadius: Float) async {
+        print("SPAWNFISHORBITPLANE CALLED")
+        // initially just testing with clownfish
+        guard let motionDescriptor = motionDescriptors["Clownfish"] else {
+            print("Could not find Clownfish")
+            return}
+        
+        if let template = try? await Entity(named: motionDescriptor.assetName, in: realityKitContentBundle) {
+            for _ in 0..<motionDescriptor.count/2 {
+                switch motionDescriptor.motion {
+                    case .moving:
+                        let fish = setUpMoving(template: template, motionDescriptor: motionDescriptor, originPoint: originPoint, orbitRadius: orbitRadius)
+                        rootEntity.addChild(fish)
+                    case .ptp:
+                        let fish = setUpPointToPoint(template: template, motionDescriptor: motionDescriptor, originPoint: originPoint, orbitRadius: orbitRadius)
+                        rootEntity.addChild(fish)
+                    default:
+                        fatalError("Nope")
+                    }
+                try? await Task.sleep(nanoseconds: 1_000_000_000)
+            }
+        } else {
+            print("Could not load \( motionDescriptor.assetName )")
+        }
+        
     }
 
 }

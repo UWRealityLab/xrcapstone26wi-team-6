@@ -185,19 +185,33 @@ func randomPointInside(anchor: RoomAnchor) -> SIMD3<Float> {
     }
 }
 
-func randomPointInSphere(radius: Float) -> SIMD3<Float> {
+func randomPointAround(originPoint: SIMD3<Float>, orbitRadius: Float) -> SIMD3<Float> {
     while true {
-        let p = SIMD3<Float>(
-            Float.random(in: -radius...radius),
-            Float.random(in: 0.1...radius),
-            Float.random(in: -radius...radius)
-        )
-        if length(p) < radius {
-            print(p)
-            return p
+        let x = Float.random(in: -orbitRadius...orbitRadius)
+        let y = Float.random(in: -orbitRadius/2...orbitRadius/2)
+        let z = Float.random(in: -orbitRadius...orbitRadius)
+        
+        let pt = SIMD3<Float>(x, y, z)
+        
+        if pt.y > originPoint.y && simd_distance(pt, originPoint) < orbitRadius {
+            return pt
         }
     }
 }
+
+//func randomPointInSphere(radius: Float) -> SIMD3<Float> {
+//    while true {
+//        let p = SIMD3<Float>(
+//            Float.random(in: -radius...radius),
+//            Float.random(in: 0.1...radius),
+//            Float.random(in: -radius...radius)
+//        )
+//        if length(p) < radius {
+//            print(p)
+//            return p
+//        }
+//    }
+//}
 
 /// Cubic Bezier formula:
 /// B(t) = (1-t)³P0 + 3(1-t)²tP1 + 3(1-t)t²P2 + t³P3
@@ -219,7 +233,7 @@ func bezierPoint(t: Float, p0: SIMD3<Float>, p1: SIMD3<Float>, p2: SIMD3<Float>)
     return (tInv * tInv * p0) + (2 * tInv * t * p1) + (t * t * p2)
 }
 
-func generateCubicPath(lastPath: SwimmingComponent?, in anchor: RoomAnchor, originPoint: SIMD3<Float>? = nil, orbitRadius: Float? = nil) -> SwimmingComponent {
+func generateCubicPath(lastPath: SwimmingComponent?, in anchor: RoomAnchor) -> SwimmingComponent {
     let p0: SIMD3<Float>
     let p1: SIMD3<Float>
     
@@ -239,11 +253,40 @@ func generateCubicPath(lastPath: SwimmingComponent?, in anchor: RoomAnchor, orig
         // Initial path generation
         p0 = randomPointInside(anchor: anchor)
         p1 = p0 + SIMD3<Float>.random(in: -0.5...0.5)
-        stateDescriptor = StateDescriptor(originPoint: originPoint, orbitRadius: orbitRadius)
+        stateDescriptor = StateDescriptor(originPoint: nil, orbitRadius: nil)
     }
     
     let p2 = randomPointInside(anchor: anchor)
     let p3 = randomPointInside(anchor: anchor)
+    
+    return SwimmingComponent(stateDescriptor: stateDescriptor, p0: p0, p1: p1, p2: p2, p3: p3, t: 0, minSpeed: minSpeed, maxSpeed: maxSpeed)
+}
+
+func generateCubicPath(lastPath: SwimmingComponent?, around originPoint: SIMD3<Float>, radius: Float) -> SwimmingComponent {
+    let p0: SIMD3<Float>
+    let p1: SIMD3<Float>
+    
+    var minSpeed: Float = 0.05
+    var maxSpeed: Float = 0.1
+    let stateDescriptor: StateDescriptor
+    if let last = lastPath {
+        p0 = last.p3 // Start where we ended
+        // Reflect the last control point (last.p2) over the end point (last.p3)
+        // This ensures the entry tangent matches the exit tangent
+        p1 = p0 + (last.p3 - last.p2)
+        
+        minSpeed = lastPath!.minSpeed
+        maxSpeed = lastPath!.maxSpeed
+        stateDescriptor = lastPath!.stateDescriptor
+    } else {
+        // Initial path generation
+        p0 = randomPointAround(originPoint: originPoint, orbitRadius: radius)
+        p1 = p0 + SIMD3<Float>.random(in: -0.5...0.5)
+        stateDescriptor = StateDescriptor(originPoint: originPoint, orbitRadius: radius)
+    }
+    
+    let p2 = randomPointAround(originPoint: originPoint, orbitRadius: radius)
+    let p3 = randomPointAround(originPoint: originPoint, orbitRadius: radius)
     
     return SwimmingComponent(stateDescriptor: stateDescriptor, p0: p0, p1: p1, p2: p2, p3: p3, t: 0, minSpeed: minSpeed, maxSpeed: maxSpeed)
 }
@@ -353,7 +396,14 @@ class SwimmingSystem: System {
             
             // Path Handoff to next set of points
             if swim.t >= 1.0 {
-                swim = generateCubicPath(lastPath: swim, in: roomAnchor, originPoint: swim.stateDescriptor.originPoint)
+                if swim.stateDescriptor.originPoint == nil {
+                    // no origin point - just swims around the room
+                    swim = generateCubicPath(lastPath: swim, in: roomAnchor)
+                } else {
+                    // origin point - orbits that point
+                    swim = generateCubicPath(lastPath: swim, around: swim.stateDescriptor.originPoint!, radius: swim.stateDescriptor.orbitRadius!)
+                }
+                
                 swim.currentStepSpeed = Float.random(in: swim.minSpeed...swim.maxSpeed)
             }
             
@@ -419,8 +469,13 @@ class SwimmingSystem: System {
             let distance = simd_length(toTarget)
             
             if distance <= ptp.stopDistance {
-                // recalculate position until it's in the room
-                let finalPosition = randomPointInside(anchor: roomAnchor)
+                let finalPosition: SIMD3<Float>
+                if ptp.stateDescriptor.originPoint == nil && ptp.stateDescriptor.orbitRadius == nil {
+                    finalPosition = randomPointInside(anchor: roomAnchor)
+                } else {
+                    finalPosition = randomPointAround(originPoint: ptp.stateDescriptor.originPoint!, orbitRadius: ptp.stateDescriptor.orbitRadius!)
+                }
+                
                 
                 ptp.targetPoint = finalPosition
                 ptp.speed = 0
@@ -507,7 +562,7 @@ class SwimmingSystem: System {
     }
 }
 
-func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor, originPoint: SIMD3<Float>? = nil, orbitRadius: Float? = nil) -> Entity {
+func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
     let fish = template.clone(recursive: true)
     
     fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
@@ -522,7 +577,43 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: R
     fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
     
     // Assign individual starting paths
-    var initialPath = generateCubicPath(lastPath: nil, in: anchor, originPoint: originPoint, orbitRadius: orbitRadius)
+    var initialPath = generateCubicPath(lastPath: nil, in: anchor)
+    // Optional: Start their individual animations
+    
+    if let animation = fish.availableAnimations.first {
+        let controller = fish.playAnimation(animation.repeat())
+        // Store it back in the component
+        initialPath.animationController = controller
+    }
+    
+    initialPath.minSpeed = motionDescriptor.minStepSpeed! // required for moving
+    initialPath.maxSpeed = motionDescriptor.maxStepSpeed! // required for moving
+   
+    fish.components[SwimmingComponent.self] = initialPath
+    fish.position = initialPath.p0
+    
+    // set initial opacity to 0
+    fish.components.set(OpacityComponent(opacity: 0))
+
+    return fish
+}
+
+func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, originPoint: SIMD3<Float>, orbitRadius: Float) -> Entity {
+    let fish = template.clone(recursive: true)
+    
+    fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
+    
+    // set up Interaction on the parent
+    // allow indirect interaction type
+    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
+
+    // generate collisions shape matches the visual size you expect
+    fish.generateCollisionShapes(recursive: true)
+    
+    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
+    
+    // Assign individual starting paths
+    var initialPath = generateCubicPath(lastPath: nil, around: originPoint, radius: orbitRadius)
     // Optional: Start their individual animations
     
     if let animation = fish.availableAnimations.first {
@@ -587,7 +678,7 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
     return fish
 }
 
-func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor, originPoint: SIMD3<Float>? = nil, orbitRadius: Float? = nil) -> Entity {
+func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
     print("Setting up clownfish")
     let fish = template.clone(recursive: true)
     fish.name = motionDescriptor.displayName
@@ -604,7 +695,7 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
     let startPosition = randomPointInside(anchor: anchor)
     fish.position = startPosition
     
-    let stateDescriptor = StateDescriptor(originPoint: originPoint, orbitRadius: orbitRadius)
+    let stateDescriptor = StateDescriptor(originPoint: nil, orbitRadius: nil)
     
     var componentDescriptor: PointToPointComponent? = nil
     if motionDescriptor.assetName == "Manta_Ray_Animated" {
@@ -628,6 +719,58 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
             turnSpeed: 0.5
         )
     }
+    
+    fish.components[PointToPointComponent.self] = componentDescriptor
+    
+    fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
+    
+    if let animation = fish.availableAnimations.first {
+        let controller = fish.playAnimation(animation.repeat())
+        // Store it back in the component
+        componentDescriptor!.animationController = controller
+        controller.speed = 1.0
+    }
+    
+//    let physicsMaterial = PhysicsMaterialResource.generate(restitution: 0.0)
+    let bounds = fish.visualBounds(relativeTo: nil)
+    let uiOrigin = Entity()
+    fish.addChild(uiOrigin)
+    
+    // set initial opacity to 0
+    fish.components.set(OpacityComponent(opacity: 0))
+    
+    return fish
+}
+
+func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, originPoint: SIMD3<Float>, orbitRadius: Float) -> Entity {
+    //startPosition = randomPointAround(originPoint: originPoint!, orbitRadius: orbitRadius!)
+    let fish = template.clone(recursive: true)
+    fish.name = motionDescriptor.displayName
+    
+    // set up Interaction on the parent
+    // allow indirect interaction type
+    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
+
+    // generate collisions shape matches the visual size you expect
+    fish.generateCollisionShapes(recursive: true)
+    
+    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
+    
+    let startPosition = randomPointAround(originPoint: originPoint, orbitRadius: orbitRadius)
+    fish.position = startPosition
+    
+    let stateDescriptor = StateDescriptor(originPoint: nil, orbitRadius: nil)
+    
+    var componentDescriptor: PointToPointComponent? = nil
+    componentDescriptor = PointToPointComponent(
+        stateDescriptor: stateDescriptor,
+        targetPoint: startPosition,
+        maxSpeed: 1.0,
+        acceleration: 1.2,
+        minTurnSpeed: 0.5,
+        speed: 1.0,
+        turnSpeed: 0.5
+    )
     
     fish.components[PointToPointComponent.self] = componentDescriptor
     
