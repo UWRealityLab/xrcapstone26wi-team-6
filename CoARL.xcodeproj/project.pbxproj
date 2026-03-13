@@ -7,6 +7,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		4FF183672F636C63009E61FA /* Base.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 4FF183662F636C63009E61FA /* Base.xcconfig */; };
+		4FF183692F636C7E009E61FA /* Local.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 4FF183682F636C7E009E61FA /* Local.xcconfig */; };
 		AD110AEC2F58F95B008C30F4 /* RealityKitContent in Frameworks */ = {isa = PBXBuildFile; productRef = AD110AEB2F58F95B008C30F4 /* RealityKitContent */; };
 /* End PBXBuildFile section */
 
@@ -21,6 +23,8 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		4FF183662F636C63009E61FA /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		4FF183682F636C7E009E61FA /* Local.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Local.xcconfig; sourceTree = "<group>"; };
 		AD110AE62F58F95B008C30F4 /* CoARL.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = CoARL.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		AD110AEA2F58F95B008C30F4 /* RealityKitContent */ = {isa = PBXFileReference; lastKnownFileType = wrapper; path = RealityKitContent; sourceTree = "<group>"; };
 		AD110AFA2F58F95C008C30F4 /* CoARLTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = CoARLTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -74,6 +78,8 @@
 		AD110ADD2F58F95B008C30F4 = {
 			isa = PBXGroup;
 			children = (
+				4FF183662F636C63009E61FA /* Base.xcconfig */,
+				4FF183682F636C7E009E61FA /* Local.xcconfig */,
 				AD110AE82F58F95B008C30F4 /* CoARL */,
 				AD110AE92F58F95B008C30F4 /* Packages */,
 				AD110AFD2F58F95C008C30F4 /* CoARLTests */,
@@ -191,6 +197,8 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4FF183692F636C7E009E61FA /* Local.xcconfig in Resources */,
+				4FF183672F636C63009E61FA /* Base.xcconfig in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -231,12 +239,13 @@
 /* Begin XCBuildConfiguration section */
 		AD110B022F58F95C008C30F4 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4FF183662F636C63009E61FA /* Base.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 8S97R84DZ5;
+				DEVELOPMENT_TEAM = 2JCN43PSVP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CoARL/Info.plist;
@@ -248,7 +257,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = test.team6.CoARL;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "xros xrsimulator";
@@ -263,12 +272,13 @@
 		};
 		AD110B032F58F95C008C30F4 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4FF183662F636C63009E61FA /* Base.xcconfig */;
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				DEVELOPMENT_TEAM = 8S97R84DZ5;
+				DEVELOPMENT_TEAM = 2JCN43PSVP;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
 				INFOPLIST_FILE = CoARL/Info.plist;
@@ -280,7 +290,7 @@
 					"@executable_path/Frameworks",
 				);
 				MARKETING_VERSION = 1.0;
-				PRODUCT_BUNDLE_IDENTIFIER = test.team6.CoARL;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 				SUPPORTED_PLATFORMS = "xros xrsimulator";
@@ -295,6 +305,7 @@
 		};
 		AD110B042F58F95C008C30F4 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4FF183662F636C63009E61FA /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -349,6 +360,7 @@
 				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
 				MTL_FAST_MATH = YES;
 				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				SDKROOT = xros;
 				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
 				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
@@ -358,6 +370,7 @@
 		};
 		AD110B052F58F95C008C30F4 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4FF183662F636C63009E61FA /* Base.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -405,6 +418,7 @@
 				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
 				MTL_ENABLE_DEBUG_INFO = NO;
 				MTL_FAST_MATH = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)";
 				SDKROOT = xros;
 				SWIFT_COMPILATION_MODE = wholemodule;
 				VALIDATE_PRODUCT = YES;
@@ -414,6 +428,7 @@
 		};
 		AD110B072F58F95C008C30F4 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4FF183662F636C63009E61FA /* Base.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;
@@ -437,6 +452,7 @@
 		};
 		AD110B082F58F95C008C30F4 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReference = 4FF183662F636C63009E61FA /* Base.xcconfig */;
 			buildSettings = {
 				BUNDLE_LOADER = "$(TEST_HOST)";
 				CODE_SIGN_STYLE = Automatic;

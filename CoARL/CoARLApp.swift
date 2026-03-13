@@ -92,6 +92,7 @@ let motionDescriptors: [MotionDescriptor] = [
     ),
     MotionDescriptor(
         assetName: "Spotted_Jellyfish_Animated",
+        displayName: "Spotted Jellyfish",
         info: assetNameToInfo["Spotted_Jellyfish_Animated"]!,
         count: 2,
         scale: 0.001,
@@ -121,6 +122,7 @@ let motionDescriptors: [MotionDescriptor] = [
     ),
     MotionDescriptor(
         assetName: "Manta_Ray_Animated",
+        displayName: "Manta Ray",
         info: assetNameToInfo["Manta_Ray_Animated"]!,
         count: 1,
         scale: 0.01,

@@ -59,6 +59,7 @@ struct RoomAnchorComponent: Component {
 }
 
 struct InfoComponent: Component {
+    var name: String // The display name of the fish / coral to interact with
     var text: String
 }
 
@@ -488,7 +489,7 @@ func setUpCommon(
     
     fish.name = motionDescriptor.displayName
     
-    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
+    fish.components.set(InfoComponent(name: fish.name, text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
     
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())

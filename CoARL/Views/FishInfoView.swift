@@ -17,7 +17,7 @@ struct FishInfoPanel: View {
     var body: some View {
         VStack(spacing: 12) {
             HStack {
-                Text("What am I??")
+                Text(data?.name ?? "Mystery fish")
                     .font(.title2).bold()
                 Spacer()
                 Button {
@@ -35,10 +35,6 @@ struct FishInfoPanel: View {
 
             ScrollView {
                 VStack(alignment: .leading, spacing: 12) {
-//                    Text("While you’re dragging, the fish’s AI is paused. Drop it anywhere to resume.")
-//                    Text("Tips")
-//                        .font(.headline)
-//                    Text("• Drag to reposition\n• Release to set a new path\n• Avoid colliding with coral")
                     Text(data?.text ?? "No fish data lolll")
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)

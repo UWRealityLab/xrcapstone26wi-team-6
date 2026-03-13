@@ -11,6 +11,7 @@ import RealityKit
 import RealityKitContent
 
 struct FishData {
+    let name: String
     let text: String
 }
 
@@ -139,7 +140,7 @@ struct ImmersiveView: View {
                         
                         // 3. Positioning Logic: Snap to user's current view
                         
-                        appState.activeFishData = FishData(text: fishComp.text)
+                        appState.activeFishData = FishData(name: fishComp.name, text: fishComp.text)
                         if !appState.isFishInfoShowing {
                             appState.isFishInfoShowing = true
                             openWindow(id: "fishInfo")
