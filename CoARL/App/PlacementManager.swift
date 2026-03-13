@@ -188,11 +188,12 @@ final class PlacementManager {
                     await placeObjectsSequentially(on: plane)
                 }
                 
-//                if plane.anchor.surfaceClassification == .table {
-//                    Task {
-//                        await addFishToPlane(to: plane)
-//                    }
-//                }
+                if plane.anchor.surfaceClassification == .table {
+                    Task {
+                        try? await Task.sleep(nanoseconds: 100_000_000)
+                        await addFishToPlane(to: plane)
+                    }
+                }
             }
 
         default:
@@ -251,7 +252,7 @@ final class PlacementManager {
                 let scaleFactor = targetSizeInMeters / largestDimension
                 
                 let finalRot = Float.random(in: 0...(2 * .pi))
-                let animDuration = animateCoralGrowthWithRotation(coral, targetScale: scaleFactor, finalRotation: finalRot)
+                let _ = animateCoralGrowthWithRotation(coral, targetScale: scaleFactor, finalRotation: finalRot)
 
                 // Store coral info for later use (panels start closed)
                 coralEntityMap[coral.name] = coral
@@ -265,6 +266,20 @@ final class PlacementManager {
                 entity.position = [0, 0, 1]
             }
         }
+    }
+    
+    private func addFishToPlane(to trackedPlane: TrackedPlane) async {
+        print("ADDING FISH TO PLANE")
+        let anchor = trackedPlane.anchor
+        let trueCenter = anchor.originFromAnchorTransform.translation
+        let extent = anchor.geometry.extent
+        
+        let originPoint = SIMD3<Float>(trueCenter.x, trueCenter.y, trueCenter.z)
+        
+        let orbitRadius = Float(extent.width)
+        
+        // initially just testing with clownfish
+        await appState!.pathManager!.spawnFishOrbitPlane(originPoint: originPoint, orbitRadius: orbitRadius)
     }
     
     // MARK: - Coral Info Panel
