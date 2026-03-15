@@ -571,7 +571,12 @@ func setUpCommon(
     
     fish.name = motionDescriptor.displayName
     
-    fish.components.set(InfoComponent(name: fish.name, text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
+    let fishInfo = assetNameToInfo[motionDescriptor.assetName] // TODO: come back to this... highly suspicious
+    fish.components.set(InfoComponent(
+        assetName: motionDescriptor.assetName,
+        displayName: motionDescriptor.displayName,
+        text: fishInfo?.body ?? "Cool fish!"
+    ))
     
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())

@@ -92,7 +92,7 @@ struct ImmersiveView: View {
             print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
         } attachments: {
             Attachment(id: "fishPanel") {
-                FishInfoPanel(isShowing: $showFishPanel, data: activeFishData)
+                InfoPanelView(isShowing: $showFishPanel, data: activePanelData)
                     .opacity(showFishPanel ? 1.0 : 0.0)
                     .allowsHitTesting(showFishPanel)
             }
