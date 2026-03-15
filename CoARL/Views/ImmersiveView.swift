@@ -35,6 +35,7 @@ struct ImmersiveView: View {
     @State private var panelEntity: Entity? = nil
     @State private var activeFishData: FishData? = nil
     @State private var lastHandRotation: simd_quatf? = nil
+    @State private var worldTracking: WorldTrackingProvider?
     
     // We keep a reference to a head anchor just to find the user's position
     @State private var headTransform: Transform = Transform();
@@ -61,11 +62,12 @@ struct ImmersiveView: View {
             // 2. Setup the panel in World Space
             if let fishPanelEntity = attachments.entity(for: "fishPanel") {
                 // 2. Make the panel a CHILD of the head tracker
-                headAnchor.addChild(fishPanelEntity)
+//                headAnchor.addChild(fishPanelEntity)
+                content.add(fishPanelEntity)
                 
                 // 3. Set its position relative to your face
                 // (X: 0 = centered, Y: -0.2 = slightly down, Z: -1.0 = 1 meter forward)
-                fishPanelEntity.position = SIMD3<Float>(0, -0.2, -1.0)
+//                fishPanelEntity.position = SIMD3<Float>(0, -0.2, -1.0) keep the positioning?
                 
                 // 4. (Optional) Add a billboard component so it always faces your eyes perfectly
                 fishPanelEntity.components.set(BillboardComponent())
@@ -152,17 +154,22 @@ struct ImmersiveView: View {
                             lastHandRotation = simd_quatf(hand.originFromAnchorTransform)
                         }
                         
-                        // 3. Positioning Logic: Snap to user's current view
-                        if let panel = panelEntity {
+                        // Spawn in the fish panel
+                        if let panel = panelEntity, let worldTracking = worldTracking {
                             panel.isEnabled = true
                             showFishPanel = true
-                            
-                            if let fishComp = root.components[InfoComponent.self] {
-                                self.activeFishData = FishData(
-                                    text: fishComp.text
-                                )
+
+                            // Snapshot head transform RIGHT NOW — don't parent to head
+                            let deviceAnchor = worldTracking.queryDeviceAnchor(atTimestamp: CACurrentMediaTime())
+                            if let matrix = deviceAnchor?.originFromAnchorTransform {
+                                // Extract forward direction from the head transform
+                                let forward = -SIMD3<Float>(matrix.columns.2.x, matrix.columns.2.y, matrix.columns.2.z)
+                                let origin  =  SIMD3<Float>(matrix.columns.3.x, matrix.columns.3.y, matrix.columns.3.z)
+
+                                // Place 1m in front of gaze, slightly down
+                                let spawnPos = origin + forward * 1.0 - SIMD3<Float>(0, 0.2, 0)
+                                panel.setPosition(spawnPos, relativeTo: nil)
                             }
-                            
                         }
                         
                         // (Pause fish animation logic...)
@@ -220,9 +227,10 @@ struct ImmersiveView: View {
         .task {
             // 3. Start the ARKit Session for Plane Detection
             let planeData = PlaneDetectionProvider(alignments: [.horizontal])
+            let sceneReconstruction = SceneReconstructionProvider()
             let worldTracking = WorldTrackingProvider()
             let roomTracking = RoomTrackingProvider()
-            let sceneReconstruction = SceneReconstructionProvider()
+            self.worldTracking = worldTracking
             do {
                 try await appState.arkitSession.run([
                     planeData,
