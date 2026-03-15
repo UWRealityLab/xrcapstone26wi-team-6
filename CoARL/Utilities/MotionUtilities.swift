@@ -431,11 +431,16 @@ class PtpSystem: System {
             let distance = simd_length(toTarget)
             
             if distance <= ptp.stopDistance {
-                // recalculate position until it's in the room
-                let finalPosition = randomPointInside(anchor: roomAnchor)
+                let finalPosition: SIMD3<Float>
+                if ptp.stateDescriptor.originPoint == nil && ptp.stateDescriptor.orbitRadius == nil {
+                    finalPosition = randomPointInside(anchor: roomAnchor)
+                } else {
+                    finalPosition = randomPointAround(originPoint: ptp.stateDescriptor.originPoint!, orbitRadius: ptp.stateDescriptor.orbitRadius!)
+                }
+                
                 
                 ptp.targetPoint = finalPosition
-                ptp.speed = 0
+                //ptp.speed = 0
                 ptp.turnSpeed = ptp.minTurnSpeed
                 entity.components[PointToPointComponent.self] = ptp
                 continue
@@ -663,6 +668,8 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
         )
     }
     
+    fish.components[PointToPointComponent.self] = componentDescriptor
+    
     let bounds = fish.visualBounds(relativeTo: nil)
     let uiOrigin = Entity()
     fish.addChild(uiOrigin)
@@ -688,6 +695,8 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, ori
         speed: 1.0,
         turnSpeed: 0.5
     )
+    
+    fish.components[PointToPointComponent.self] = componentDescriptor
     
     let bounds = fish.visualBounds(relativeTo: nil)
     let uiOrigin = Entity()
