@@ -66,7 +66,8 @@ final class PathManager {
             rootEntity.components.set(RoomAnchorComponent(anchor: anchor))
             
             // test with one fish - later refine to do multiple different kinds of fish
-            for (_,motionDescriptor) in motionDescriptors {
+            for (name,motionDescriptor) in motionDescriptors {
+                if name == "Clownfish" { continue }
                 if let template = try? await Entity(named: motionDescriptor.assetName, in: realityKitContentBundle) {
                     for _ in 0..<motionDescriptor.count {
                         switch motionDescriptor.motion {

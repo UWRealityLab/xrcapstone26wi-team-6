@@ -5,12 +5,18 @@
     "\/RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Models\/Untitled%20Scene.usda" : "A3A31BA9-1D8B-4240-9690-767930849F25",
     "\/RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Scene.usda" : "0A9B4653-B11E-4D6A-850E-C6FCB621626C",
     "\/RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Untitled Scene.usda" : "D560BB77-AAF3-4BDE-B7C4-989332A4688B",
+    "\/RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/test.usda" : "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
+    "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Fiddler_Crab_Animated.usda" : "0787DB97-F63D-4E7F-9261-AE96527946AC",
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/GridMaterial.usda" : "66168B71-AB05-424E-8B6C-D33D6E61B08F",
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Immersive.usda" : "AF09ED6F-1707-48FD-8720-65B998362C09",
+    "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Materials\/GridMaterial.usda" : "4C110888-5285-4921-9DCE-C276DC2C080E",
     "RealityKitContent\/Sources\/RealityKitContent\/RealityKitContent.rkassets\/Scene.usda" : "D66134B1-3681-4A8E-AFE5-29F257229F3B"
   },
   "projectID" : 8642560577835667642,
   "uuidToIntID" : {
+    "0787DB97-F63D-4E7F-9261-AE96527946AC" : -8891109363930593642,
+    "4C110888-5285-4921-9DCE-C276DC2C080E" : -7309031123051338333,
+    "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39" : -1612692667041591117,
     "A3A31BA9-1D8B-4240-9690-767930849F25" : -8708385148901292022,
     "AF09ED6F-1707-48FD-8720-65B998362C09" : 5062596105736083998
   }

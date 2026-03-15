@@ -16,40 +16,6 @@ struct StateDescriptor {
     let originPoint: SIMD3<Float>?
     let orbitRadius: Float?
 }
-let assetNameToInfo: [String : String] = [
-    "Angelfish_Animated": """
-    There are over 80 angelfish species worldwide
-
-    Unlike schooling fish, angelfish are often territorial and prefer to roam alone or in pairs, defending their feeding grounds from other reef fish.
-
-    Angelfish are found in tropical and subtropical waters around coral reefs, including the Great Barrier Reef, the Indo-Pacific, and the Caribbean. They prefer shallow lagoons, reef walls, and deep coral structures, where they can find food and shelter.
-
-    Angelfish come in various hues, from vibrant oranges and yellows to deep blues and purples. 
-
-    They are a visual delight crucial to maintaining the delicate balance of the Great Barrier Reef’s ecosystem. As herbivores, they feed on algae that can otherwise overgrow and harm the coral. This makes them valuable caretakers of the reef, ensuring its health and vitality. They also feed on sponges, plankton, and small invertebrates
-
-    Many angelfish species undergo dramatic colour changes as they mature. Juveniles often have completely different patterns from adults, which helps them blend into different parts of the reef as they grow.
-
-    Most angelfish are territorial and independent, preferring to swim alone or in pairs rather than in large schools. Some species form monogamous pairs, defending their feeding areas together, while others establish hierarchies within small groups.
-    """,
-    "Clownfish_Animated": """
-    Clownfish survive in a mutually assistive symbiotic relationship with anemone. The anemone protect the clownfish from predators and provide food scraps. In return, the clownfish uses its bright colours to lure fish into the anemone, where they are killed by the anemone’s poison and eaten. The clownfish also fertilises the anemone with its faeces.
-    They’re included in the Great Barrier Reef’s “Great Eight”, an exclusive group reserved only for manta rays, giant cod, potato cod, Maori wrasse, sharks, turtles, whales and… the mighty clown fish.
-
-
-    Female clownfish are the dominant sex of the species and are actually larger than males.
-
-    Clownfish are a protandrous hermaphrodite – if the female clownfish dies, the male will change its sex to female and stay female for the rest of its life.
-
-    Clownfish are aggressively territorial of their anemone, and have a symbiotic relationship with it. They will protect their home from prying fish that like to eat anemone tentacles. The anemone venom protects the clownfish from their predators, and the clownfish are protected from anemone stings by their mucus.
-
-    Like penguins, male clownfish look after the fertilised eggs. They’ll spend their time gently fanning the eggs to move them around, ensuring that each one gets enough oxygen.
-
-    """,
-    "Moon_Jellyfish_Animated": "The moon jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter. There are actually 28 subspecies, and they are hard to distinguish without genetic testing. Their sting has only a mild effect.",
-    "Spotted_Jellyfish_Animated": "Instead of a single mouth, the spotted jellyfish has many small openings on its oral arms that capture small animal plankton",
-    "Manta_Ray_Animated" : "Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front."
-]
 
 // MARK: - Components
 struct SwimmingComponent: Component {
@@ -91,6 +57,7 @@ struct GlidingComponent: Component {
     var speed: Float
     var inRoom: Bool
     var isTurning: Bool
+    var animationController: AnimationPlaybackController? = nil
 }
 
 struct RoomAnchorComponent: Component {
@@ -102,6 +69,7 @@ struct RoomAnchorComponent: Component {
 }
 
 struct InfoComponent: Component {
+    var name: String // The display name of the fish / coral to interact with
     var text: String
 }
 
@@ -140,6 +108,7 @@ enum MotionStyle {
 struct MotionDescriptor {
     let assetName: String
     let displayName: String
+    let info: String
     let count: Int
     let scale: Float
     let motion: MotionStyle
@@ -151,6 +120,7 @@ struct MotionDescriptor {
     init(
         assetName: String,
         displayName: String = "",
+        info: String = "",
         count: Int,
         scale: Float,
         motion: MotionStyle,
@@ -161,6 +131,7 @@ struct MotionDescriptor {
     ) {
         self.assetName = assetName
         self.displayName = displayName.isEmpty ? assetName : displayName
+        self.info = info
         self.count = count
         self.scale = scale
         self.motion = motion
@@ -185,34 +156,19 @@ func randomPointInside(anchor: RoomAnchor) -> SIMD3<Float> {
     }
 }
 
-func randomPointAround(originPoint: SIMD3<Float>, orbitRadius: Float) -> SIMD3<Float> {
+func randomPointInSphere(radius: Float) -> SIMD3<Float> {
     while true {
-        let x = Float.random(in: -orbitRadius...orbitRadius)
-        let y = Float.random(in: -orbitRadius/2...orbitRadius/2)
-        let z = Float.random(in: -orbitRadius...orbitRadius)
-        
-        let pt = originPoint + SIMD3<Float>(x, y, z)
-        
-        if pt.y > originPoint.y && simd_distance(pt, originPoint) <= orbitRadius {
-            return pt
+        let p = SIMD3<Float>(
+            Float.random(in: -radius...radius),
+            Float.random(in: 0.1...radius),
+            Float.random(in: -radius...radius)
+        )
+        if length(p) < radius {
+            print(p)
+            return p
         }
-        print("REGENERATING POINT")
     }
 }
-
-//func randomPointInSphere(radius: Float) -> SIMD3<Float> {
-//    while true {
-//        let p = SIMD3<Float>(
-//            Float.random(in: -radius...radius),
-//            Float.random(in: 0.1...radius),
-//            Float.random(in: -radius...radius)
-//        )
-//        if length(p) < radius {
-//            print(p)
-//            return p
-//        }
-//    }
-//}
 
 /// Cubic Bezier formula:
 /// B(t) = (1-t)³P0 + 3(1-t)²tP1 + 3(1-t)t²P2 + t³P3
@@ -232,6 +188,21 @@ func cubicBezier(t: Float, p0: SIMD3<Float>, p1: SIMD3<Float>, p2: SIMD3<Float>,
 func bezierPoint(t: Float, p0: SIMD3<Float>, p1: SIMD3<Float>, p2: SIMD3<Float>) -> SIMD3<Float> {
     let tInv = 1.0 - t
     return (tInv * tInv * p0) + (2 * tInv * t * p1) + (t * t * p2)
+}
+
+func randomPointAround(originPoint: SIMD3<Float>, orbitRadius: Float) -> SIMD3<Float> {
+    while true {
+        let x = Float.random(in: -orbitRadius...orbitRadius)
+        let y = Float.random(in: -orbitRadius/2...orbitRadius/2)
+        let z = Float.random(in: -orbitRadius...orbitRadius)
+        
+        let pt = originPoint + SIMD3<Float>(x, y, z)
+        
+        if pt.y > originPoint.y && simd_distance(pt, originPoint) <= orbitRadius {
+            return pt
+        }
+        // print("REGENERATING POINT")
+    }
 }
 
 func generateCubicPath(lastPath: SwimmingComponent?, in anchor: RoomAnchor) -> SwimmingComponent {
@@ -331,53 +302,38 @@ func turnAround(entity: Entity, localUpward: SIMD3<Float>) {
     entity.setOrientation(flip, relativeTo: entity)
 }
 
-func distance(point1: SIMD3<Float>, point2: SIMD3<Float>) -> Float {
-    let x_diff = (point1.x - point2.x)
-    let y_diff = (point1.y - point2.y)
-    let z_diff = (point1.z - point2.z)
-    return sqrt(pow(x_diff, 2) + pow(y_diff, 2) + pow(z_diff, 2))
+func updateOpacity(entities: QueryResult<Entity>, deltaTime: Float) {
+    for entity in entities {
+        guard var opacityComponent = entity.components[OpacityComponent.self] else { continue }
+        
+        if opacityComponent.opacity < 1 {
+            var opacity = opacityComponent.opacity
+            opacity += deltaTime * 0.5
+            opacity = min(opacity, 1)
+            opacityComponent.opacity = opacity
+            entity.components[OpacityComponent.self] = opacityComponent
+        }
+    }
 }
 
 // MARK: - 3. The Modular System
-class SwimmingSystem: System {
-    static let swimQuery = EntityQuery(where: .has(SwimmingComponent.self))
-    static let stationaryQuery = EntityQuery(where: .has(StationaryComponent.self))
-    static let ptpQuery = EntityQuery(where: .has(PointToPointComponent.self))
-    static let glidingQuery = EntityQuery(where: .has(GlidingComponent.self))
+class SwimSystem: System {
+    static let query = EntityQuery(where: .has(SwimmingComponent.self))
     static let coralQuery = EntityQuery(where: .has(CoralComponent.self))
     static let roomAnchorQuery = EntityQuery(where: .has(RoomAnchorComponent.self))
+    
     required init(scene: RealityKit.Scene) { }
     
-    func updateOpacity(entities: QueryResult<Entity>, deltaTime: Float) {
-        for entity in entities {
-            guard var opacityComponent = entity.components[OpacityComponent.self] else { continue }
-            
-            if opacityComponent.opacity < 1 {
-                var opacity = opacityComponent.opacity
-                opacity += deltaTime * 0.5
-                opacity = min(opacity, 1)
-                opacityComponent.opacity = opacity
-                entity.components[OpacityComponent.self] = opacityComponent
-            }
-        }
-    }
-    
     func update(context: SceneUpdateContext) {
-        let fishEntities = context.entities(matching: Self.swimQuery, updatingSystemWhen: .rendering)
-        let ptpEntities = context.entities(matching: Self.ptpQuery, updatingSystemWhen: .rendering)
-        let stationaryEntities = context.entities(matching: Self.stationaryQuery, updatingSystemWhen: .rendering)
-        let glidingEntities = context.entities(matching: Self.glidingQuery, updatingSystemWhen: .rendering)
-        let coralEntities = context.entities(matching: Self.coralQuery, updatingSystemWhen: .rendering)
         let roomAnchorEntities = Array(context.entities(matching: Self.roomAnchorQuery, updatingSystemWhen: .rendering))
         
-        updateOpacity(entities: fishEntities, deltaTime: Float(context.deltaTime))
-        updateOpacity(entities: ptpEntities, deltaTime: Float(context.deltaTime))
-        updateOpacity(entities: stationaryEntities, deltaTime: Float(context.deltaTime))
-        updateOpacity(entities: glidingEntities, deltaTime: Float(context.deltaTime))
-        
         guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
-
-        for entity in fishEntities {
+        
+        let entities = context.entities(matching: Self.query, updatingSystemWhen: .rendering)
+        let coralEntities = context.entities(matching: Self.coralQuery, updatingSystemWhen: .rendering)
+        updateOpacity(entities: entities, deltaTime: Float(context.deltaTime))
+        
+        for entity in entities {
             guard !entity.components.has(GrabbedComponent.self) else {
                 continue
             }
@@ -397,25 +353,15 @@ class SwimmingSystem: System {
             
             // Path Handoff to next set of points
             if swim.t >= 1.0 {
-                if swim.stateDescriptor.originPoint == nil {
-                    // no origin point - just swims around the room
-                    swim = generateCubicPath(lastPath: swim, in: roomAnchor)
-                } else {
-                    // origin point - orbits that point
-                    swim = generateCubicPath(lastPath: swim, around: swim.stateDescriptor.originPoint!, radius: swim.stateDescriptor.orbitRadius!)
-                }
-                
+                swim = generateCubicPath(lastPath: swim, in: roomAnchor)
                 swim.currentStepSpeed = Float.random(in: swim.minSpeed...swim.maxSpeed)
             }
             
             // Calculate Position
             var currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
             
-            // 2. SMOOTHING: If 't' is very low (just started), blend the position
-//            var currentPos = cubicBezier(t: swim.t, p0: swim.p0, p1: swim.p1, p2: swim.p2, p3: swim.p3)
-            
             // If the fish is far from the Bezier start (p0), lerp it over a few frames
-            if distance(entity.position, currentPos) > 0.01 {
+            if simd_distance_squared(entity.position, currentPos) > 0.01 {
                 // This 'mix' prevents the snap by sliding the fish to the path over ~10 frames
                 currentPos = simd_mix(entity.position, currentPos, [0.1, 0.1, 0.1])
             }
@@ -425,9 +371,9 @@ class SwimmingSystem: System {
             // Basic Avoidance
             // Each fish checks other fish to avoid collisions
             var avoidanceVector: SIMD3<Float> = .zero
-            for other in fishEntities where other != entity {
-                let dist = distance(other.position, entity.position)
-                if dist < 0.2 { // Avoidance radius
+            for other in entities where other != entity {
+                let dist = simd_distance_squared(other.position, entity.position)
+                if dist < 0.04 { // Avoidance radius
                     avoidanceVector += normalize(entity.position - other.position) * (0.2 - dist)
                 }
             }
@@ -435,8 +381,8 @@ class SwimmingSystem: System {
             // Avoid coral
             let avoidanceRadius: Float = 0.3 // Slightly larger for coral
             for coral in coralEntities {
-                let dist = distance(coral.position, entity.position)
-                if dist < avoidanceRadius {
+                let dist = simd_distance_squared(coral.position, entity.position)
+                if dist < pow(avoidanceRadius, 2) {
                     // Stronger push from static entitys like coral
                     avoidanceVector += normalize(entity.position - coral.position) * (avoidanceRadius - dist) * 2.0
                 }
@@ -456,8 +402,23 @@ class SwimmingSystem: System {
             // F. Save updated component back to entity
             entity.components[SwimmingComponent.self] = swim
         }
+    }
+}
+
+class PtpSystem: System {
+    static let query = EntityQuery(where: .has(PointToPointComponent.self))
+    static let roomAnchorQuery = EntityQuery(where: .has(RoomAnchorComponent.self))
+    
+    required init(scene: RealityKit.Scene) { }
+    
+    func update(context: SceneUpdateContext) {
+        let roomAnchorEntities = Array(context.entities(matching: Self.roomAnchorQuery, updatingSystemWhen: .rendering))
+        guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
         
-        for entity in ptpEntities {
+        let entities = context.entities(matching: Self.query, updatingSystemWhen: .rendering)
+        updateOpacity(entities: entities, deltaTime: Float(context.deltaTime))
+        
+        for entity in entities {
             guard !entity.components.has(GrabbedComponent.self) else {
                 continue
             }
@@ -503,7 +464,7 @@ class SwimmingSystem: System {
                                             min(ptp.turnSpeed * Float(context.deltaTime), 1.0))
             
             // ease in acceleration
-            ptp.speed += (ptp.maxSpeed - ptp.speed) * 3.0 * Float(context.deltaTime)
+            ptp.speed += (ptp.maxSpeed - ptp.speed) * ptp.acceleration * Float(context.deltaTime)
             
             // move forward based on new rotation and velocity
             let newForward = normalize(entity.transform.matrix.columns.2.xyz)
@@ -511,8 +472,23 @@ class SwimmingSystem: System {
             
             entity.components[PointToPointComponent.self] = ptp
         }
+    }
+}
+
+class StationarySystem: System {
+    static let query = EntityQuery(where: .has(StationaryComponent.self))
+    static let roomAnchorQuery = EntityQuery(where: .has(RoomAnchorComponent.self))
+    
+    required init(scene: RealityKit.Scene) { }
+    
+    func update(context: SceneUpdateContext) {
+        let roomAnchorEntities = Array(context.entities(matching: Self.roomAnchorQuery, updatingSystemWhen: .rendering))
+        guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
         
-        for entity in stationaryEntities {
+        let entities = context.entities(matching: Self.query, updatingSystemWhen: .rendering)
+        updateOpacity(entities: entities, deltaTime: Float(context.deltaTime))
+        
+        for entity in entities {
             guard !entity.components.has(GrabbedComponent.self) else {
                 continue
             }
@@ -529,10 +505,24 @@ class SwimmingSystem: System {
                 }
                 entity.components[StationaryComponent.self] = stationary
             }
-//            
         }
+    }
+}
+
+class GlidingSystem: System {
+    static let query = EntityQuery(where: .has(GlidingComponent.self))
+    static let roomAnchorQuery = EntityQuery(where: .has(RoomAnchorComponent.self))
+    
+    required init(scene: RealityKit.Scene) { }
+    
+    func update(context: SceneUpdateContext) {
+        let roomAnchorEntities = Array(context.entities(matching: Self.roomAnchorQuery, updatingSystemWhen: .rendering))
+        guard let roomAnchor = roomAnchorEntities.first?.components[RoomAnchorComponent.self]?.roomAnchor else { return }
         
-        for entity in glidingEntities {
+        let entities = context.entities(matching: Self.query, updatingSystemWhen: .rendering)
+        updateOpacity(entities: entities, deltaTime: Float(context.deltaTime))
+        
+        for entity in entities {
             guard !entity.components.has(GrabbedComponent.self) else {
                 continue
             }
@@ -563,7 +553,10 @@ class SwimmingSystem: System {
     }
 }
 
-func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
+func setUpCommon(
+    template: Entity,
+    motionDescriptor: MotionDescriptor
+) -> (entity: Entity, animationController: AnimationPlaybackController?) {
     let fish = template.clone(recursive: true)
     
     fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
@@ -575,95 +568,67 @@ func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: R
     // generate collisions shape matches the visual size you expect
     fish.generateCollisionShapes(recursive: true)
     
-    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
+    fish.name = motionDescriptor.displayName
     
-    // Assign individual starting paths
-    var initialPath = generateCubicPath(lastPath: nil, in: anchor)
-    // Optional: Start their individual animations
+    fish.components.set(InfoComponent(name: fish.name, text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
     
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())
-        // Store it back in the component
-        initialPath.animationController = controller
+        if let animSpeed = motionDescriptor.animSpeedScale {
+            controller.speed = animSpeed
+        }
+        return (fish, controller)
     }
+    
+    fish.components.set(OpacityComponent(opacity: 0))
+    
+    return (fish, nil)
+}
+
+func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
+    let (fish, controller) = setUpCommon(template: template, motionDescriptor: motionDescriptor)
+    
+    // Assign individual starting paths
+    var initialPath = generateCubicPath(lastPath: nil, in: anchor)
+    
+    initialPath.animationController = controller
     
     initialPath.minSpeed = motionDescriptor.minStepSpeed! // required for moving
     initialPath.maxSpeed = motionDescriptor.maxStepSpeed! // required for moving
    
     fish.components[SwimmingComponent.self] = initialPath
     fish.position = initialPath.p0
-    
-    // set initial opacity to 0
-    fish.components.set(OpacityComponent(opacity: 0))
 
     return fish
 }
 
 func setUpMoving(template: Entity, motionDescriptor: MotionDescriptor, originPoint: SIMD3<Float>, orbitRadius: Float) -> Entity {
-    let fish = template.clone(recursive: true)
-    
-    fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
-    
-    // set up Interaction on the parent
-    // allow indirect interaction type
-    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
-
-    // generate collisions shape matches the visual size you expect
-    fish.generateCollisionShapes(recursive: true)
-    
-    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
+    let (fish, controller) = setUpCommon(template: template, motionDescriptor: motionDescriptor)
     
     // Assign individual starting paths
     var initialPath = generateCubicPath(lastPath: nil, around: originPoint, radius: orbitRadius)
-    // Optional: Start their individual animations
-    
-    if let animation = fish.availableAnimations.first {
-        let controller = fish.playAnimation(animation.repeat())
-        // Store it back in the component
-        initialPath.animationController = controller
-    }
     
     initialPath.minSpeed = motionDescriptor.minStepSpeed! // required for moving
     initialPath.maxSpeed = motionDescriptor.maxStepSpeed! // required for moving
    
     fish.components[SwimmingComponent.self] = initialPath
     fish.position = initialPath.p0
-    
-    // set initial opacity to 0
-    fish.components.set(OpacityComponent(opacity: 0))
 
     return fish
 }
 
-func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor, originPoint: SIMD3<Float>? = nil) -> Entity {
-    let fish = template.clone(recursive: true)
-    
-    let stateDescriptor = StateDescriptor(originPoint: originPoint, orbitRadius: nil)
 
-    // set up Interaction on the parent
-    // allow indirect interaction type
-    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
-
-    // generate collisions shape matches the visual size you expect
-    fish.generateCollisionShapes(recursive: true)
-
-    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
-
-    fish.name = motionDescriptor.displayName
+func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
+    let (fish, controller) = setUpCommon(template: template, motionDescriptor: motionDescriptor)
 
     // Assign individual starting paths
     var stationaryComponent = StationaryComponent(
-        stateDescriptor: stateDescriptor,
+        stateDescriptor: StateDescriptor(originPoint: nil, orbitRadius: nil),
         minSpeed: motionDescriptor.minStepSpeed!,
         maxSpeed: motionDescriptor.maxStepSpeed!
     )
-
-    if let animation = fish.availableAnimations.first {
-        let controller = fish.playAnimation(animation.repeat())
-        // Store it back in the component
-        stationaryComponent.animationController = controller
-        controller.speed = Float.random(in: stationaryComponent.minSpeed...stationaryComponent.maxSpeed)
-    }
+    
+    stationaryComponent.animationController = controller
     
     fish.components[StationaryComponent.self] = stationaryComponent
     fish.position = randomPointInside(anchor: anchor)
@@ -672,166 +637,81 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
     let yaw = simd_quatf(angle: Float.random(in: 0...(2 * .pi)), axis: [0, 0, 1])
     fish.orientation = roll * pitch * yaw
     fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
-    
-    // set initial opacity to 0
-    fish.components.set(OpacityComponent(opacity: 0))
-    
     return fish
 }
 
 func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
-    print("Setting up clownfish")
-    let fish = template.clone(recursive: true)
-    fish.name = motionDescriptor.displayName
-    
-    // set up Interaction on the parent
-    // allow indirect interaction type
-    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
-
-    // generate collisions shape matches the visual size you expect
-    fish.generateCollisionShapes(recursive: true)
-    
-    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
+    let (fish, controller) = setUpCommon(template: template, motionDescriptor: motionDescriptor)
     
     let startPosition = randomPointInside(anchor: anchor)
     fish.position = startPosition
     
-    let stateDescriptor = StateDescriptor(originPoint: nil, orbitRadius: nil)
     
-    var componentDescriptor: PointToPointComponent? = nil
-    if motionDescriptor.assetName == "Manta_Ray_Animated" {
-        componentDescriptor = PointToPointComponent(
-            stateDescriptor: stateDescriptor,
-            targetPoint: startPosition,
-            maxSpeed: 0.1,
-            acceleration: 0.3,
-            minTurnSpeed: 0.1,
-            speed: 0.05,
-            turnSpeed: 0.1
-        )
-    } else {
-        componentDescriptor = PointToPointComponent(
-            stateDescriptor: stateDescriptor,
-            targetPoint: startPosition,
-            maxSpeed: 1.0,
-            acceleration: 1.2,
-            minTurnSpeed: 0.5,
-            speed: 1.0,
-            turnSpeed: 0.5
-        )
-    }
+    let componentDescriptor = PointToPointComponent(
+        stateDescriptor: StateDescriptor(originPoint: nil, orbitRadius: nil),
+        targetPoint: startPosition,
+        maxSpeed: motionDescriptor.maxStepSpeed ?? 1.0,
+        acceleration: (motionDescriptor.maxStepSpeed ?? 1.0) * 10.0,
+        minTurnSpeed: 0.1,
+        speed: motionDescriptor.maxStepSpeed ?? 1.0,
+        turnSpeed: 0.1
+    )
     
     fish.components[PointToPointComponent.self] = componentDescriptor
     
-    fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
-    
-    if let animation = fish.availableAnimations.first {
-        let controller = fish.playAnimation(animation.repeat())
-        // Store it back in the component
-        componentDescriptor!.animationController = controller
-        controller.speed = 1.0
-    }
-    
-//    let physicsMaterial = PhysicsMaterialResource.generate(restitution: 0.0)
     let bounds = fish.visualBounds(relativeTo: nil)
     let uiOrigin = Entity()
     fish.addChild(uiOrigin)
-    
-    // set initial opacity to 0
-    fish.components.set(OpacityComponent(opacity: 0))
     
     return fish
 }
 
 func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, originPoint: SIMD3<Float>, orbitRadius: Float) -> Entity {
-    print("setting up orbital clownfish")
-    let fish = template.clone(recursive: true)
-    fish.name = motionDescriptor.displayName
-    
-    // set up Interaction on the parent
-    // allow indirect interaction type
-    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
-
-    // generate collisions shape matches the visual size you expect
-    fish.generateCollisionShapes(recursive: true)
-    
-    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
-    
+    // print("setting up orbital clownfish")
+    let (fish, controller) = setUpCommon(template: template, motionDescriptor: motionDescriptor)
     let startPosition = randomPointAround(originPoint: originPoint, orbitRadius: orbitRadius)
     fish.position = startPosition
     
     let stateDescriptor = StateDescriptor(originPoint: originPoint, orbitRadius: orbitRadius)
     
-    var componentDescriptor: PointToPointComponent? = nil
-    componentDescriptor = PointToPointComponent(
-        stateDescriptor: stateDescriptor,
+    let componentDescriptor = PointToPointComponent(
+        stateDescriptor: StateDescriptor(originPoint: originPoint, orbitRadius: orbitRadius),
         targetPoint: startPosition,
-        maxSpeed: 1.0,
+        maxSpeed: motionDescriptor.maxStepSpeed ?? 1.0,
         acceleration: 1.2,
-        minTurnSpeed: 0.5,
-        speed: 1.0,
+        minTurnSpeed: 0.1,
+        speed: motionDescriptor.maxStepSpeed ?? 0.5,
         turnSpeed: 0.5
     )
     
     fish.components[PointToPointComponent.self] = componentDescriptor
     
-    fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
-    
-    if let animation = fish.availableAnimations.first {
-        let controller = fish.playAnimation(animation.repeat())
-        // Store it back in the component
-        componentDescriptor!.animationController = controller
-        controller.speed = 1.0
-    }
-    
-//    let physicsMaterial = PhysicsMaterialResource.generate(restitution: 0.0)
     let bounds = fish.visualBounds(relativeTo: nil)
     let uiOrigin = Entity()
     fish.addChild(uiOrigin)
-    
-    // set initial opacity to 0
-    fish.components.set(OpacityComponent(opacity: 0))
-    
     return fish
 }
 
-func setUpGliding(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity{
-    let fish = template.clone(recursive: true)
-    fish.scale = [motionDescriptor.scale, motionDescriptor.scale, motionDescriptor.scale]
-    
-    // set up Interaction on the parent
-    // allow indirect interaction type
-    fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
 
-    // generate collisions shape matches the visual size you expect
-    fish.generateCollisionShapes(recursive: true)
+
+func setUpGliding(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity{
+    let (fish, controller) = setUpCommon(template: template, motionDescriptor: motionDescriptor)
     
     var startPosition = randomPointInside(anchor: anchor)
     startPosition.y = 2
     
-    let stateDescriptor = StateDescriptor(originPoint: nil, orbitRadius: nil)
-    
-    fish.components.set(InfoComponent(text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
-    
     fish.components[GlidingComponent.self] = GlidingComponent(
-        stateDescriptor: stateDescriptor,
+        stateDescriptor: StateDescriptor(originPoint: nil, orbitRadius: nil),
         timeOutsideRoom: 0,
         localUpward: SIMD3<Float>(0, 1, 0),
         localForward: SIMD3<Float>(0, 0, 1),
         speed: 0.6,
         inRoom: true,
-        isTurning: false
+        isTurning: false,
+        animationController: controller
     )
     
-    if let animation = fish.availableAnimations.first {
-        let controller = fish.playAnimation(animation.repeat())
-        controller.speed = 1.0
-    }
-    
     fish.position = startPosition
-    
-    // set initial opacity to 0
-    fish.components.set(OpacityComponent(opacity: 0))
     
     return fish
 }
