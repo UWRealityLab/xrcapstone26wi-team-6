@@ -12,39 +12,62 @@ private enum UIIdentifier {
     static let immersiveSpace = "Coral Reef"
 }
 
-let assetNameToInfo: [String : String] = [
-    "Angelfish_Animated": """
-    There are over 80 angelfish species worldwide
+struct FishInfo {
+    let body: String
+    let imagePaths: [String]
+ 
+    init(_ body: String, imagePaths: [String] = []) {
+        self.body = body
+        self.imagePaths = imagePaths
+    }
+}
 
-    Unlike schooling fish, angelfish are often territorial and prefer to roam alone or in pairs, defending their feeding grounds from other reef fish.M
-
-    Angelfish are found in tropical and subtropical waters around coral reefs, including the Great Barrier Reef, the Indo-Pacific, and the Caribbean. They prefer shallow lagoons, reef walls, and deep coral structures, where they can find food and shelter.
-
-    Angelfish come in various hues, from vibrant oranges and yellows to deep blues and purples. 
-
-    They are a visual delight crucial to maintaining the delicate balance of the Great Barrier Reef’s ecosystem. As herbivores, they feed on algae that can otherwise overgrow and harm the coral. This makes them valuable caretakers of the reef, ensuring its health and vitality. They also feed on sponges, plankton, and small invertebrates
-
-    Many angelfish species undergo dramatic colour changes as they mature. Juveniles often have completely different patterns from adults, which helps them blend into different parts of the reef as they grow.
-
-    Most angelfish are territorial and independent, preferring to swim alone or in pairs rather than in large schools. Some species form monogamous pairs, defending their feeding areas together, while others establish hierarchies within small groups.
-    """,
-    "Clownfish_Animated": """
-    Clownfish survive in a mutually assistive symbiotic relationship with anemone. The anemone protect the clownfish from predators and provide food scraps. In return, the clownfish uses its bright colours to lure fish into the anemone, where they are killed by the anemone’s poison and eaten. The clownfish also fertilises the anemone with its faeces.
-    They’re included in the Great Barrier Reef’s “Great Eight”, an exclusive group reserved only for manta rays, giant cod, potato cod, Maori wrasse, sharks, turtles, whales and… the mighty clown fish.
-
-
-    Female clownfish are the dominant sex of the species and are actually larger than males.
-
-    Clownfish are a protandrous hermaphrodite – if the female clownfish dies, the male will change its sex to female and stay female for the rest of its life.
-
-    Clownfish are aggressively territorial of their anemone, and have a symbiotic relationship with it. They will protect their home from prying fish that like to eat anemone tentacles. The anemone venom protects the clownfish from their predators, and the clownfish are protected from anemone stings by their mucus.
-
-    Like penguins, male clownfish look after the fertilised eggs. They’ll spend their time gently fanning the eggs to move them around, ensuring that each one gets enough oxygen.
-
-    """,
-    "Moon_Jellyfish_Animated": "The moon jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter. There are actually 28 subspecies, and they are hard to distinguish without genetic testing. Their sting has only a mild effect.",
-    "Spotted_Jellyfish_Animated": "Instead of a single mouth, the spotted jellyfish has many small openings on its oral arms that capture small animal plankton",
-    "Manta_Ray_Animated" : "Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front."
+let assetNameToInfo: [String: FishInfo] = [
+    "Angelfish_Animated": FishInfo(
+        """
+        There are over 80 angelfish species worldwide
+        
+        Unlike schooling fish, angelfish are often territorial and prefer to roam alone or in pairs, defending their feeding grounds from other reef fish.
+        
+        Angelfish are found in tropical and subtropical waters around coral reefs, including the Great Barrier Reef, the Indo-Pacific, and the Caribbean. They prefer shallow lagoons, reef walls, and deep coral structures, where they can find food and shelter.
+        
+        Angelfish come in various hues, from vibrant oranges and yellows to deep blues and purples.
+        
+        They are a visual delight crucial to maintaining the delicate balance of the Great Barrier Reef's ecosystem. As herbivores, they feed on algae that can otherwise overgrow and harm the coral. This makes them valuable caretakers of the reef, ensuring its health and vitality. They also feed on sponges, plankton, and small invertebrates
+        
+        Many angelfish species undergo dramatic colour changes as they mature. Juveniles often have completely different patterns from adults, which helps them blend into different parts of the reef as they grow.
+        
+        Most angelfish are territorial and independent, preferring to swim alone or in pairs rather than in large schools. Some species form monogamous pairs, defending their feeding areas together, while others establish hierarchies within small groups.
+        """,
+        imagePaths: ["path/to/angelfish1.jpg", "path/to/angelfish2.jpg"]
+    ),
+    "Clownfish_Animated": FishInfo(
+        """
+        Clownfish survive in a mutually assistive symbiotic relationship with anemone. The anemone protect the clownfish from predators and provide food scraps. In return, the clownfish uses its bright colours to lure fish into the anemone, where they are killed by the anemone's poison and eaten. The clownfish also fertilises the anemone with its faeces.
+        They're included in the Great Barrier Reef's "Great Eight", an exclusive group reserved only for manta rays, giant cod, potato cod, Maori wrasse, sharks, turtles, whales and… the mighty clown fish.
+        
+        Female clownfish are the dominant sex of the species and are actually larger than males.
+        
+        Clownfish are a protandrous hermaphrodite – if the female clownfish dies, the male will change its sex to female and stay female for the rest of its life.
+        
+        Clownfish are aggressively territorial of their anemone, and have a symbiotic relationship with it. They will protect their home from prying fish that like to eat anemone tentacles. The anemone venom protects the clownfish from their predators, and the clownfish are protected from anemone stings by their mucus.
+        
+        Like penguins, male clownfish look after the fertilised eggs. They'll spend their time gently fanning the eggs to move them around, ensuring that each one gets enough oxygen.
+        """,
+        imagePaths: ["path/to/clownfish1.jpg"]
+    ),
+    "Moon_Jellyfish_Animated": FishInfo(
+        "The moon jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter. There are actually 28 subspecies, and they are hard to distinguish without genetic testing. Their sting has only a mild effect.",
+        imagePaths: ["path/to/moonJellyfish1.jpg"]
+    ),
+    "Spotted_Jellyfish_Animated": FishInfo(
+        "Instead of a single mouth, the spotted jellyfish has many small openings on its oral arms that capture small animal plankton",
+        imagePaths: ["path/to/spottedJellyfish1.jpg"]
+    ),
+    "Manta_Ray_Animated": FishInfo(
+        "Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front.",
+        imagePaths: ["path/to/mantaRay1.jpg"]
+    )
 ]
 
 let modelDescriptors = [

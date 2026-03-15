@@ -69,7 +69,8 @@ struct RoomAnchorComponent: Component {
 }
 
 struct InfoComponent: Component {
-    var name: String // The display name of the fish / coral to interact with
+    var assetName: String // The display name of the fish / coral to interact with
+    var displayName: String // The display name of the fish / coral to interact with
     var text: String
 }
 

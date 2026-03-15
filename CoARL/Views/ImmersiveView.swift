@@ -146,6 +146,17 @@ struct ImmersiveView: View {
                             lastHandRotation = simd_quatf(hand.originFromAnchorTransform)
                         }
                         
+                        // Build InfoPanelData from InfoComponent + assetNameToInfo lookup
+                        if let infoComp = root.components[InfoComponent.self] {
+                            let fishInfo = assetNameToInfo[infoComp.assetName]
+                            self.activePanelData = InfoPanelData(
+                                title: infoComp.displayName,
+                                body: fishInfo?.body ?? infoComp.text,
+                                type: .fish,
+                                imagePaths: fishInfo?.imagePaths ?? []
+                            )
+                        }
+                        
                         // Spawn in the fish panel
                         if let panel = panelEntity, let worldTracking = worldTracking {
                             panel.isEnabled = true
