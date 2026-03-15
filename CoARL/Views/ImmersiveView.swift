@@ -34,6 +34,7 @@ struct ImmersiveView: View {
     @State private var showFishPanel: Bool = false
     @State private var panelEntity: Entity? = nil
     @State private var activeFishData: FishData? = nil
+    @State private var activePanelData: InfoPanelData? = nil
     @State private var lastHandRotation: simd_quatf? = nil
     @State private var worldTracking: WorldTrackingProvider?
     
@@ -59,19 +60,10 @@ struct ImmersiveView: View {
             headAnchor.anchoring.trackingMode = .continuous
             content.add(headAnchor)
 
-            // 2. Setup the panel in World Space
+            // 2. Setup the fish panel in World Space
             if let fishPanelEntity = attachments.entity(for: "fishPanel") {
-                // 2. Make the panel a CHILD of the head tracker
-//                headAnchor.addChild(fishPanelEntity)
                 content.add(fishPanelEntity)
-                
-                // 3. Set its position relative to your face
-                // (X: 0 = centered, Y: -0.2 = slightly down, Z: -1.0 = 1 meter forward)
-//                fishPanelEntity.position = SIMD3<Float>(0, -0.2, -1.0) keep the positioning?
-                
-                // 4. (Optional) Add a billboard component so it always faces your eyes perfectly
                 fishPanelEntity.components.set(BillboardComponent())
-                
                 fishPanelEntity.isEnabled = false
                 self.panelEntity = fishPanelEntity
             }
