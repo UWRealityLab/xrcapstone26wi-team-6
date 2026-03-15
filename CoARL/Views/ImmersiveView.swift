@@ -50,13 +50,6 @@ struct ImmersiveView: View {
 
     var body: some View {
         RealityView { content, attachments in
-            // Register Components
-            SwimmingComponent.registerComponent()
-            StationaryComponent.registerComponent()
-            PointToPointComponent.registerComponent()
-            SwimmingSystem.registerSystem()
-            HandTrackingSystem.registerSystem()
-            
             let placementManager = PlacementManager(appState: appState)
             self.placementManager = placementManager
             let pathManager = PathManager(appState: appState)
