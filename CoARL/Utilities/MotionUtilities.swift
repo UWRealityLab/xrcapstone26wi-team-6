@@ -201,7 +201,7 @@ func randomPointAround(originPoint: SIMD3<Float>, orbitRadius: Float) -> SIMD3<F
         if pt.y > originPoint.y && simd_distance(pt, originPoint) <= orbitRadius {
             return pt
         }
-        print("REGENERATING POINT")
+        // print("REGENERATING POINT")
     }
 }
 
@@ -574,7 +574,9 @@ func setUpCommon(
     
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())
-        controller.speed = 1.0
+        if let animSpeed = motionDescriptor.animSpeedScale {
+            controller.speed = animSpeed
+        }
         return (fish, controller)
     }
     
@@ -678,7 +680,7 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
 }
 
 func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, originPoint: SIMD3<Float>, orbitRadius: Float) -> Entity {
-    print("setting up orbital clownfish")
+    // print("setting up orbital clownfish")
     let (fish, controller) = setUpCommon(template: template, motionDescriptor: motionDescriptor)
     let startPosition = randomPointAround(originPoint: originPoint, orbitRadius: orbitRadius)
     fish.position = startPosition

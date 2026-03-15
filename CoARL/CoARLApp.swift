@@ -76,6 +76,13 @@ let modelDescriptors = [
         maxScale: 1,
         density: 1
     ),
+    ModelDescriptor(
+        fileName: "Fiddler_Crab_Animated",
+        displayName: "Fiddler Crab",
+        minScale: 0.2,
+        maxScale: 0.3,
+        density: 1
+    )
 ]
 
 let motionDescriptors: [String: MotionDescriptor] = [
@@ -93,9 +100,9 @@ let motionDescriptors: [String: MotionDescriptor] = [
         assetName: "Spotted_Jellyfish_Animated",
         count: 2,
         scale: 0.001,
-        motion: MotionStyle.moving,
-        minStepSpeed: 0.00001,
-        maxStepSpeed: 0.00002,
+        motion: MotionStyle.stationary,
+        minStepSpeed: 0.01,
+        maxStepSpeed: 0.02,
         animSpeedScale: 1.0
     ),
     "Moon_Jellyfish": MotionDescriptor(
@@ -121,6 +128,13 @@ let motionDescriptors: [String: MotionDescriptor] = [
         scale: 0.01,
         motion: MotionStyle.ptp,
         animSpeedScale: 1.0
+    ),
+    "Turtle": MotionDescriptor(
+        assetName: "Loggerhead_Turtle_Animated",
+        count: 1,
+        scale: 0.01,
+        motion: MotionStyle.ptp,
+        animSpeedScale: 0.2
     )
 ]
 
