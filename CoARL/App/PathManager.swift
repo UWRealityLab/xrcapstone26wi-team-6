@@ -58,11 +58,6 @@ final class PathManager {
             // 2. Add anchor to roomAnchors
             roomAnchors[anchor.id] = anchor
             
-            // test with one fish - later refine to do multiple different kinds of fish
-//            if let entity = try? await Entity(named: "Clownfish_Animated", in: realityKitContentBundle) {
-//                
-//            }
-            
             rootEntity.components.set(RoomAnchorComponent(anchor: anchor))
             
             // test with one fish - later refine to do multiple different kinds of fish
