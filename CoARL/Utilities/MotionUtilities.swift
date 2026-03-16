@@ -47,6 +47,7 @@ struct PointToPointComponent: Component {
     var speed: Float
     var turnSpeed: Float
     var animationController: AnimationPlaybackController? = nil
+    let assetName: String
 }
 
 struct GlidingComponent: Component {
@@ -436,9 +437,12 @@ class PtpSystem: System {
             let distance = simd_length(toTarget)
             
             if distance <= ptp.stopDistance {
-                let finalPosition: SIMD3<Float>
+                var finalPosition: SIMD3<Float>
                 if ptp.stateDescriptor.originPoint == nil && ptp.stateDescriptor.orbitRadius == nil {
                     finalPosition = randomPointInside(anchor: roomAnchor)
+                    if (ptp.assetName == "Manta_Ray_Animated" || ptp.assetName == "Tiger_Shark_Animated") { // manta ray or shark
+                        finalPosition.y = Float.random(in: 2.5...4)
+                    }
                 } else {
                     finalPosition = randomPointAround(originPoint: ptp.stateDescriptor.originPoint!, orbitRadius: ptp.stateDescriptor.orbitRadius!)
                 }
@@ -658,7 +662,10 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
 func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
     let (fish, controller) = setUpCommon(template: template, motionDescriptor: motionDescriptor)
     
-    let startPosition = randomPointInside(anchor: anchor)
+    var startPosition = randomPointInside(anchor: anchor)
+    if (motionDescriptor.assetName == "Manta_Ray_Animated" || motionDescriptor.assetName == "Tiger_Shark_Animated") { // manta ray or shark
+        startPosition.y = Float.random(in: 2.5...4)
+    }
     fish.position = startPosition
     
     let componentDescriptor = PointToPointComponent(
@@ -668,7 +675,9 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
         acceleration: (motionDescriptor.maxStepSpeed ?? 1.0) * 10.0,
         minTurnSpeed: 0.1,
         speed: motionDescriptor.maxStepSpeed ?? 1.0,
-        turnSpeed: 0.1
+        turnSpeed: 0.1,
+        animationController: nil,
+        assetName: motionDescriptor.assetName
     )
     
     fish.components[PointToPointComponent.self] = componentDescriptor
@@ -694,7 +703,9 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, ori
         acceleration: 1.2,
         minTurnSpeed: 0.1,
         speed: motionDescriptor.maxStepSpeed ?? 0.5,
-        turnSpeed: 0.5
+        turnSpeed: 0.5,
+        animationController: nil,
+        assetName: motionDescriptor.assetName
     )
     
     fish.components[PointToPointComponent.self] = componentDescriptor
