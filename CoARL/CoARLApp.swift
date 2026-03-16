@@ -114,6 +114,15 @@ let assetNameToInfo: [String: FishInfo] = [
         """,
         imagePaths: ["tiger_shark_1", "tiger_shark_2", "tiger_shark_3"]
     ),
+    "Fiddler_Crab_Animated": FishInfo(
+        """
+        A fiddler crab, also called a calling crab, is a land crab that lives in mud or sand flats near the beach. The reason this crab is called a fiddler crab is because it holds its large cheliped in front of its body and moves it back and forth as if it is playing a fiddle. The male fiddler crab has one huge cheliped and another smaller cheliped. Sometimes it's the right cheliped that's the big one and sometimes it's the left. Like all crabs, fiddler crabs shed their shells as they grow. If they have lost legs or claws during their present growth cycle, a new one will be present when they molt. If the large fiddle claw is lost, males will develop one on the opposite side after their next molt. Newly molted crabs are very vulnerable because of their soft shells. They are reclusive and hide until the new shell hardens.
+
+        Found in mangroves, in salt marshes, and on sandy or muddy beaches of West Africa, the Western Atlantic, the Eastern Pacific, Indo-Pacific and Algarve region of Portugal, fiddler crabs are easily recognized by their distinctively asymmetric claws. The males' major claw is much larger than the minor claw, while the females' claws are both the same size.
+
+        """,
+        imagePaths: ["fiddler_crab_1", "fiddler_crab_2", "fiddler_crab_3"]
+    ),
     // CORAL ENTRIES
     "Low_Poly_Coral": FishInfo(
         "Red corals can live for hundreds of years, growing just millimetres per year.",
