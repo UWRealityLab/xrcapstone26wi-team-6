@@ -155,7 +155,11 @@ let assetNameToInfo: [String: FishInfo] = [
         imagePaths: ["blue_coral_1", "blue_coral_2", "blue_coral_3"]
     ),
     "Yellow_Coral": FishInfo(
-        "AAAHHHHH.",
+        """
+        Using their polyps, yellow corals filter organic compounds and small marine organisms from the water in their environment. They also have a special algae—called zooxanthellae– in their tissues that photosynthesize the sun's rays into energy/food. Unlike many corals that feed at night, this coral species extend their polyps during the day to absorb nutrients and light.
+        
+        Yellow coral is a hermaphrodite; individual colonies contain both male and female gonads. Liberation of gametes into the sea is linked to the phase of the moon and other factors. After fertilisation, the planula larvae form part of the plankton and eventually settle on the seabed and undergo metamorphosis into polyps. In some instances, M. auretenra has been observed to retain the gametes on its mesenteries and pseudo-brood the larvae briefly before liberating them into the sea.
+        """,
         imagePaths: ["yellow_coral_1", "yellow_coral_2", "yellow_coral_3"]
     ),
 ]
