@@ -93,14 +93,16 @@ let assetNameToInfo: [String: FishInfo] = [
         The loggerhead sea turtle (Caretta caretta), loggerhead turtle or loggerhead, is a species of sea turtle distributed throughout the world. It is a marine reptile, belonging to the family Cheloniidae. The average loggerhead measures around 90 cm (35 in) in carapace length when fully grown. The adult loggerhead sea turtle weighs approximately 135 kg (298 lb), with the largest specimens weighing about 200 kg (440 lb). The skin ranges from yellow to brown in color, and the shell is typically reddish brown. No external differences in sex are seen until the turtle becomes an adult, the most obvious difference being the adult males have thicker tails and shorter plastrons (lower shells) than the females.
 
         The loggerhead sea turtle is found in the Atlantic, Pacific, and Indian Oceans, as well as the Mediterranean Sea. It spends most of its life in saltwater and estuarine habitats, with females briefly coming ashore to lay eggs. The loggerhead sea turtle has a low reproductive rate; females lay an average of four egg clutches and then become quiescent, producing no eggs for two to three years.
-        """
+        """,
+        imagePaths: ["loggerhead_turtle_1", "loggerhead_turtle_2", "loggerhead_turtle_3"]
     ),
     "Leafy_Seadragon_fixed": FishInfo(
         """
         Popularly known as "leafies", the leafy seadragon is the marine emblem of the state of South Australia and a focus for local marine conservation. Leafy seadragons usually live a solitary lifestyle. When the time comes, males court the females, they then pair up to breed. From the moment they hatch, leafy seadragons are completely independent. By the age of two years, they are typically full grown and ready to breed.
 
         The leafy seadragon uses the fins along the side of its head to allow it to steer and turn. However, its outer skin is fairly rigid, limiting mobility. Individual leafy seadragons have been observed remaining in one location for extended periods of time (up to 68 hours), but will sometimes move for lengthy periods.
-        """
+        """,
+        imagePaths: ["leafy_seadragon_1", "leafy_seadragon_2", "leafy_seadragon_3"]
     ),
     "Tiger_Shark_Animated": FishInfo(
         """
@@ -109,7 +111,8 @@ let assetNameToInfo: [String: FishInfo] = [
         The tiger shark is a solitary, mostly nocturnal hunter. It is notable for having the widest food spectrum of all sharks, with a range of prey that includes crustaceans, fish, seals, birds, squid, sea turtles, sea snakes, dolphins, and others, even smaller sharks. It also has a reputation as a "garbage eater", consuming a variety of inedible, man-made objects that linger in its stomach. Tiger sharks have only one recorded natural predator, the orca. It is considered a near-threatened species because of finning and fishing by humans.
 
         The tiger shark is second only to the great white in recorded fatal attacks on humans, but these events are still exceedingly rare.
-        """
+        """,
+        imagePaths: ["tiger_shark_1", "tiger_shark_2", "tiger_shark_3"]
     ),
     // CORAL ENTRIES
     "Low_Poly_Coral": FishInfo(
