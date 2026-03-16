@@ -16,6 +16,28 @@
       }
     ]
   },
+  "34E6E8DD-CAD8-4515-BCBE-9F57F26D343E" : {
+    "objectMetadataList" : [
+      [
+        "34E6E8DD-CAD8-4515-BCBE-9F57F26D343E",
+        "Root",
+        "Many_Coral",
+        "Materials"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "34E6E8DD-CAD8-4515-BCBE-9F57F26D343E",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
   "65F6F990-A780-4474-B78B-572E0E4E273D" : {
     "objectMetadataList" : [
       [
@@ -46,9 +68,7 @@
         "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
         "Root",
         "Dancing_Fiddler_Crab",
-        "Meshes",
-        "Sketchfab_model",
-        "DancingCrabDance_fbx"
+        "Meshes"
       ],
       {
         "isExpanded" : true,
@@ -62,10 +82,14 @@
         "Sketchfab_model",
         "DancingCrabDance_fbx",
         "Object_2",
-        "RootNode"
+        "RootNode",
+        "Object_4",
+        "pPlane1",
+        "pPlane1_AOFLoor_0"
       ],
       {
-        "isExpanded" : true,
+        "disallowsFraming" : false,
+        "isExpanded" : false,
         "isLocked" : false
       },
       [
@@ -86,7 +110,8 @@
         "Meshes",
         "Sketchfab_model",
         "DancingCrabDance_fbx",
-        "Object_2"
+        "Object_2",
+        "RootNode"
       ],
       {
         "isExpanded" : true,
@@ -126,9 +151,7 @@
       },
       [
         "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
-        "Root",
-        "Dancing_Fiddler_Crab",
-        "Meshes"
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -141,20 +164,19 @@
         "Meshes",
         "Sketchfab_model",
         "DancingCrabDance_fbx",
-        "Object_2",
-        "RootNode",
-        "Object_4",
-        "pPlane1",
-        "pPlane1_AOFLoor_0"
+        "Object_2"
       ],
       {
-        "disallowsFraming" : false,
-        "isExpanded" : false,
+        "isExpanded" : true,
         "isLocked" : false
       },
       [
         "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
-        "Root"
+        "Root",
+        "Dancing_Fiddler_Crab",
+        "Meshes",
+        "Sketchfab_model",
+        "DancingCrabDance_fbx"
       ],
       {
         "isExpanded" : true,
@@ -171,11 +193,36 @@
       }
     ]
   },
+  "A9BCAA48-2C51-4852-A872-5FA598A4952A" : {
+    "objectMetadataList" : [
+      [
+        "A9BCAA48-2C51-4852-A872-5FA598A4952A",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
+  "AA97D8A3-6BAF-449F-B6B4-90DE5AEE114B" : {
+    "objectMetadataList" : [
+      [
+        "AA97D8A3-6BAF-449F-B6B4-90DE5AEE114B",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
   "AF09ED6F-1707-48FD-8720-65B998362C09" : {
     "objectMetadataList" : [
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root"
+        "Root",
+        "Sphere_Right"
       ],
       {
         "isExpanded" : true,
@@ -192,8 +239,7 @@
       },
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
-        "Root",
-        "Sphere_Right"
+        "Root"
       ],
       {
         "isExpanded" : true,
