@@ -162,6 +162,14 @@ let assetNameToInfo: [String: FishInfo] = [
         """,
         imagePaths: ["yellow_coral_1", "yellow_coral_2", "yellow_coral_3"]
     ),
+    "Sea_Anemone": FishInfo(
+        """
+        Sea anemones are amazing animals that live in the ocean. They are related to corals and jellyfish. Anemones look a bit like colorful flowers, but they are actually predators! They wait for small fish or crabs to come close.
+
+        These animals are called polyps. This is a basic body shape for their group, the Cnidaria. Sea anemones usually stay in one spot. They can move very slowly along the ocean floor. Some types can even swim a little by wiggling their bodies.
+        """,
+        imagePaths: ["sea_anemone_1", "sea_anemone_2", "sea_anemone_3"]
+    ),
 ]
 
 let modelDescriptors = [
@@ -170,21 +178,21 @@ let modelDescriptors = [
         displayName: "Red Coral",
         minScale: 0.1,
         maxScale: 0.7,
-        density: 4
+        density: 3
     ),
     ModelDescriptor(
         fileName: "Low_Poly_Coral_2",
         displayName: "Tube Coral",
         minScale: 0.05,
         maxScale: 0.2,
-        density: 3
+        density: 2
     ),
     ModelDescriptor(
         fileName: "Brain_Coral",
         displayName: "Brain Coral",
         minScale: 0.2,
         maxScale: 0.5,
-        density: 3
+        density: 2
     ),
     ModelDescriptor(
         fileName: "Blue_Coral",
@@ -205,8 +213,14 @@ let modelDescriptors = [
         displayName: "Fiddler Crab",
         minScale: 0.2,
         maxScale: 0.3,
-        density: 1
-    )
+        density: 0.5
+    ),
+    ModelDescriptor(
+        fileName: "Sea_Anemone",
+        displayName: "Sea Anemone",
+        minScale: 0.2,
+        maxScale: 0.4,
+        density: 0.5)
 ]
 
 let motionDescriptors: [String: MotionDescriptor] = [
