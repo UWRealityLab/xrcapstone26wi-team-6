@@ -13,10 +13,12 @@ private enum UIIdentifier {
 }
 
 struct FishInfo {
+    let displayName: String
     let body: String
     let imagePaths: [String]
  
-    init(_ body: String, imagePaths: [String] = []) {
+    init(_ body: String, displayName: String = "", imagePaths: [String] = []) {
+        self.displayName = displayName
         self.body = body
         self.imagePaths = imagePaths
     }
@@ -67,7 +69,24 @@ let assetNameToInfo: [String: FishInfo] = [
     "Manta_Ray_Animated": FishInfo(
         "Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front.",
         imagePaths: ["path/to/mantaRay1.jpg"]
-    )
+    ),
+    // CORAL ENTRIES (yes, coral are fish now)
+    "Low_Poly_Coral": FishInfo(
+        "Red corals can live for hundreds of years, growing just millimetres per year.",
+        imagePaths: ["path/to/Low_Poly_Coral1.jpg"]
+    ),
+    "Low_Poly_Coral_2": FishInfo(
+        "Tube corals are filter feeders, capturing plankton directly from the water column.",
+        imagePaths: ["path/to/Low_Poly_Coral_2.jpg"]
+    ),
+    "Brain_Coral": FishInfo(
+        "Brain corals can live over 900 years, making them some of the oldest living animals on Earth.",
+        imagePaths: ["path/to/Brain_Coral1.jpg"]
+    ),
+    "Blue_Coral": FishInfo(
+        "Blue coral gets its colour from iron salts deposited in its skeleton.",
+        imagePaths: ["path/to/Blue_Coral1.jpg"]
+    ),
 ]
 
 let modelDescriptors = [

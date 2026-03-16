@@ -29,9 +29,15 @@ struct CoralInfoData: Identifiable {
     init(id: String, modelFileName: String) {
         self.id = id
         self.modelFileName = modelFileName
-        if let url = Bundle.main.url(forResource: modelFileName, withExtension: "json"),
-           let data = try? Data(contentsOf: url),
-           let info = try? JSONDecoder().decode(CoralInfo.self, from: data) {
+        
+        // Prefer assetNameToInfo as the source of truth
+        if let info = assetNameToInfo[modelFileName] {
+            self.displayName = info.displayName.isEmpty ? modelFileName : info.displayName
+            self.funFact = info.body
+            self.imagePaths = info.imagePaths
+        } else if let url = Bundle.main.url(forResource: modelFileName, withExtension: "json"),
+                  let data = try? Data(contentsOf: url),
+                  let info = try? JSONDecoder().decode(CoralInfo.self, from: data) {
             self.displayName = info.name
             self.funFact = info.funFacts.randomElement() ?? info.name
             self.imagePaths = info.imagePaths ?? []
