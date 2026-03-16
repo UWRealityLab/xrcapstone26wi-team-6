@@ -47,6 +47,7 @@ struct PointToPointComponent: Component {
     var speed: Float
     var turnSpeed: Float
     var animationController: AnimationPlaybackController? = nil
+    let assetName: String
 }
 
 struct GlidingComponent: Component {
@@ -69,7 +70,8 @@ struct RoomAnchorComponent: Component {
 }
 
 struct InfoComponent: Component {
-    var name: String // The display name of the fish / coral to interact with
+    var assetName: String // The display name of the fish / coral to interact with
+    var displayName: String // The display name of the fish / coral to interact with
     var text: String
 }
 
@@ -435,9 +437,12 @@ class PtpSystem: System {
             let distance = simd_length(toTarget)
             
             if distance <= ptp.stopDistance {
-                let finalPosition: SIMD3<Float>
+                var finalPosition: SIMD3<Float>
                 if ptp.stateDescriptor.originPoint == nil && ptp.stateDescriptor.orbitRadius == nil {
                     finalPosition = randomPointInside(anchor: roomAnchor)
+                    if (ptp.assetName == "Manta_Ray_Animated" || ptp.assetName == "Tiger_Shark_Animated") { // manta ray or shark
+                        finalPosition.y = Float.random(in: 2.5...4)
+                    }
                 } else {
                     finalPosition = randomPointAround(originPoint: ptp.stateDescriptor.originPoint!, orbitRadius: ptp.stateDescriptor.orbitRadius!)
                 }
@@ -579,7 +584,12 @@ func setUpCommon(
     
     fish.name = motionDescriptor.displayName
     
-    fish.components.set(InfoComponent(name: fish.name, text: assetNameToInfo[motionDescriptor.assetName, default: "Cool fish!"]))
+    let fishInfo = assetNameToInfo[motionDescriptor.assetName] // TODO: come back to this... highly suspicious
+    fish.components.set(InfoComponent(
+        assetName: motionDescriptor.assetName,
+        displayName: motionDescriptor.displayName,
+        text: fishInfo?.body ?? "Cool fish!"
+    ))
     
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())
@@ -652,7 +662,10 @@ func setUpStationary(template: Entity, motionDescriptor: MotionDescriptor, ancho
 func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anchor: RoomAnchor) -> Entity {
     let (fish, controller) = setUpCommon(template: template, motionDescriptor: motionDescriptor)
     
-    let startPosition = randomPointInside(anchor: anchor)
+    var startPosition = randomPointInside(anchor: anchor)
+    if (motionDescriptor.assetName == "Manta_Ray_Animated" || motionDescriptor.assetName == "Tiger_Shark_Animated") { // manta ray or shark
+        startPosition.y = Float.random(in: 2.5...4)
+    }
     fish.position = startPosition
     
     let componentDescriptor = PointToPointComponent(
@@ -662,7 +675,9 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
         acceleration: (motionDescriptor.maxStepSpeed ?? 1.0) * 10.0,
         minTurnSpeed: 0.1,
         speed: motionDescriptor.maxStepSpeed ?? 1.0,
-        turnSpeed: 0.1
+        turnSpeed: 0.1,
+        animationController: nil,
+        assetName: motionDescriptor.assetName
     )
     
     fish.components[PointToPointComponent.self] = componentDescriptor
@@ -688,7 +703,9 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, ori
         acceleration: 1.2,
         minTurnSpeed: 0.1,
         speed: motionDescriptor.maxStepSpeed ?? 0.5,
-        turnSpeed: 0.5
+        turnSpeed: 0.5,
+        animationController: nil,
+        assetName: motionDescriptor.assetName
     )
     
     fish.components[PointToPointComponent.self] = componentDescriptor

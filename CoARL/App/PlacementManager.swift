@@ -16,6 +16,7 @@ struct CoralInfo: Decodable {
     let name: String
     let assetName: String
     let funFacts: [String]
+    let imagePaths: [String]?
 }
 
 struct CoralInfoData: Identifiable {
@@ -23,18 +24,27 @@ struct CoralInfoData: Identifiable {
     let modelFileName: String
     let displayName: String
     let funFact: String
+    let imagePaths: [String]
 
-    init(id: String, modelFileName: String) {
+    init(id: String, modelFileName: String, descriptor: ModelDescriptor? = nil) {
         self.id = id
         self.modelFileName = modelFileName
-        if let url = Bundle.main.url(forResource: modelFileName, withExtension: "json"),
-           let data = try? Data(contentsOf: url),
-           let info = try? JSONDecoder().decode(CoralInfo.self, from: data) {
+        
+        // Prefer assetNameToInfo as the source of truth
+        if let info = assetNameToInfo[modelFileName] {
+            self.displayName = descriptor?.displayName ?? modelFileName
+            self.funFact = info.body
+            self.imagePaths = info.imagePaths
+        } else if let url = Bundle.main.url(forResource: modelFileName, withExtension: "json"),
+                  let data = try? Data(contentsOf: url),
+                  let info = try? JSONDecoder().decode(CoralInfo.self, from: data) {
             self.displayName = info.name
             self.funFact = info.funFacts.randomElement() ?? info.name
+            self.imagePaths = info.imagePaths ?? []
         } else {
-            self.displayName = modelFileName
+            self.displayName = descriptor?.displayName ?? modelFileName
             self.funFact = modelFileName
+            self.imagePaths = []
         }
     }
 }
@@ -296,7 +306,7 @@ final class PlacementManager {
                 if activeInfoPanels.contains(where: { $0.id == coralId }) {
                     closeCoralInfo(id: coralId)
                 } else {
-                    let data = CoralInfoData(id: coralId, modelFileName: coral.descriptor.fileName)
+                    let data = CoralInfoData(id: coralId, modelFileName: coral.descriptor.fileName, descriptor: coral.descriptor)
                     openCoralInfo(data)
                 }
                 return
@@ -307,7 +317,7 @@ final class PlacementManager {
 
     func openCoralInfo(_ data: CoralInfoData) {
         activeInfoPanels.append(data)
-        print("[CoralInfo] Opened panel for '\(data.modelFileName)', total active: \(activeInfoPanels.count)")
+        // print("[CoralInfo] Opened panel for '\(data.modelFileName)', total active: \(activeInfoPanels.count)")
         // Auto-close after 30 seconds
         let panelId = data.id
         Task {
