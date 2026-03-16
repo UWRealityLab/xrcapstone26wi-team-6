@@ -59,7 +59,11 @@ let assetNameToInfo: [String: FishInfo] = [
         imagePaths: ["clownfish_1", "clownfish_2", "clownfish_3"]
     ),
     "Moon_Jellyfish_Animated": FishInfo(
-        "The moon jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter. There are actually 28 subspecies, and they are hard to distinguish without genetic testing. Their sting has only a mild effect.",
+        """
+        The moon jelly is very plentiful. However, plastic bags that end up in the ocean often look like jellies to animals that depend on these drifting creatures for food. Thousands of turtles and birds die each year after swallowing indigestible wads of plastic mistaken for jellies. You can help by eliminating single-use plastics in your daily routine.
+        
+        Moon jellyfish have two main stages to their lifecycle: polyp and medusa. The latter is the adult, bell-shaped, floating jellyfish we are familiar with. The former is a small stalk that attaches to a rock and divides into buds that break free to become adults.
+        """,
         imagePaths: ["moon_jellyfish_1", "moon_jellyfish_2", "moon_jellyfish_3"]
     ),
     "Spotted_Jellyfish_Animated": FishInfo(
