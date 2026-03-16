@@ -63,7 +63,13 @@ let assetNameToInfo: [String: FishInfo] = [
         imagePaths: ["moon_jellyfish_1", "moon_jellyfish_2", "moon_jellyfish_3"]
     ),
     "Spotted_Jellyfish_Animated": FishInfo(
-        "Instead of a single mouth, the spotted jellyfish has many small openings on its oral arms that capture small animal plankton",
+        """
+        The spotted jelly (Mastigias papua), lagoon jelly, golden medusa, or Papuan jellyfish, is a species of jellyfish from the Indo-Pacific oceans. Like corals, sea anemones, and other sea jellies, it belongs to the phylum Cnidaria, which possess stinging cells called cnidocytes. Mastigias papua is one of the numerous marine animals living in symbiosis with zooxanthellae, photosynthetic algae within the animal's tissues.
+        
+        The spotted jelly has distinctive spots atop its bell, and vary in colouration, from greenish blue to olive green, which can be attributed to the zooxanthellae which reside within their tissues. There are eight rhopalia on the bell's margin, which act as the sensory organs of the jellyfish.
+        
+        The insular populations inhabiting marine lakes, such as the one within Kakaban island, have undergone changes to their morphology compared to those inhabiting the ocean. Among these, the length of their tentacles have decreased: despite being over 3 times larger in diameter, jellyfish within the lake had comparable tentacle lengths to those in the surrounding ocean. Their nematocytes have also atrophied, and the environmental conditions are thought to denature the protein-based venom Mastigias produce. As a result, the jellyfish inhabiting marine lakes do not sting humans, and are harmless to the touch.
+        """,
         imagePaths: ["spotted_jellyfish_1", "spotted_jellyfish_2", "spotted_jellyfish_3"]
     ),
     "Manta_Ray_Animated": FishInfo(
