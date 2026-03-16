@@ -16,6 +16,7 @@ struct CoralInfo: Decodable {
     let name: String
     let assetName: String
     let funFacts: [String]
+    let imagePaths: [String]?
 }
 
 struct CoralInfoData: Identifiable {
@@ -23,6 +24,7 @@ struct CoralInfoData: Identifiable {
     let modelFileName: String
     let displayName: String
     let funFact: String
+    let imagePaths: [String]
 
     init(id: String, modelFileName: String) {
         self.id = id
@@ -32,9 +34,11 @@ struct CoralInfoData: Identifiable {
            let info = try? JSONDecoder().decode(CoralInfo.self, from: data) {
             self.displayName = info.name
             self.funFact = info.funFacts.randomElement() ?? info.name
+            self.imagePaths = info.imagePaths ?? []
         } else {
             self.displayName = modelFileName
             self.funFact = modelFileName
+            self.imagePaths = []
         }
     }
 }

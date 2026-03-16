@@ -100,7 +100,7 @@ struct ImmersiveView: View {
             if let placementManager {
                 ForEach(placementManager.activeInfoPanels) { panel in
                     Attachment(id: panel.id) {
-                        CoralInfoView(displayName: panel.displayName, funFact: panel.funFact)
+                        CoralPanelWrapper(panel: panel)
                     }
                 }
             }
@@ -349,5 +349,23 @@ private struct FishInfoPanel: View {
         .glassBackgroundEffect()
         .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .padding(.bottom, 24)
+    }
+}
+
+private struct CoralPanelWrapper: View {
+    let panel: CoralInfoData
+    @State private var isShowing: Bool = true
+
+    var body: some View {
+        InfoPanelView(
+            isShowing: $isShowing,
+            data: InfoPanelData(
+                id: UUID(uuidString: panel.id) ?? UUID(),
+                title: panel.displayName,
+                body: panel.funFact,
+                type: .coral,
+                imagePaths: panel.imagePaths
+            )
+        )
     }
 }
