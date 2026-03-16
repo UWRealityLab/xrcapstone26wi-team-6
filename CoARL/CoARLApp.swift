@@ -41,7 +41,7 @@ let assetNameToInfo: [String: FishInfo] = [
         
         Most angelfish are territorial and independent, preferring to swim alone or in pairs rather than in large schools. Some species form monogamous pairs, defending their feeding areas together, while others establish hierarchies within small groups.
         """,
-        imagePaths: ["path/to/angelfish1.jpg", "path/to/angelfish2.jpg"]
+        imagePaths: ["angelfish_1", "angelfish_2", "angelfish_3"]
     ),
     "Clownfish_Animated": FishInfo(
         """
@@ -60,32 +60,32 @@ let assetNameToInfo: [String: FishInfo] = [
     ),
     "Moon_Jellyfish_Animated": FishInfo(
         "The moon jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter. There are actually 28 subspecies, and they are hard to distinguish without genetic testing. Their sting has only a mild effect.",
-        imagePaths: ["path/to/moonJellyfish1.jpg"]
+        imagePaths: ["moon_jellyfish_1", "moon_jellyfish_2", "moon_jellyfish_3"]
     ),
     "Spotted_Jellyfish_Animated": FishInfo(
         "Instead of a single mouth, the spotted jellyfish has many small openings on its oral arms that capture small animal plankton",
-        imagePaths: ["path/to/spottedJellyfish1.jpg"]
+        imagePaths: ["spotted_jellyfish_1", "spotted_jellyfish_2", "spotted_jellyfish_3"]
     ),
     "Manta_Ray_Animated": FishInfo(
         "Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front.",
-        imagePaths: ["path/to/mantaRay1.jpg"]
+        imagePaths: ["manta_ray_1", "manta_ray_2", "manta_ray_3"]
     ),
     // CORAL ENTRIES (yes, coral are fish now)
     "Low_Poly_Coral": FishInfo(
         "Red corals can live for hundreds of years, growing just millimetres per year.",
-        imagePaths: ["path/to/Low_Poly_Coral1.jpg"]
+        imagePaths: ["red_coral_1", "red_coral_2", "red_coral_3"]
     ),
     "Low_Poly_Coral_2": FishInfo(
         "Tube corals are filter feeders, capturing plankton directly from the water column.",
-        imagePaths: ["path/to/Low_Poly_Coral_2.jpg"]
+        imagePaths: ["tube_coral_1", "tube_coral_2", "tube_coral_3"]
     ),
     "Brain_Coral": FishInfo(
         "Brain corals can live over 900 years, making them some of the oldest living animals on Earth.",
-        imagePaths: ["path/to/Brain_Coral1.jpg"]
+        imagePaths: ["brain_coral_1", "brain_coral_2", "brain_coral_3"]
     ),
     "Blue_Coral": FishInfo(
         "Blue coral gets its colour from iron salts deposited in its skeleton.",
-        imagePaths: ["path/to/Blue_Coral1.jpg"]
+        imagePaths: ["blue_coral_1", "blue_coral_2", "blue_coral_3"]
     ),
 ]
 
