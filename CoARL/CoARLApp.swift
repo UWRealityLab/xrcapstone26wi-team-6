@@ -140,6 +140,10 @@ let assetNameToInfo: [String: FishInfo] = [
         "Blue coral gets its colour from iron salts deposited in its skeleton.",
         imagePaths: ["blue_coral_1", "blue_coral_2", "blue_coral_3"]
     ),
+    "Yellow_Coral": FishInfo(
+        "AAAHHHHH.",
+        imagePaths: ["yellow_coral_1", "yellow_coral_2", "yellow_coral_3"]
+    ),
 ]
 
 let modelDescriptors = [
