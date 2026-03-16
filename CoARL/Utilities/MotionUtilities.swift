@@ -468,7 +468,7 @@ class PtpSystem: System {
                                             min(ptp.turnSpeed * Float(context.deltaTime), 1.0))
             
             // ease in acceleration
-            ptp.speed += (ptp.maxSpeed - ptp.speed) * 3.0 * Float(context.deltaTime)
+            ptp.speed += (ptp.maxSpeed - ptp.speed) * ptp.acceleration * Float(context.deltaTime)
             
             // move forward based on new rotation and velocity
             let newForward = normalize(entity.transform.matrix.columns.2.xyz)
@@ -583,7 +583,9 @@ func setUpCommon(
     
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())
-        controller.speed = 1.0
+        if let animSpeed = motionDescriptor.animSpeedScale {
+            controller.speed = animSpeed
+        }
         return (fish, controller)
     }
     
@@ -653,29 +655,15 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
     let startPosition = randomPointInside(anchor: anchor)
     fish.position = startPosition
     
-    
-    var componentDescriptor: PointToPointComponent? = nil
-    if motionDescriptor.assetName == "Manta_Ray_Animated" {
-        componentDescriptor = PointToPointComponent(
-            stateDescriptor: StateDescriptor(originPoint: nil, orbitRadius: nil),
-            targetPoint: startPosition,
-            maxSpeed: 0.1,
-            acceleration: 0.3,
-            minTurnSpeed: 0.1,
-            speed: 0.05,
-            turnSpeed: 0.1
-        )
-    } else {
-        componentDescriptor = PointToPointComponent(
-            stateDescriptor: StateDescriptor(originPoint: nil, orbitRadius: nil),
-            targetPoint: startPosition,
-            maxSpeed: 1.0,
-            acceleration: 1.2,
-            minTurnSpeed: 0.5,
-            speed: 1.0,
-            turnSpeed: 0.5
-        )
-    }
+    let componentDescriptor = PointToPointComponent(
+        stateDescriptor: StateDescriptor(originPoint: nil, orbitRadius: nil),
+        targetPoint: startPosition,
+        maxSpeed: motionDescriptor.maxStepSpeed ?? 1.0,
+        acceleration: (motionDescriptor.maxStepSpeed ?? 1.0) * 10.0,
+        minTurnSpeed: 0.1,
+        speed: motionDescriptor.maxStepSpeed ?? 1.0,
+        turnSpeed: 0.1
+    )
     
     fish.components[PointToPointComponent.self] = componentDescriptor
     
@@ -687,21 +675,19 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
 }
 
 func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, originPoint: SIMD3<Float>, orbitRadius: Float) -> Entity {
-    print("setting up orbital clownfish")
     let (fish, controller) = setUpCommon(template: template, motionDescriptor: motionDescriptor)
     let startPosition = randomPointAround(originPoint: originPoint, orbitRadius: orbitRadius)
     fish.position = startPosition
     
     let stateDescriptor = StateDescriptor(originPoint: originPoint, orbitRadius: orbitRadius)
     
-    var componentDescriptor: PointToPointComponent? = nil
-    componentDescriptor = PointToPointComponent(
-        stateDescriptor: stateDescriptor,
+    let componentDescriptor = PointToPointComponent(
+        stateDescriptor: StateDescriptor(originPoint: originPoint, orbitRadius: orbitRadius),
         targetPoint: startPosition,
-        maxSpeed: 1.0,
+        maxSpeed: motionDescriptor.maxStepSpeed ?? 1.0,
         acceleration: 1.2,
-        minTurnSpeed: 0.5,
-        speed: 1.0,
+        minTurnSpeed: 0.1,
+        speed: motionDescriptor.maxStepSpeed ?? 0.5,
         turnSpeed: 0.5
     )
     

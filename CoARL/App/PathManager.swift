@@ -59,11 +59,11 @@ final class PathManager {
             roomAnchors[anchor.id] = anchor
             
             rootEntity.components.set(RoomAnchorComponent(anchor: anchor))
-            
             // Spawn fish in a separate task, staggered to avoid blocking the render loop
             let rootEntity = self.rootEntity
             Task { @MainActor in
-                for (_,motionDescriptor) in motionDescriptors {
+                for (name, motionDescriptor) in motionDescriptors {
+                    if name == "Clownfish" { continue }
                     if let template = try? await Entity(named: motionDescriptor.assetName, in: realityKitContentBundle) {
                         for _ in 0..<motionDescriptor.count {
                             switch motionDescriptor.motion {

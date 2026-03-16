@@ -44,7 +44,25 @@ let assetNameToInfo: [String : String] = [
     """,
     "Moon_Jellyfish_Animated": "The moon jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter. There are actually 28 subspecies, and they are hard to distinguish without genetic testing. Their sting has only a mild effect.",
     "Spotted_Jellyfish_Animated": "Instead of a single mouth, the spotted jellyfish has many small openings on its oral arms that capture small animal plankton",
-    "Manta_Ray_Animated" : "Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front."
+    "Manta_Ray_Animated" : "Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front.",
+    "Seahorse" : """
+    The yellow seahorse is a small fish that can reach a length of 17–30 cm. The body is quite large, elongated, and has no spines, all bumps are rounded. The head is relatively large compared to the body. The snout is short and thick. The coronet is small and rises towards the rear, it can also sometimes have more or less long filaments. Some adults have a black line running through the dorsal fin in the direction of its width. The body coloration is often dark with a grainy texture but can also be yellow, cream, or reddish blotches and numerous small dark spots.
+    
+    The seahorse possesses a tail that is used as a bending and grasping appendage. The seahorse is able to bend its tail ventrally due to its possession of body plates. The hypoxia muscle is responsible for bending the seahorse's tail. The plates send forces to the hypoxia muscles to ensure bending of the tail. These functions of the musculoskeletal system allow us to understand the anatomy of seahorses in further depth.
+    """,
+    "Loggerhead_Turtle_Animated" : """
+        The loggerhead sea turtle (Caretta caretta), loggerhead turtle or loggerhead, is a species of sea turtle distributed throughout the world. It is a marine reptile, belonging to the family Cheloniidae. The average loggerhead measures around 90 cm (35 in) in carapace length when fully grown. The adult loggerhead sea turtle weighs approximately 135 kg (298 lb), with the largest specimens weighing about 200 kg (440 lb). The skin ranges from yellow to brown in color, and the shell is typically reddish brown. No external differences in sex are seen until the turtle becomes an adult, the most obvious difference being the adult males have thicker tails and shorter plastrons (lower shells) than the females.
+
+        The loggerhead sea turtle is found in the Atlantic, Pacific, and Indian Oceans, as well as the Mediterranean Sea. It spends most of its life in saltwater and estuarine habitats, with females briefly coming ashore to lay eggs. The loggerhead sea turtle has a low reproductive rate; females lay an average of four egg clutches and then become quiescent, producing no eggs for two to three years.
+        """,
+    "Leafy_Seadragon_fixed" : """
+        Popularly known as "leafies", the leafy seadragon is the marine emblem of the state of South Australia and a focus for local marine conservation. Leafy seadragons usually live a solitary lifestyle. When the time comes, males court the females, they then pair up to breed. From the moment they hatch, leafy seadragons are completely independent. By the age of two years, they are typically full grown and ready to breed.
+        
+        The leafy seadragon uses the fins along the side of its head to allow it to steer and turn. However, its outer skin is fairly rigid, limiting mobility. Individual leafy seadragons have been observed remaining in one location for extended periods of time (up to 68 hours), but will sometimes move for lengthy periods.
+        """,
+    "Tiger_Shark_Animated" : """
+        The tiger shark is a solitary, mostly nocturnal hunter. It is notable for having the widest food spectrum of all sharks, with a range of prey that includes crustaceans, fish, seals, birds, squid, sea turtles, sea snakes, dolphins, and others, even smaller sharks. It also has a reputation as a "garbage eater", consuming a variety of inedible, man-made objects that linger in its stomach. Tiger sharks have only one recorded natural predator, the orca. It is considered a near-threatened species because of finning and fishing by humans.
+        """
 ]
 
 let modelDescriptors = [
@@ -76,6 +94,20 @@ let modelDescriptors = [
         maxScale: 1,
         density: 1
     ),
+    ModelDescriptor(
+        fileName: "Yellow_Coral",
+        displayName: "Yellow Coral",
+        minScale: 0.1,
+        maxScale: 0.5,
+        density: 0.5
+    ),
+    ModelDescriptor(
+        fileName: "Fiddler_Crab_Animated",
+        displayName: "Fiddler Crab",
+        minScale: 0.2,
+        maxScale: 0.3,
+        density: 1
+    )
 ]
 
 let motionDescriptors: [String: MotionDescriptor] = [
@@ -93,9 +125,9 @@ let motionDescriptors: [String: MotionDescriptor] = [
         assetName: "Spotted_Jellyfish_Animated",
         count: 2,
         scale: 0.001,
-        motion: MotionStyle.moving,
-        minStepSpeed: 0.00001,
-        maxStepSpeed: 0.00002,
+        motion: MotionStyle.stationary,
+        minStepSpeed: 0.9,
+        maxStepSpeed: 1.0,
         animSpeedScale: 1.0
     ),
     "Moon_Jellyfish": MotionDescriptor(
@@ -111,16 +143,47 @@ let motionDescriptors: [String: MotionDescriptor] = [
     "Clownfish": MotionDescriptor(
         assetName: "Clownfish_Animated",
         displayName: "Clownfish",
-        count: 10,
+        count: 5,
         scale: 0.0003,
-        motion: MotionStyle.ptp
+        motion: MotionStyle.ptp,
+        maxStepSpeed: 0.3
     ),
     "Manta_Ray": MotionDescriptor(
         assetName: "Manta_Ray_Animated",
         count: 1,
         scale: 0.01,
         motion: MotionStyle.ptp,
+        maxStepSpeed: 0.2,
         animSpeedScale: 1.0
+    ),
+    "Turtle": MotionDescriptor(
+        assetName: "Loggerhead_Turtle_Animated",
+        displayName: "Loggerhead Sea Turtle",
+        count: 1,
+        scale: 0.01,
+        motion: MotionStyle.ptp,
+        maxStepSpeed: 0.1,
+        animSpeedScale: 0.2
+    ),
+    "Leafy seadragon": MotionDescriptor(
+        assetName: "Leafy_Seadragon_fixed",
+        displayName: "Leafy seadragon",
+        count: 3,
+        scale: 0.2,
+        motion: MotionStyle.ptp,
+        minStepSpeed: 0.01,
+        maxStepSpeed: 0.05,
+        animSpeedScale: 1.0
+    ),
+    "Tiger shark": MotionDescriptor(
+        assetName: "Tiger_Shark_Animated",
+        displayName: "Tiger Shark",
+        count: 1,
+        scale: 0.01,
+        motion: MotionStyle.ptp,
+        minStepSpeed: 0.05,
+        maxStepSpeed: 0.1,
+        animSpeedScale: 0.5
     )
 ]
 
