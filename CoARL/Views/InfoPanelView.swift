@@ -69,7 +69,7 @@ struct InfoPanelView: View {
                 ScrollView(.horizontal, showsIndicators: false) {
                     HStack(spacing: 10) {
                         ForEach(paths, id: \.self) { path in
-                            if let uiImage = UIImage(contentsOfFile: path) {
+                            if let uiImage = UIImage(named: path) {
                                 Image(uiImage: uiImage)
                                     .resizable()
                                     .scaledToFill()

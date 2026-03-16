@@ -56,7 +56,7 @@ let assetNameToInfo: [String: FishInfo] = [
         
         Like penguins, male clownfish look after the fertilised eggs. They'll spend their time gently fanning the eggs to move them around, ensuring that each one gets enough oxygen.
         """,
-        imagePaths: ["path/to/clownfish1.jpg"]
+        imagePaths: ["clownfish_1", "clownfish_2", "clownfish_3"]
     ),
     "Moon_Jellyfish_Animated": FishInfo(
         "The moon jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter. There are actually 28 subspecies, and they are hard to distinguish without genetic testing. Their sting has only a mild effect.",
