@@ -95,6 +95,13 @@ let modelDescriptors = [
         density: 1
     ),
     ModelDescriptor(
+        fileName: "Yellow_Coral",
+        displayName: "Yellow Coral",
+        minScale: 0.1,
+        maxScale: 0.5,
+        density: 0.5
+    ),
+    ModelDescriptor(
         fileName: "Fiddler_Crab_Animated",
         displayName: "Fiddler Crab",
         minScale: 0.2,

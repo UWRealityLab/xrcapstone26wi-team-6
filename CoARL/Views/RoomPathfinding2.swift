@@ -29,7 +29,6 @@ let animalDescriptors: [MotionDescriptor] = [
 struct RoomPathfindingView2: View {
     init() {
         // Registers the system so it runs every frame
-        // SwimmingSystem.registerSystem()
     }
     
     var body: some View {

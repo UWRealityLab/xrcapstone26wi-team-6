@@ -17,10 +17,6 @@ struct FishData {
 func handOrientation() -> simd_quatf? {
     guard let hand = HandTrackingSystem.latestRightHand,
           let skeleton = hand.handSkeleton else { return nil }
-
-    // hand orientation
-    //    let transform = hand.originFromAnchorTransform
-    //    return simd_quatf(transform)
     
     // get wrist rotation
     let wrist = skeleton.joint(.wrist)
@@ -41,8 +37,6 @@ struct ImmersiveView: View {
     @State private var lastHandRotation: simd_quatf? = nil
     
     // We keep a reference to a head anchor just to find the user's position
-//    @State private var headTracker = AnchorEntity(.head)
-//    @State private var headTrackingContainer = Entity()
     @State private var headTransform: Transform = Transform();
     
     var appState: AppState
