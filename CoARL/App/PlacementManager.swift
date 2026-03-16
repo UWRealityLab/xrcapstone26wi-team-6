@@ -317,7 +317,7 @@ final class PlacementManager {
 
     func openCoralInfo(_ data: CoralInfoData) {
         activeInfoPanels.append(data)
-        print("[CoralInfo] Opened panel for '\(data.modelFileName)', total active: \(activeInfoPanels.count)")
+        // print("[CoralInfo] Opened panel for '\(data.modelFileName)', total active: \(activeInfoPanels.count)")
         // Auto-close after 30 seconds
         let panelId = data.id
         Task {

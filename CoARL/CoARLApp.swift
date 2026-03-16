@@ -67,7 +67,15 @@ let assetNameToInfo: [String: FishInfo] = [
         imagePaths: ["spotted_jellyfish_1", "spotted_jellyfish_2", "spotted_jellyfish_3"]
     ),
     "Manta_Ray_Animated": FishInfo(
-        "Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front.",
+        """
+        Manta rays have wide heads and large, triangular fins on their sides, called pectoral fins. They also have two horn-shaped fins near their mouths, called cephalic fins. Their bodies are flat, and their eyes are on the sides of their heads. They have gill slits on their underside, which they use to breathe.
+
+        Their tails are shorter than their bodies and do not have bones. They also have a small fin on their back, near the tail. The biggest manta rays can weigh up to 1350 kilograms (2,976 pounds). Their width is usually about twice their body length. Giant mantas can be over 7 meters (23 feet) wide, while reef mantas are about 5.5 meters (18 feet) wide.
+
+        From above, mantas are usually black or dark with lighter marks on their "shoulders." Their undersides are often white or pale. They have unique dark spots that help identify each individual ray. Some manta rays are completely black. Their skin is covered in a slimy layer called mucus, which protects them from germs.
+        
+        The two types of manta rays have slightly different looks. Giant mantas have sharper shoulder markings and larger dark spots on their bellies. Their mouths are dark. Reef mantas have rounder shoulder marks and their spots are closer to their tails. Their mouths are white.
+        """,
         imagePaths: ["manta_ray_1", "manta_ray_2", "manta_ray_3"]
     ),
     "Seahorse": FishInfo(

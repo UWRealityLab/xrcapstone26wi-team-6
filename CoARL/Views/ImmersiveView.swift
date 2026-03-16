@@ -89,7 +89,7 @@ struct ImmersiveView: View {
                     }
                 }
             }
-            print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
+            // print("[CoralInfo] update: activeInfoPanels count = \(placementManager.activeInfoPanels.count)")
         } attachments: {
             Attachment(id: "fishPanel") {
                 InfoPanelView(isShowing: $showFishPanel, data: activePanelData)
