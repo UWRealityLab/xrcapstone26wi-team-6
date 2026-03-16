@@ -99,14 +99,14 @@ let modelDescriptors = [
     ),
     ModelDescriptor(
         fileName: "Low_Poly_Coral_2",
-        displayName: "Tubular Coral",
+        displayName: "Tube Coral",
         minScale: 0.05,
         maxScale: 0.2,
         density: 3
     ),
     ModelDescriptor(
         fileName: "Brain_Coral",
-        displayName: "Squished Coral",
+        displayName: "Brain Coral",
         minScale: 0.2,
         maxScale: 0.5,
         density: 3
@@ -133,6 +133,7 @@ let motionDescriptors: [String: MotionDescriptor] = [
     ),
     "Spotted_Jellyfish": MotionDescriptor(
         assetName: "Spotted_Jellyfish_Animated",
+        displayName: "Spotted Jellyfish",
         count: 2,
         scale: 0.001,
         motion: MotionStyle.moving,
@@ -159,6 +160,7 @@ let motionDescriptors: [String: MotionDescriptor] = [
     ),
     "Manta_Ray": MotionDescriptor(
         assetName: "Manta_Ray_Animated",
+        displayName: "Manta Ray",
         count: 1,
         scale: 0.01,
         motion: MotionStyle.ptp,

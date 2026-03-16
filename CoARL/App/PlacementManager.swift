@@ -26,13 +26,13 @@ struct CoralInfoData: Identifiable {
     let funFact: String
     let imagePaths: [String]
 
-    init(id: String, modelFileName: String) {
+    init(id: String, modelFileName: String, descriptor: ModelDescriptor? = nil) {
         self.id = id
         self.modelFileName = modelFileName
         
         // Prefer assetNameToInfo as the source of truth
         if let info = assetNameToInfo[modelFileName] {
-            self.displayName = info.displayName.isEmpty ? modelFileName : info.displayName
+            self.displayName = descriptor?.displayName ?? modelFileName
             self.funFact = info.body
             self.imagePaths = info.imagePaths
         } else if let url = Bundle.main.url(forResource: modelFileName, withExtension: "json"),
@@ -42,7 +42,7 @@ struct CoralInfoData: Identifiable {
             self.funFact = info.funFacts.randomElement() ?? info.name
             self.imagePaths = info.imagePaths ?? []
         } else {
-            self.displayName = modelFileName
+            self.displayName = descriptor?.displayName ?? modelFileName
             self.funFact = modelFileName
             self.imagePaths = []
         }
@@ -306,7 +306,7 @@ final class PlacementManager {
                 if activeInfoPanels.contains(where: { $0.id == coralId }) {
                     closeCoralInfo(id: coralId)
                 } else {
-                    let data = CoralInfoData(id: coralId, modelFileName: coral.descriptor.fileName)
+                    let data = CoralInfoData(id: coralId, modelFileName: coral.descriptor.fileName, descriptor: coral.descriptor)
                     openCoralInfo(data)
                 }
                 return
