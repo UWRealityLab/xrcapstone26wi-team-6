@@ -88,13 +88,6 @@ let assetNameToInfo: [String: FishInfo] = [
         """,
         imagePaths: ["manta_ray_1", "manta_ray_2", "manta_ray_3"]
     ),
-    "Seahorse": FishInfo(
-        """
-        The yellow seahorse is a small fish that can reach a length of 17–30 cm. The body is quite large, elongated, and has no spines, all bumps are rounded. The head is relatively large compared to the body. The snout is short and thick. The coronet is small and rises towards the rear, it can also sometimes have more or less long filaments. Some adults have a black line running through the dorsal fin in the direction of its width. The body coloration is often dark with a grainy texture but can also be yellow, cream, or reddish blotches and numerous small dark spots.
-
-        The seahorse possesses a tail that is used as a bending and grasping appendage. The seahorse is able to bend its tail ventrally due to its possession of body plates. The hypoxia muscle is responsible for bending the seahorse’s tail. The plates send forces to the hypoxia muscles to ensure bending of the tail. These functions of the musculoskeletal system allow us to understand the anatomy of seahorses in further depth.
-        """
-    ),
     "Loggerhead_Turtle_Animated": FishInfo(
         """
         The loggerhead sea turtle (Caretta caretta), loggerhead turtle or loggerhead, is a species of sea turtle distributed throughout the world. It is a marine reptile, belonging to the family Cheloniidae. The average loggerhead measures around 90 cm (35 in) in carapace length when fully grown. The adult loggerhead sea turtle weighs approximately 135 kg (298 lb), with the largest specimens weighing about 200 kg (440 lb). The skin ranges from yellow to brown in color, and the shell is typically reddish brown. No external differences in sex are seen until the turtle becomes an adult, the most obvious difference being the adult males have thicker tails and shorter plastrons (lower shells) than the females.
