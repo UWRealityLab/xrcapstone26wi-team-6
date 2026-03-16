@@ -145,30 +145,33 @@ struct MotionDescriptor {
 }
 
 func randomPointInside(anchor: RoomAnchor, maxAttempts: Int = 100) -> SIMD3<Float> {
+    var pt = SIMD3<Float>(0.0, 1.0, 0.0)
     for _ in 0..<maxAttempts {
-        let x = Float.random(in: -5...5)
-        let y = Float.random(in: -5...5)
-        let z = Float.random(in: -5...5)
-
-        let pt = SIMD3<Float>(x, y, z)
+        pt = SIMD3<Float>(
+            Float.random(in: -5...5),
+            Float.random(in: -5...5),
+            Float.random(in: -5...5)
+        )
 
         if anchor.contains(pt) {
             return pt
         }
     }
     // Fallback: return a point near the room origin
-    return SIMD3<Float>(0, 1.0, 0)
+    return pt
 }
 
 func randomPointInSphere(radius: Float, maxAttempts: Int = 100) -> SIMD3<Float> {
+    var pt = SIMD3<Float>(0.0, 1.0, 0.0)
     for _ in 0..<maxAttempts {
-        let p = SIMD3<Float>(
+        pt = SIMD3<Float>(
             Float.random(in: -radius...radius),
             Float.random(in: 0.1...radius),
             Float.random(in: -radius...radius)
         )
-        if length(p) < radius {
-            return p
+        
+        if length(pt) < radius {
+            return pt
         }
     }
     // Fallback: return a point at half radius upward
