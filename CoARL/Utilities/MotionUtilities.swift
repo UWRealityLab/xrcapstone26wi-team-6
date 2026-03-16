@@ -143,32 +143,35 @@ struct MotionDescriptor {
     }
 }
 
-func randomPointInside(anchor: RoomAnchor) -> SIMD3<Float> {
-    while true {
+func randomPointInside(anchor: RoomAnchor, maxAttempts: Int = 100) -> SIMD3<Float> {
+    for _ in 0..<maxAttempts {
         let x = Float.random(in: -5...5)
         let y = Float.random(in: -5...5)
         let z = Float.random(in: -5...5)
-        
+
         let pt = SIMD3<Float>(x, y, z)
-        
+
         if anchor.contains(pt) {
             return pt
         }
     }
+    // Fallback: return a point near the room origin
+    return SIMD3<Float>(0, 1.0, 0)
 }
 
-func randomPointInSphere(radius: Float) -> SIMD3<Float> {
-    while true {
+func randomPointInSphere(radius: Float, maxAttempts: Int = 100) -> SIMD3<Float> {
+    for _ in 0..<maxAttempts {
         let p = SIMD3<Float>(
             Float.random(in: -radius...radius),
             Float.random(in: 0.1...radius),
             Float.random(in: -radius...radius)
         )
         if length(p) < radius {
-            print(p)
             return p
         }
     }
+    // Fallback: return a point at half radius upward
+    return SIMD3<Float>(0, radius * 0.5, 0)
 }
 
 /// Cubic Bezier formula:
@@ -191,19 +194,20 @@ func bezierPoint(t: Float, p0: SIMD3<Float>, p1: SIMD3<Float>, p2: SIMD3<Float>)
     return (tInv * tInv * p0) + (2 * tInv * t * p1) + (t * t * p2)
 }
 
-func randomPointAround(originPoint: SIMD3<Float>, orbitRadius: Float) -> SIMD3<Float> {
-    while true {
+func randomPointAround(originPoint: SIMD3<Float>, orbitRadius: Float, maxAttempts: Int = 100) -> SIMD3<Float> {
+    for _ in 0..<maxAttempts {
         let x = Float.random(in: -orbitRadius...orbitRadius)
         let y = Float.random(in: -orbitRadius/2...orbitRadius/2)
         let z = Float.random(in: -orbitRadius...orbitRadius)
-        
+
         let pt = originPoint + SIMD3<Float>(x, y, z)
-        
+
         if pt.y > originPoint.y && simd_distance(pt, originPoint) <= orbitRadius {
             return pt
         }
-        print("REGENERATING POINT")
     }
+    // Fallback: return a point directly above the origin
+    return originPoint + SIMD3<Float>(0, orbitRadius * 0.25, 0)
 }
 
 func generateCubicPath(lastPath: SwimmingComponent?, in anchor: RoomAnchor) -> SwimmingComponent {
@@ -465,7 +469,7 @@ class PtpSystem: System {
                                             min(ptp.turnSpeed * Float(context.deltaTime), 1.0))
             
             // ease in acceleration
-            ptp.speed += (ptp.maxSpeed - ptp.speed) * 3.0 * Float(context.deltaTime)
+            ptp.speed += (ptp.maxSpeed - ptp.speed) * ptp.acceleration * Float(context.deltaTime)
             
             // move forward based on new rotation and velocity
             let newForward = normalize(entity.transform.matrix.columns.2.xyz)
@@ -566,8 +570,13 @@ func setUpCommon(
     // allow indirect interaction type
     fish.components.set(InputTargetComponent(allowedInputTypes: .indirect))
 
-    // generate collisions shape matches the visual size you expect
-    fish.generateCollisionShapes(recursive: true)
+    // Use a simple bounding box collision shape instead of recursive mesh traversal
+    let bounds = fish.visualBounds(relativeTo: fish)
+    let boxSize = bounds.extents
+    let boxCenter = bounds.center
+    let shape = ShapeResource.generateBox(size: boxSize)
+        .offsetBy(translation: boxCenter)
+    fish.components.set(CollisionComponent(shapes: [shape]))
     
     fish.name = motionDescriptor.displayName
     
@@ -580,7 +589,9 @@ func setUpCommon(
     
     if let animation = fish.availableAnimations.first {
         let controller = fish.playAnimation(animation.repeat())
-        controller.speed = 1.0
+        if let animSpeed = motionDescriptor.animSpeedScale {
+            controller.speed = animSpeed
+        }
         return (fish, controller)
     }
     
@@ -650,29 +661,15 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
     let startPosition = randomPointInside(anchor: anchor)
     fish.position = startPosition
     
-    
-    var componentDescriptor: PointToPointComponent? = nil
-    if motionDescriptor.assetName == "Manta_Ray_Animated" {
-        componentDescriptor = PointToPointComponent(
-            stateDescriptor: StateDescriptor(originPoint: nil, orbitRadius: nil),
-            targetPoint: startPosition,
-            maxSpeed: 0.1,
-            acceleration: 0.3,
-            minTurnSpeed: 0.1,
-            speed: 0.05,
-            turnSpeed: 0.1
-        )
-    } else {
-        componentDescriptor = PointToPointComponent(
-            stateDescriptor: StateDescriptor(originPoint: nil, orbitRadius: nil),
-            targetPoint: startPosition,
-            maxSpeed: 1.0,
-            acceleration: 1.2,
-            minTurnSpeed: 0.5,
-            speed: 1.0,
-            turnSpeed: 0.5
-        )
-    }
+    let componentDescriptor = PointToPointComponent(
+        stateDescriptor: StateDescriptor(originPoint: nil, orbitRadius: nil),
+        targetPoint: startPosition,
+        maxSpeed: motionDescriptor.maxStepSpeed ?? 1.0,
+        acceleration: (motionDescriptor.maxStepSpeed ?? 1.0) * 10.0,
+        minTurnSpeed: 0.1,
+        speed: motionDescriptor.maxStepSpeed ?? 1.0,
+        turnSpeed: 0.1
+    )
     
     fish.components[PointToPointComponent.self] = componentDescriptor
     
@@ -684,21 +681,19 @@ func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, anc
 }
 
 func setUpPointToPoint(template: Entity, motionDescriptor: MotionDescriptor, originPoint: SIMD3<Float>, orbitRadius: Float) -> Entity {
-    print("setting up orbital clownfish")
     let (fish, controller) = setUpCommon(template: template, motionDescriptor: motionDescriptor)
     let startPosition = randomPointAround(originPoint: originPoint, orbitRadius: orbitRadius)
     fish.position = startPosition
     
     let stateDescriptor = StateDescriptor(originPoint: originPoint, orbitRadius: orbitRadius)
     
-    var componentDescriptor: PointToPointComponent? = nil
-    componentDescriptor = PointToPointComponent(
-        stateDescriptor: stateDescriptor,
+    let componentDescriptor = PointToPointComponent(
+        stateDescriptor: StateDescriptor(originPoint: originPoint, orbitRadius: orbitRadius),
         targetPoint: startPosition,
-        maxSpeed: 1.0,
+        maxSpeed: motionDescriptor.maxStepSpeed ?? 1.0,
         acceleration: 1.2,
-        minTurnSpeed: 0.5,
-        speed: 1.0,
+        minTurnSpeed: 0.1,
+        speed: motionDescriptor.maxStepSpeed ?? 0.5,
         turnSpeed: 0.5
     )
     

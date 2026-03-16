@@ -122,7 +122,7 @@ final class PlacementManager {
 
                 // Create a unit plane and scale it to the current extent
                 let mesh = MeshResource.generatePlane(width: 1, depth: 1)
-                let material = UnlitMaterial(color: .blue.withAlphaComponent(0.1))
+                let material = UnlitMaterial(color: .red.withAlphaComponent(0.5))
                 let debugModel = ModelEntity(mesh: mesh, materials: [material])
                 
                 debugModel.name = "debugModel"
@@ -286,7 +286,7 @@ final class PlacementManager {
         
         let originPoint = SIMD3<Float>(trueCenter.x, trueCenter.y, trueCenter.z)
         
-        let orbitRadius = Float(extent.width)
+        let orbitRadius = Float(extent.width / 2)
         
         // initially just testing with clownfish
         await appState!.pathManager!.spawnFishOrbitPlane(originPoint: originPoint, orbitRadius: orbitRadius)

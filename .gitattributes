@@ -292,3 +292,7 @@ Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/
 Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Scene.usda filter=lfs diff=lfs merge=lfs -text
 Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Shiny_Fish.usdz filter=lfs diff=lfs merge=lfs -text
 Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Spotted_Jellyfish_Animated.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/ filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Leafy_Seadragon_fixed.usda filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Yellow_Coral.usdz filter=lfs diff=lfs merge=lfs -text
+Packages/RealityKitContent/Sources/RealityKitContent/RealityKitContent.rkassets/Tiger_Shark_Animated.usdz filter=lfs diff=lfs merge=lfs -text

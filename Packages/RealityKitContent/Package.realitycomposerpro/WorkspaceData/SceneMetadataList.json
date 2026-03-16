@@ -1,8 +1,35 @@
 {
+  "0787DB97-F63D-4E7F-9261-AE96527946AC" : {
+    "objectMetadataList" : [
+
+    ]
+  },
   "0A9B4653-B11E-4D6A-850E-C6FCB621626C" : {
     "objectMetadataList" : [
       [
         "0A9B4653-B11E-4D6A-850E-C6FCB621626C",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
+  "34E6E8DD-CAD8-4515-BCBE-9F57F26D343E" : {
+    "objectMetadataList" : [
+      [
+        "34E6E8DD-CAD8-4515-BCBE-9F57F26D343E",
+        "Root",
+        "Many_Coral",
+        "Materials"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "34E6E8DD-CAD8-4515-BCBE-9F57F26D343E",
         "Root"
       ],
       {
@@ -35,25 +62,163 @@
       }
     ]
   },
-  "AF09ED6F-1707-48FD-8720-65B998362C09" : {
+  "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39" : {
     "objectMetadataList" : [
       [
-        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
         "Root",
-        "Sphere_Left"
+        "Dancing_Fiddler_Crab",
+        "Meshes"
       ],
       {
         "isExpanded" : true,
         "isLocked" : false
       },
       [
-        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
+        "Root",
+        "Dancing_Fiddler_Crab",
+        "Meshes",
+        "Sketchfab_model",
+        "DancingCrabDance_fbx",
+        "Object_2",
+        "RootNode",
+        "Object_4",
+        "pPlane1",
+        "pPlane1_AOFLoor_0"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : false,
+        "isLocked" : false
+      },
+      [
+        "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
+        "Root",
+        "Dancing_Fiddler_Crab",
+        "Meshes",
+        "Sketchfab_model"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
+        "Root",
+        "Dancing_Fiddler_Crab",
+        "Meshes",
+        "Sketchfab_model",
+        "DancingCrabDance_fbx",
+        "Object_2",
+        "RootNode"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
+        "Root",
+        "Dancing_Fiddler_Crab",
+        "Meshes",
+        "Sketchfab_model",
+        "DancingCrabDance_fbx",
+        "Object_2",
+        "RootNode",
+        "Object_4",
+        "pPlane1"
+      ],
+      {
+        "disallowsFraming" : false,
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
+        "Root",
+        "Dancing_Fiddler_Crab",
+        "Meshes",
+        "Sketchfab_model",
+        "DancingCrabDance_fbx",
+        "Object_2",
+        "RootNode",
+        "Object_4"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
         "Root"
       ],
       {
         "isExpanded" : true,
         "isLocked" : false
       },
+      [
+        "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
+        "Root",
+        "Dancing_Fiddler_Crab",
+        "Meshes",
+        "Sketchfab_model",
+        "DancingCrabDance_fbx",
+        "Object_2"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
+        "Root",
+        "Dancing_Fiddler_Crab",
+        "Meshes",
+        "Sketchfab_model",
+        "DancingCrabDance_fbx"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "8CC7D184-D9DB-47D5-B7F8-7E24A88CAF39",
+        "Root",
+        "Dancing_Fiddler_Crab"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
+  "A9BCAA48-2C51-4852-A872-5FA598A4952A" : {
+    "objectMetadataList" : [
+      [
+        "A9BCAA48-2C51-4852-A872-5FA598A4952A",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
+  "AA97D8A3-6BAF-449F-B6B4-90DE5AEE114B" : {
+    "objectMetadataList" : [
+      [
+        "AA97D8A3-6BAF-449F-B6B4-90DE5AEE114B",
+        "Root"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
+  "AF09ED6F-1707-48FD-8720-65B998362C09" : {
+    "objectMetadataList" : [
       [
         "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root",
@@ -71,13 +236,9 @@
       {
         "isExpanded" : true,
         "isLocked" : false
-      }
-    ]
-  },
-  "CB766F92-EE55-4A63-9401-E7B8C009764D" : {
-    "objectMetadataList" : [
+      },
       [
-        "CB766F92-EE55-4A63-9401-E7B8C009764D",
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
         "Root"
       ],
       {
@@ -85,9 +246,30 @@
         "isLocked" : false
       },
       [
+        "AF09ED6F-1707-48FD-8720-65B998362C09",
+        "Root",
+        "Sphere_Left"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      }
+    ]
+  },
+  "CB766F92-EE55-4A63-9401-E7B8C009764D" : {
+    "objectMetadataList" : [
+      [
         "CB766F92-EE55-4A63-9401-E7B8C009764D",
         "Root",
         "GridMaterial"
+      ],
+      {
+        "isExpanded" : true,
+        "isLocked" : false
+      },
+      [
+        "CB766F92-EE55-4A63-9401-E7B8C009764D",
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -104,9 +286,7 @@
     "objectMetadataList" : [
       [
         "D66134B1-3681-4A8E-AFE5-29F257229F3B",
-        "Root",
-        "GridMaterial",
-        "GridMaterial"
+        "Root"
       ],
       {
         "isExpanded" : true,
@@ -114,7 +294,9 @@
       },
       [
         "D66134B1-3681-4A8E-AFE5-29F257229F3B",
-        "Root"
+        "Root",
+        "GridMaterial",
+        "GridMaterial"
       ],
       {
         "isExpanded" : true,

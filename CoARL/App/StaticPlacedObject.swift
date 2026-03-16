@@ -57,6 +57,11 @@ class StaticPlacedObject: Entity {
         components.set(InputTargetComponent())
         components.set(HoverEffectComponent())
         components.set(CoralComponent())
+        
+        if (!renderContent.availableAnimations.isEmpty) {
+            let swim_anim = renderContent.playAnimation(renderContent.availableAnimations[0].repeat())
+            swim_anim.speed = 1.0 // play around with this!
+        }
 
         // Add render content and UI origin
         addChild(renderContent)

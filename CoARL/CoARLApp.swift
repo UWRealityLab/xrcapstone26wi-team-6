@@ -25,67 +25,93 @@ struct FishInfo {
 }
 
 let assetNameToInfo: [String: FishInfo] = [
-    "Angelfish_Animated": FishInfo(
-        """
+    “Angelfish_Animated”: FishInfo(
+        “””
         There are over 80 angelfish species worldwide
-        
+
         Unlike schooling fish, angelfish are often territorial and prefer to roam alone or in pairs, defending their feeding grounds from other reef fish.
-        
+
         Angelfish are found in tropical and subtropical waters around coral reefs, including the Great Barrier Reef, the Indo-Pacific, and the Caribbean. They prefer shallow lagoons, reef walls, and deep coral structures, where they can find food and shelter.
-        
+
         Angelfish come in various hues, from vibrant oranges and yellows to deep blues and purples.
-        
-        They are a visual delight crucial to maintaining the delicate balance of the Great Barrier Reef's ecosystem. As herbivores, they feed on algae that can otherwise overgrow and harm the coral. This makes them valuable caretakers of the reef, ensuring its health and vitality. They also feed on sponges, plankton, and small invertebrates
-        
+
+        They are a visual delight crucial to maintaining the delicate balance of the Great Barrier Reef’s ecosystem. As herbivores, they feed on algae that can otherwise overgrow and harm the coral. This makes them valuable caretakers of the reef, ensuring its health and vitality. They also feed on sponges, plankton, and small invertebrates
+
         Many angelfish species undergo dramatic colour changes as they mature. Juveniles often have completely different patterns from adults, which helps them blend into different parts of the reef as they grow.
-        
+
         Most angelfish are territorial and independent, preferring to swim alone or in pairs rather than in large schools. Some species form monogamous pairs, defending their feeding areas together, while others establish hierarchies within small groups.
-        """,
-        imagePaths: ["angelfish_1", "angelfish_2", "angelfish_3"]
+        “””,
+        imagePaths: [“angelfish_1”, “angelfish_2”, “angelfish_3”]
     ),
-    "Clownfish_Animated": FishInfo(
-        """
-        Clownfish survive in a mutually assistive symbiotic relationship with anemone. The anemone protect the clownfish from predators and provide food scraps. In return, the clownfish uses its bright colours to lure fish into the anemone, where they are killed by the anemone's poison and eaten. The clownfish also fertilises the anemone with its faeces.
-        They're included in the Great Barrier Reef's "Great Eight", an exclusive group reserved only for manta rays, giant cod, potato cod, Maori wrasse, sharks, turtles, whales and… the mighty clown fish.
-        
+    “Clownfish_Animated”: FishInfo(
+        “””
+        Clownfish survive in a mutually assistive symbiotic relationship with anemone. The anemone protect the clownfish from predators and provide food scraps. In return, the clownfish uses its bright colours to lure fish into the anemone, where they are killed by the anemone’s poison and eaten. The clownfish also fertilises the anemone with its faeces.
+        They’re included in the Great Barrier Reef’s “Great Eight”, an exclusive group reserved only for manta rays, giant cod, potato cod, Maori wrasse, sharks, turtles, whales and… the mighty clown fish.
+
         Female clownfish are the dominant sex of the species and are actually larger than males.
-        
+
         Clownfish are a protandrous hermaphrodite – if the female clownfish dies, the male will change its sex to female and stay female for the rest of its life.
-        
+
         Clownfish are aggressively territorial of their anemone, and have a symbiotic relationship with it. They will protect their home from prying fish that like to eat anemone tentacles. The anemone venom protects the clownfish from their predators, and the clownfish are protected from anemone stings by their mucus.
-        
-        Like penguins, male clownfish look after the fertilised eggs. They'll spend their time gently fanning the eggs to move them around, ensuring that each one gets enough oxygen.
-        """,
-        imagePaths: ["clownfish_1", "clownfish_2", "clownfish_3"]
+
+        Like penguins, male clownfish look after the fertilised eggs. They’ll spend their time gently fanning the eggs to move them around, ensuring that each one gets enough oxygen.
+        “””,
+        imagePaths: [“clownfish_1”, “clownfish_2”, “clownfish_3”]
     ),
-    "Moon_Jellyfish_Animated": FishInfo(
-        "The moon jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter. There are actually 28 subspecies, and they are hard to distinguish without genetic testing. Their sting has only a mild effect.",
-        imagePaths: ["moon_jellyfish_1", "moon_jellyfish_2", "moon_jellyfish_3"]
+    “Moon_Jellyfish_Animated”: FishInfo(
+        “The moon jellyfish is almost entirely translucent, usually about 25–40 cm (10–16 in) in diameter. There are actually 28 subspecies, and they are hard to distinguish without genetic testing. Their sting has only a mild effect.”,
+        imagePaths: [“moon_jellyfish_1”, “moon_jellyfish_2”, “moon_jellyfish_3”]
     ),
-    "Spotted_Jellyfish_Animated": FishInfo(
-        "Instead of a single mouth, the spotted jellyfish has many small openings on its oral arms that capture small animal plankton",
-        imagePaths: ["spotted_jellyfish_1", "spotted_jellyfish_2", "spotted_jellyfish_3"]
+    “Spotted_Jellyfish_Animated”: FishInfo(
+        “Instead of a single mouth, the spotted jellyfish has many small openings on its oral arms that capture small animal plankton”,
+        imagePaths: [“spotted_jellyfish_1”, “spotted_jellyfish_2”, “spotted_jellyfish_3”]
     ),
-    "Manta_Ray_Animated": FishInfo(
-        "Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front.",
-        imagePaths: ["manta_ray_1", "manta_ray_2", "manta_ray_3"]
+    “Manta_Ray_Animated”: FishInfo(
+        “Mantas are found in warm temperate, subtropical and tropical waters. Manta rays are members of the order Myliobatiformes which consists of stingrays and their relatives. The mouths of most rays lie on the underside of the head, while in mantas, they are right at the front.”,
+        imagePaths: [“manta_ray_1”, “manta_ray_2”, “manta_ray_3”]
     ),
-    // CORAL ENTRIES (yes, coral are fish now)
-    "Low_Poly_Coral": FishInfo(
-        "Red corals can live for hundreds of years, growing just millimetres per year.",
-        imagePaths: ["red_coral_1", "red_coral_2", "red_coral_3"]
+    “Seahorse”: FishInfo(
+        “””
+        The yellow seahorse is a small fish that can reach a length of 17–30 cm. The body is quite large, elongated, and has no spines, all bumps are rounded. The head is relatively large compared to the body. The snout is short and thick. The coronet is small and rises towards the rear, it can also sometimes have more or less long filaments. Some adults have a black line running through the dorsal fin in the direction of its width. The body coloration is often dark with a grainy texture but can also be yellow, cream, or reddish blotches and numerous small dark spots.
+
+        The seahorse possesses a tail that is used as a bending and grasping appendage. The seahorse is able to bend its tail ventrally due to its possession of body plates. The hypoxia muscle is responsible for bending the seahorse’s tail. The plates send forces to the hypoxia muscles to ensure bending of the tail. These functions of the musculoskeletal system allow us to understand the anatomy of seahorses in further depth.
+        “””
     ),
-    "Low_Poly_Coral_2": FishInfo(
-        "Tube corals are filter feeders, capturing plankton directly from the water column.",
-        imagePaths: ["tube_coral_1", "tube_coral_2", "tube_coral_3"]
+    “Loggerhead_Turtle_Animated”: FishInfo(
+        “””
+        The loggerhead sea turtle (Caretta caretta), loggerhead turtle or loggerhead, is a species of sea turtle distributed throughout the world. It is a marine reptile, belonging to the family Cheloniidae. The average loggerhead measures around 90 cm (35 in) in carapace length when fully grown. The adult loggerhead sea turtle weighs approximately 135 kg (298 lb), with the largest specimens weighing about 200 kg (440 lb). The skin ranges from yellow to brown in color, and the shell is typically reddish brown. No external differences in sex are seen until the turtle becomes an adult, the most obvious difference being the adult males have thicker tails and shorter plastrons (lower shells) than the females.
+
+        The loggerhead sea turtle is found in the Atlantic, Pacific, and Indian Oceans, as well as the Mediterranean Sea. It spends most of its life in saltwater and estuarine habitats, with females briefly coming ashore to lay eggs. The loggerhead sea turtle has a low reproductive rate; females lay an average of four egg clutches and then become quiescent, producing no eggs for two to three years.
+        “””
     ),
-    "Brain_Coral": FishInfo(
-        "Brain corals can live over 900 years, making them some of the oldest living animals on Earth.",
-        imagePaths: ["brain_coral_1", "brain_coral_2", "brain_coral_3"]
+    “Leafy_Seadragon_fixed”: FishInfo(
+        “””
+        Popularly known as “leafies”, the leafy seadragon is the marine emblem of the state of South Australia and a focus for local marine conservation. Leafy seadragons usually live a solitary lifestyle. When the time comes, males court the females, they then pair up to breed. From the moment they hatch, leafy seadragons are completely independent. By the age of two years, they are typically full grown and ready to breed.
+
+        The leafy seadragon uses the fins along the side of its head to allow it to steer and turn. However, its outer skin is fairly rigid, limiting mobility. Individual leafy seadragons have been observed remaining in one location for extended periods of time (up to 68 hours), but will sometimes move for lengthy periods.
+        “””
     ),
-    "Blue_Coral": FishInfo(
-        "Blue coral gets its colour from iron salts deposited in its skeleton.",
-        imagePaths: ["blue_coral_1", "blue_coral_2", "blue_coral_3"]
+    “Tiger_Shark_Animated”: FishInfo(
+        “””
+        The tiger shark is a solitary, mostly nocturnal hunter. It is notable for having the widest food spectrum of all sharks, with a range of prey that includes crustaceans, fish, seals, birds, squid, sea turtles, sea snakes, dolphins, and others, even smaller sharks. It also has a reputation as a “garbage eater”, consuming a variety of inedible, man-made objects that linger in its stomach. Tiger sharks have only one recorded natural predator, the orca. It is considered a near-threatened species because of finning and fishing by humans.
+        “””
+    ),
+    // CORAL ENTRIES
+    “Low_Poly_Coral”: FishInfo(
+        “Red corals can live for hundreds of years, growing just millimetres per year.”,
+        imagePaths: [“red_coral_1”, “red_coral_2”, “red_coral_3”]
+    ),
+    “Low_Poly_Coral_2”: FishInfo(
+        “Tube corals are filter feeders, capturing plankton directly from the water column.”,
+        imagePaths: [“tube_coral_1”, “tube_coral_2”, “tube_coral_3”]
+    ),
+    “Brain_Coral”: FishInfo(
+        “Brain corals can live over 900 years, making them some of the oldest living animals on Earth.”,
+        imagePaths: [“brain_coral_1”, “brain_coral_2”, “brain_coral_3”]
+    ),
+    “Blue_Coral”: FishInfo(
+        “Blue coral gets its colour from iron salts deposited in its skeleton.”,
+        imagePaths: [“blue_coral_1”, “blue_coral_2”, “blue_coral_3”]
     ),
 ]
 
@@ -118,6 +144,20 @@ let modelDescriptors = [
         maxScale: 1,
         density: 1
     ),
+    ModelDescriptor(
+        fileName: "Yellow_Coral",
+        displayName: "Yellow Coral",
+        minScale: 0.1,
+        maxScale: 0.5,
+        density: 0.5
+    ),
+    ModelDescriptor(
+        fileName: "Fiddler_Crab_Animated",
+        displayName: "Fiddler Crab",
+        minScale: 0.2,
+        maxScale: 0.3,
+        density: 1
+    )
 ]
 
 let motionDescriptors: [String: MotionDescriptor] = [
@@ -136,9 +176,9 @@ let motionDescriptors: [String: MotionDescriptor] = [
         displayName: "Spotted Jellyfish",
         count: 2,
         scale: 0.001,
-        motion: MotionStyle.moving,
-        minStepSpeed: 0.00001,
-        maxStepSpeed: 0.00002,
+        motion: MotionStyle.stationary,
+        minStepSpeed: 0.9,
+        maxStepSpeed: 1.0,
         animSpeedScale: 1.0
     ),
     "Moon_Jellyfish": MotionDescriptor(
@@ -154,9 +194,10 @@ let motionDescriptors: [String: MotionDescriptor] = [
     "Clownfish": MotionDescriptor(
         assetName: "Clownfish_Animated",
         displayName: "Clownfish",
-        count: 10,
+        count: 5,
         scale: 0.0003,
-        motion: MotionStyle.ptp
+        motion: MotionStyle.ptp,
+        maxStepSpeed: 0.3
     ),
     "Manta_Ray": MotionDescriptor(
         assetName: "Manta_Ray_Animated",
@@ -164,7 +205,37 @@ let motionDescriptors: [String: MotionDescriptor] = [
         count: 1,
         scale: 0.01,
         motion: MotionStyle.ptp,
+        maxStepSpeed: 0.2,
         animSpeedScale: 1.0
+    ),
+    "Turtle": MotionDescriptor(
+        assetName: "Loggerhead_Turtle_Animated",
+        displayName: "Loggerhead Sea Turtle",
+        count: 1,
+        scale: 0.01,
+        motion: MotionStyle.ptp,
+        maxStepSpeed: 0.1,
+        animSpeedScale: 0.2
+    ),
+    "Leafy seadragon": MotionDescriptor(
+        assetName: "Leafy_Seadragon_fixed",
+        displayName: "Leafy seadragon",
+        count: 3,
+        scale: 0.2,
+        motion: MotionStyle.ptp,
+        minStepSpeed: 0.01,
+        maxStepSpeed: 0.05,
+        animSpeedScale: 1.0
+    ),
+    "Tiger shark": MotionDescriptor(
+        assetName: "Tiger_Shark_Animated",
+        displayName: "Tiger Shark",
+        count: 1,
+        scale: 0.01,
+        motion: MotionStyle.ptp,
+        minStepSpeed: 0.05,
+        maxStepSpeed: 0.1,
+        animSpeedScale: 0.5
     )
 ]
 
