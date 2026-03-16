@@ -125,23 +125,41 @@ let assetNameToInfo: [String: FishInfo] = [
     ),
     // CORAL ENTRIES
     "Low_Poly_Coral": FishInfo(
-        "Red corals can live for hundreds of years, growing just millimetres per year.",
+        """
+        Red corals have the shape of small leafless bushes and grow up to a meter in height. Their valuable skeleton is composed of intermeshed spicules of hard calcium carbonate, colored in shades of red by carotenoid pigments. In living specimens, the skeletal branches are overlaid with soft bright red integument, from which numerous retractable white polyps protrude. The polyps exhibit octameric radial symmetry.
+
+        For centuries red coral was a species highly appreciated and little known. Everybody thought it was a mineral or a plant. The oldest finding is the skeleton of a man with small coral pearls found in 1908 in Wiesbaden (Germany). He is calculated as being some 25,000 years old, and coral decorations were also found in the tombs of the pharoahs. The Romans, for instance, used it as a talisman to combat different illnesses. The Christian religion also used red as a symbol of the blood of Christ’s sacrifice; and in the middle ages it was customary to carry pieces of coral in a bag to frighten off bad spirits and witches. Until the early 19th century, red coral was believed to be a petrified plant that was always flowering.
+        """,
         imagePaths: ["red_coral_1", "red_coral_2", "red_coral_3"]
     ),
     "Low_Poly_Coral_2": FishInfo(
-        "Tube corals are filter feeders, capturing plankton directly from the water column.",
+        """
+        Tube coral is characterized by long, parallel upright polyps, or stalks, supported by a skeleton of rigid tubes of calcium carbonate. The tentacles of the polyps are sometimes green, and the skeleton is bright red or crimson. After the soft parts die, the skeleton remains as a brightly coloured mass of tubes that resemble organ pipes (hence the common name).
+        """,
         imagePaths: ["tube_coral_1", "tube_coral_2", "tube_coral_3"]
     ),
     "Brain_Coral": FishInfo(
-        "Brain corals can live over 900 years, making them some of the oldest living animals on Earth.",
+        """
+        The cerebral-looking organisms known as brain corals do not have brains, but they can grow six feet tall and live for up to 900 years! Found in the Caribbean, Atlantic, and Pacific Oceans, brain corals display what is known as Meandroid tissue integration. This means that the polyps, which are the basic living unit of corals, are highly associated to one another. Their tissues are more closely connected than those of other corals and are not separated by skeletal structures. Many researchers think that the more integrated a coral's polyp tissue is, the more advanced the coral species.
+        
+        Tissue integration is advantageous because the coral polyps are able to transfer molecules such as nutrients, hormones, and oxygen—making it easier for the brain coral colony to communicate. In some cases, however, this can lead to vulnerability, because if even one polyp gets sick, the pathogen can quickly spread to the rest of the colony. Some species of brain corals suffer mass mortalities due to diseases such as black band disease, white plague, and thermal bleaching.
+        """,
         imagePaths: ["brain_coral_1", "brain_coral_2", "brain_coral_3"]
     ),
     "Blue_Coral": FishInfo(
-        "Blue coral gets its colour from iron salts deposited in its skeleton.",
+        """
+        Iron salts give this Blue Coral its unique color! While other corals generally have a white skeleton, this coral also has a blue skeleton. They haven’t changed in their form for over 60-70 million years. They were the same looking animals way back in the Age of the Dinosaurs as they are today. They've also shown a particular resistance to thermal changes in its environment. It has actually grown more in warmer temperatures. 
+        
+        Despite being common in some areas and having a large range, the blue coral has been given the conservation status of a vulnerable species by the IUCN. Its population is unknown but it is believed to be decreasing in line with the global destruction of coral reefs; it is threatened by aquarium harvesting, bleaching, habitat destruction, the acidification of oceans, and climate change.
+        """,
         imagePaths: ["blue_coral_1", "blue_coral_2", "blue_coral_3"]
     ),
     "Yellow_Coral": FishInfo(
-        "AAAHHHHH.",
+        """
+        Using their polyps, yellow corals filter organic compounds and small marine organisms from the water in their environment. They also have a special algae—called zooxanthellae– in their tissues that photosynthesize the sun's rays into energy/food. Unlike many corals that feed at night, this coral species extend their polyps during the day to absorb nutrients and light.
+        
+        Yellow coral is a hermaphrodite; individual colonies contain both male and female gonads. Liberation of gametes into the sea is linked to the phase of the moon and other factors. After fertilisation, the planula larvae form part of the plankton and eventually settle on the seabed and undergo metamorphosis into polyps. In some instances, M. auretenra has been observed to retain the gametes on its mesenteries and pseudo-brood the larvae briefly before liberating them into the sea.
+        """,
         imagePaths: ["yellow_coral_1", "yellow_coral_2", "yellow_coral_3"]
     ),
 ]
