@@ -340,3 +340,6 @@ CoARL/Assets.xcassets/Images/manta_ray_2.imageset filter=lfs diff=lfs merge=lfs 
 CoARL/Assets.xcassets/Images/spotted_jellyfish_1.imageset filter=lfs diff=lfs merge=lfs -text
 CoARL/Assets.xcassets/Images/tube_coral_2.imageset filter=lfs diff=lfs merge=lfs -text
 CoARL/Assets.xcassets/Images/yellow_coral_3.imageset filter=lfs diff=lfs merge=lfs -text
+CoARL/Assets.xcassets/Images/sea_anemone_1.imageset filter=lfs diff=lfs merge=lfs -text
+CoARL/Assets.xcassets/Images/sea_anemone_2.imageset filter=lfs diff=lfs merge=lfs -text
+CoARL/Assets.xcassets/Images/sea_anemone_3.imageset filter=lfs diff=lfs merge=lfs -text
