@@ -85,7 +85,7 @@ struct ImmersiveView: View {
                         let bounds = coral.visualBounds(relativeTo: nil)
                         let topY = bounds.max.y
                         attachmentEntity.position = SIMD3<Float>(coralWorldPos.x, topY + 0.1, coralWorldPos.z)
-                        print("[CoralInfo] Placed panel '\(panel.modelFileName)' at world pos \(attachmentEntity.position)")
+//                        print("[CoralInfo] Placed panel '\(panel.modelFileName)' at world pos \(attachmentEntity.position)")
                     }
                 }
             }
@@ -100,7 +100,9 @@ struct ImmersiveView: View {
             if let placementManager {
                 ForEach(placementManager.activeInfoPanels) { panel in
                     Attachment(id: panel.id) {
-                        CoralPanelWrapper(panel: panel)
+                        CoralPanelWrapper(panel: panel) {
+                            placementManager.closeCoralInfo(id: panel.id)
+                        }
                     }
                 }
             }
@@ -354,6 +356,7 @@ private struct FishInfoPanel: View {
 
 private struct CoralPanelWrapper: View {
     let panel: CoralInfoData
+    let onDissmiss: () -> Void
     @State private var isShowing: Bool = true
 
     var body: some View {
@@ -367,5 +370,8 @@ private struct CoralPanelWrapper: View {
                 imagePaths: panel.imagePaths
             )
         )
+        .onChange(of: isShowing ) {_, newValue in
+            if !newValue { onDissmiss() }
+        }
     }
 }
